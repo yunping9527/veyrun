@@ -62,7 +62,7 @@ for(const kind of ['debian','kali']){
   await require(editor.code===0,kind+': third-party text editor launches');
   const focused=await vm.ssh(`export ${vm.displayEnv}
 for i in $(seq 1 100); do
- for window in $(xdotool search --onlyvisible --class '^Mousepad$' 2>/dev/null); do
+ for window in $(xdotool search --onlyvisible --class '[Mm]ousepad' 2>/dev/null); do
   title=$(xdotool getwindowname "$window" 2>/dev/null) || continue
   case "$title" in *veyrun-editor.txt*)
    if timeout 3 xdotool windowactivate --sync "$window" && test "$(xdotool getactivewindow)" = "$window"; then
