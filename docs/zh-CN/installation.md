@@ -6,7 +6,7 @@
 
 当前离线版支持 macOS 26 或更新版本的 Apple Silicon Mac，虚拟机为 ARM64。Node 运行时、固定版本 QEMU 11.1.4、配套固件、OpenSSL 3.6.5、运行动态库及 Debian / Kali 定制镜像全部内置。
 
-GitHub Releases 使用分卷下载：将两个 `.dmg.part*`、对应 `.parts.sha256` 和 `Open-Veyrun-Installer.command` 放进同一文件夹，再运行恢复脚本。也可以在终端进入下载目录后执行 `zsh Open-Veyrun-Installer.command`。脚本先校验每卷，再恢复并校验 DMG，然后打开它；不会覆盖内容不同的既有 DMG。
+从 [v0.2.0 下载页](https://github.com/yunping9527/veyrun/releases/tag/v0.2.0) 下载 `Veyrun-0.2.0-macOS-Downloader.zip`，解压并运行 `Open-Veyrun-Installer.command`。脚本自动下载所需分卷、校验并恢复完整 DMG。也可在终端进入脚本所在目录运行 `zsh Open-Veyrun-Installer.command`。已有正确分卷会被复用，损坏分卷会重新下载，内容不同的既有 DMG 不会被覆盖。下载需要联网；恢复完成后的环境初始化可离线运行。
 
 1. 打开 `Veyrun-版本-arm64-offline.dmg`，将 Veyrun.app 拖到 Applications。
 2. 启动应用。首次打开会显示准备进度，自动校验组件、安装两套定制镜像、登记默认虚拟机并启动 Debian。
@@ -14,7 +14,7 @@ GitHub Releases 使用分卷下载：将两个 `.dmg.part*`、对应 `.parts.sha
 
 不需要安装 Homebrew、Node、QEMU、OpenSSL，也不需要下载或手动导入镜像。订阅 CLI 是可选的模型接入方式，仍需自行安装及登录；直接使用 API 不需要 CLI。运行环境初始化无需联网，模型调用和网站访问按用户配置联网。
 
-初次准备约需复制 3.55 GiB 镜像，请至少保留 12 GiB 可用空间；更多 VM、应用和任务文件会继续占用磁盘。后续启动复用已验证模板。准备被中断可重试，内容不同的既有镜像不会被覆盖，已有磁盘和设置保留。
+初次准备约需复制 2.79 GiB 镜像，请至少保留 16 GiB 可用空间；更多 VM、应用和任务文件会继续占用磁盘。后续启动复用已验证模板。准备被中断可重试，内容不同的既有镜像不会被覆盖，已有磁盘和设置保留。
 
 本地生成的安装包使用 ad-hoc 签名，未经过 Apple Developer ID 签名和公证。macOS 可能阻止来自互联网的安装包；可信来源的本地测试版本可按系统提示在「隐私与安全性」中允许打开。正式发行应完成 Developer ID 签名和公证。
 
@@ -43,7 +43,7 @@ npm run images:install -- /下载目录/veyrun-images.json
 - 桌面版复用现有服务时，会使用该服务的数据目录；可在菜单打开实际数据目录。
 - 可通过 `ROBOT_DATA_DIR` 覆盖数据位置；其他进程启动时也需使用同一设置。
 
-两个镜像下载约 3.55 GiB。安装会生成临时文件；还需为每台机器的独立磁盘、任务文件和日志预留空间。虚拟磁盘按实际写入增长，设置的虚拟容量不等于立即占用的宿主空间。不要删除正在使用的基础镜像，已有磁盘可能通过 QCOW2 backing chain 依赖它。
+两个镜像下载约 2.79 GiB。安装会生成临时文件；还需为每台机器的独立磁盘、任务文件和日志预留空间。虚拟磁盘按实际写入增长，设置的虚拟容量不等于立即占用的宿主空间。不要删除正在使用的基础镜像，已有磁盘可能通过 QCOW2 backing chain 依赖它。
 
 镜像缺少分包、校验失败或与应用版本不符时，安装器会停止。请重新下载同一版本的完整文件，再次安装。它不会覆盖内容不同的既有镜像。
 

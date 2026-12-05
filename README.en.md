@@ -1,5 +1,9 @@
 # Veyrun
 
+<p><img src="desktop/icon.png" width="64" alt="Veyrun"></p>
+
+[![Tests](https://github.com/yunping9527/veyrun/actions/workflows/test.yml/badge.svg)](https://github.com/yunping9527/veyrun/actions/workflows/test.yml)
+
 [简体中文](README.md) · [English](README.en.md)
 
 **v0.2.0 preview · Source available for noncommercial use** · [Downloads](https://github.com/yunping9527/veyrun/releases) · [Validation](docs/en/validation.md) · [Issues](https://github.com/yunping9527/veyrun/issues)
@@ -8,15 +12,35 @@ Veyrun is a local AI workspace for Apple Silicon Macs running macOS 26 or newer,
 
 The service listens on `127.0.0.1`. No remote application server is required. Chat and autonomous tasks have the same system tools.
 
+## See it in action
+
+![Veyrun workspace: an agent browsing Debian inside a VM](docs/assets/workspace-en.jpg)
+
+![Real-model browser task and interface walkthrough](docs/assets/demo.gif)
+
+Captured using an isolated, empty data directory and a fresh VM. The GIF edits real UI screenshots and omits waiting time; it shows Cursor Auto actually opening the Debian website, taking a screenshot and finishing its reply. All sessions and files are demo data. No host desktop or personal accounts are shown. One successful example does not guarantee success on other tasks.
+
+## Desktop downloads
+
+**Apple Silicon · macOS 26+ · v0.2.0 preview**
+
+**[Download the macOS installer downloader](https://github.com/yunping9527/veyrun/releases/download/v0.2.0/Veyrun-0.2.0-macOS-Downloader.zip)** · [All release files](https://github.com/yunping9527/veyrun/releases/tag/v0.2.0)
+
+Unzip and run `Open-Veyrun-Installer.command`. It downloads all parts, verifies and combines them into the complete DMG, then opens the installer. Alternatively, type `zsh ` in Terminal, drag the script into Terminal and press Return. It uses only tools included with macOS.
+
+The complete installer is approximately 3.1 GB and includes both systems and the runtime. Bring your own model configuration. First launch may require manual approval in macOS Privacy & Security. See [installation steps](docs/en/installation.md) and [release checksums](https://github.com/yunping9527/veyrun/releases/download/v0.2.0/SHA256SUMS).
+
 ## Quick start
 
 The offline desktop package includes pinned Node, QEMU, firmware, OpenSSL and Debian / Kali images. No Homebrew or additional runtime installation is needed. First launch verifies and prepares both systems and starts Debian; configure your model to begin.
 
-Download both `.dmg.part*` files, their `.parts.sha256` file and `Open-Veyrun-Installer.command` from the same [GitHub Release](https://github.com/yunping9527/veyrun/releases) into one folder. Run the command file to verify and restore the complete DMG, or use the terminal steps in [installation](docs/en/installation.md). Splitting only affects the download; the app still contains its runtime and both systems.
+Use the downloader above to obtain and verify the installer. See [installation](docs/en/installation.md) for details. The offline app includes its complete runtime.
 
 Source web runs require QEMU, OpenSSL and Node.js 24+:
 
 ```sh
+git clone https://github.com/yunping9527/veyrun.git
+cd veyrun
 brew install node qemu openssl
 npm ci
 ./start-veyrun.command
@@ -65,7 +89,7 @@ The responsive web UI supports phones, tablets, safe areas, touch and virtual ke
 
 Source runs use `.local/data/`. Installed apps use `~/Library/Application Support/Veyrun/data/`, preserved across application upgrades. Override with `ROBOT_DATA_DIR`. Never publish keys, subscription logins, SQLite databases, writable VM disks or logs.
 
-Prepared images are already compressed QCOW2. The packaging script splits them and writes SHA-256 manifests; the installer verifies and assembles them automatically. Publish source, the offline desktop installer and system images separately. The offline installer already contains the images and is approximately 4 GB. Source users can still download images separately. The DMG exceeds 2 GiB, so GitHub Releases provides verified download parts with a restore script.
+Prepared images are already compressed QCOW2. The packaging script splits them and writes SHA-259 manifests; the installer verifies and assembles them automatically. Publish source, the offline desktop installer and system images separately. The offline installer already contains the images and is approximately 3.1 GB. Source users can still download images separately. The DMG exceeds 2 GiB, so GitHub Releases provides verified download parts with a restore script.
 
 ```sh
 npm run images:package

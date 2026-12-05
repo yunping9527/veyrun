@@ -1,5 +1,9 @@
 # Veyrun
 
+<p><img src="desktop/icon.png" width="64" alt="Veyrun"></p>
+
+[![Tests](https://github.com/yunping9527/veyrun/actions/workflows/test.yml/badge.svg)](https://github.com/yunping9527/veyrun/actions/workflows/test.yml)
+
 [简体中文](README.md) · [English](README.en.md)
 
 **v0.2.0 预览版 · 源码公开，禁止商用** · [下载](https://github.com/yunping9527/veyrun/releases) · [测试范围](docs/zh-CN/validation.md) · [反馈问题](https://github.com/yunping9527/veyrun/issues)
@@ -8,15 +12,35 @@ Veyrun 是 macOS 26+ 的 Apple Silicon Mac 上的本地 AI 工作台，同时提
 
 服务只监听 `127.0.0.1`，无需远程应用服务器。聊天任务和自主任务拥有相同的系统操作能力。
 
+## 产品演示
+
+![Veyrun 中文工作台：AI 在虚拟机中浏览 Debian 网站](docs/assets/workspace-zh-CN.jpg)
+
+![真实模型浏览器任务与界面演示](docs/assets/demo.gif)
+
+演示使用独立的空白数据目录与全新虚拟机。GIF 由真实界面截图剪辑，省略等待时间；展示 Cursor Auto 实际打开 Debian 官网、截图和完成回复。截图中的会话与文件均为演示数据，不包含宿主桌面或个人账号。它展示一次任务，不能代表所有任务都能成功。
+
+## 桌面版下载
+
+**Apple Silicon · macOS 26+ · v0.2.0 预览版**
+
+**[下载 macOS 安装包下载器](https://github.com/yunping9527/veyrun/releases/download/v0.2.0/Veyrun-0.2.0-macOS-Downloader.zip)** · [所有发行文件](https://github.com/yunping9527/veyrun/releases/tag/v0.2.0)
+
+解压后运行 `Open-Veyrun-Installer.command`。下载器会下载全部分卷，校验并合并成完整 DMG，然后打开安装器。也可以在终端输入 `zsh `，把脚本拖入终端，再按回车运行。全程只使用 macOS 自带工具。
+
+完整安装包约 3.1 GB，已内置两套系统和运行环境。模型需自行配置；首次打开可能需要在 macOS「隐私与安全性」手动允许。参阅[完整安装步骤](docs/zh-CN/installation.md)和[发行文件校验清单](https://github.com/yunping9527/veyrun/releases/download/v0.2.0/SHA256SUMS)。
+
 ## 快速开始
 
 桌面离线版内置固定版本的 Node、QEMU、固件、OpenSSL 和 Debian / Kali 镜像，无需 Homebrew 或额外安装运行依赖。首次打开会自动校验、准备两套系统并启动默认 Debian，随后配置模型即可使用。
 
-从 [GitHub Releases](https://github.com/yunping9527/veyrun/releases) 下载同一版本的两个 `.dmg.part*`、对应 `.parts.sha256` 和 `Open-Veyrun-Installer.command`，放进同一文件夹。双击脚本即可校验并恢复完整 DMG；也可按[安装文档](docs/zh-CN/installation.md)使用终端恢复。分卷只为适配下载平台，应用仍包含全部运行环境。
+使用上面的下载器获取并校验安装包，详细步骤见[安装文档](docs/zh-CN/installation.md)。离线包包含全部运行环境。
 
 以下为源码 Web 版安装方式，需要 QEMU、OpenSSL 和 Node.js 24+：
 
 ```sh
+git clone https://github.com/yunping9527/veyrun.git
+cd veyrun
 brew install node qemu openssl
 npm ci
 ./start-veyrun.command
@@ -65,7 +89,7 @@ npm run desktop:dist
 
 源码默认数据目录为项目 `.local/data/`，安装后的桌面版默认为 `~/Library/Application Support/Veyrun/data/`，升级应用不会替换数据。可用 `ROBOT_DATA_DIR` 指定目录。密钥、订阅登录、SQLite、运行磁盘和日志不能加入公开仓库。
 
-成品镜像已经压缩为 QCOW2，不必让用户手动解压。镜像打包脚本分卷并生成 SHA-256 清单，安装器负责校验和拼接。源码、桌面离线安装包、系统镜像分别发布。离线安装包自身包含镜像，体积约 4 GB；源码用户仍可单独下载镜像。大于 2 GiB 的离线 DMG 在 GitHub Releases 中分卷提供，并附校验恢复脚本。
+成品镜像已经压缩为 QCOW2，不必让用户手动解压。镜像打包脚本分卷并生成 SHA-259 清单，安装器负责校验和拼接。源码、桌面离线安装包、系统镜像分别发布。离线安装包自身包含镜像，体积约 3.1 GB；源码用户仍可单独下载镜像。大于 2 GiB 的离线 DMG 在 GitHub Releases 中分卷提供，并附校验恢复脚本。
 
 ```sh
 npm run images:package

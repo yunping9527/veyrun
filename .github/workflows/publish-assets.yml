@@ -1,0 +1,79 @@
+name: Publish verified release assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Temporary read-only HTTPS artifact endpoint
+        required: true
+      manifest_sha256:
+        description: SHA-256 of release-upload.json
+        required: true
+      tag:
+        description: Existing draft release tag
+        required: true
+        default: v0.2.0
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      BASE_URL: ${{ inputs.base_url }}
+      MANIFEST_SHA: ${{ inputs.manifest_sha256 }}
+      RELEASE_TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Download and publish files with pinned checksums
+        shell: python
+        run: |
+          import os, json, hashlib, pathlib, urllib.request, urllib.parse, concurrent.futures, subprocess, re, time
+          base=os.environ['BASE_URL'].rstrip('/')
+          url=urllib.parse.urlsplit(base)
+          if url.scheme!='https' or url.username or url.password or url.query or url.fragment:
+            raise ValueError('Expected an HTTPS artifact endpoint')
+          expected=os.environ['MANIFEST_SHA']
+          if not re.fullmatch('[a-f0-9]{64}', expected): raise ValueError('Invalid manifest checksum')
+          data=urllib.request.urlopen(base+'/release-upload.json',timeout=60).read(2_000_000)
+          if hashlib.sha256(data).hexdigest()!=expected: raise ValueError('Manifest checksum mismatch')
+          manifest=json.loads(data)
+          release=json.loads(subprocess.check_output(['gh','release','view',os.environ['RELEASE_TAG'],'--json','isDraft,assets']))
+          if not release['isDraft']: raise ValueError('This workflow only changes draft releases')
+          existing={x['name']:x for x in release['assets']}
+          folder=pathlib.Path('release-assets'); folder.mkdir()
+          def upload(item):
+            name=item['filename']
+            if not re.fullmatch('[A-Za-z0-9][A-Za-z0-9._-]{0,180}',name) or '..' in name: raise ValueError('Invalid filename')
+            if not re.fullmatch('[a-f0-9]{64}',item['sha256']) or not 0<item['bytes']<2*1024**3: raise ValueError('Invalid file metadata')
+            old=existing.get(name)
+            if old and old.get('size')==item['bytes'] and old.get('digest')=='sha256:'+item['sha256']:
+              return name+' already verified'
+            dest=folder/name
+            for attempt in range(4):
+              try:
+                digest=hashlib.sha256(); size=0
+                with urllib.request.urlopen(base+'/'+urllib.parse.quote(name),timeout=120) as response, dest.open('wb') as output:
+                  while chunk:=response.read(1024**2):
+                    size+=len(chunk)
+                    if size>item['bytes']: raise ValueError('File exceeds declared size')
+                    output.write(chunk); digest.update(chunk)
+                if size!=item['bytes'] or digest.hexdigest()!=item['sha256']: raise ValueError('File verification failed')
+                subprocess.run(['gh','release','upload',os.environ['RELEASE_TAG'],str(dest),'--clobber'],check=True)
+                dest.unlink()
+                return name+' uploaded and verified'
+              except Exception:
+                if attempt==3: raise
+                time.sleep(2**attempt)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+            for result in executor.map(upload,manifest['files']): print(result,flush=True)
+          final=json.loads(subprocess.check_output(['gh','release','view',os.environ['RELEASE_TAG'],'--json','assets']))
+          actual={a['name']:a for a in final['assets']}
+          for item in manifest['files']:
+            a=actual.get(item['filename'],{})
+            if a.get('size')!=item['bytes'] or a.get('digest')!='sha256:'+item['sha256']:
+              raise ValueError('Remote verification failed: '+item['filename'])
+          print('All '+str(len(manifest['files']))+' remote assets verified')

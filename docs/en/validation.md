@@ -6,7 +6,7 @@ This is the validation scope for the v0.2.0 preview on Apple Silicon and macOS 2
 
 ## Verified
 
-- All 56 automated tests passed, covering scheduling, context compaction, retries, no-progress loops, uncertain action results, image input, session management and VM isolation.
+- All 59 automated tests passed, covering scheduling, context compaction, retries, no-progress loops, uncertain action results, image input, session management and VM isolation.
 - Both custom Debian and Kali images were independently booted and rebooted. Root commands, 1280×800 screenshots and VNC display were checked.
 - Direct tool checks included foreground capture, clicks, dragging, scrolling, modal windows, interactive terminals, Ctrl+C, UTF-8 files, Chinese fonts and IME events.
 - Real-model tasks have saved files in Mousepad, filled and searched browser forms, downloaded and read files, run root commands and captured screenshots. These are specific successful cases rather than exhaustive coverage.
@@ -23,3 +23,9 @@ This is the validation scope for the v0.2.0 preview on Apple Silicon and macOS 2
 - Users install local models themselves. Remote providers receive task content and enabled screenshots. Subscription CLIs require separate installation and sign-in. Model image support and reasoning controls vary.
 
 When reporting a bug, include the application version, macOS / chip, model, reproduction steps, and expected versus actual behavior. Remove credentials, accounts and private file contents from logs and screenshots first.
+
+## Public demo run
+
+An isolated data directory, fresh Debian VM and Cursor Auto completed opening the Debian website, clicking Why Debian, taking screenshots and producing English summaries. A separate local-webpage task wrote its file but became blocked after four invalid model actions; browser-button verification did not complete. Progress was retained. This is a known preview limitation. The public GIF edits actual screenshots and omits waiting time.
+
+Before distribution, both prepared images were mounted read-only and checked across home directories, configuration, temporary files, logs and login files. The checked personal username markers and nonempty login-key/browser-history files were absent. Personal directory names were removed from bundled Homebrew metadata. The source excludes local runtime data.

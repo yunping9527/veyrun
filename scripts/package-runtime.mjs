@@ -4,6 +4,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {sanitizeBuildMetadata} from '../lib/build-metadata.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const prefix=process.env.VEYRUN_BUILD_PREFIX??'/opt/homebrew';
 const out=path.join(root,'dist/runtime'),lockFile=path.join(root,'desktop/runtime-lock.json');
@@ -55,7 +56,10 @@ else{
   if(JSON.stringify(input)!==JSON.stringify(locked))throw Error('Runtime inputs differ from desktop/runtime-lock.json. Install the locked build inputs or explicitly refresh and revalidate the runtime lock.');
 }
 await fs.rm(out,{recursive:true,force:true});await fs.mkdir(out,{recursive:true});
-for(const [file,record] of files){const dest=path.join(out,record.destination);await fs.mkdir(path.dirname(dest),{recursive:true});await fs.copyFile(file,dest);await fs.chmod(dest,record.data?0o644:0o755);}
+for(const [file,record] of files){const dest=path.join(out,record.destination);await fs.mkdir(path.dirname(dest),{recursive:true});if(record.destination.endsWith('INSTALL_RECEIPT.json')||record.destination.endsWith('sbom.spdx.json')){
+  const metadata=sanitizeBuildMetadata(JSON.parse(await fs.readFile(file,'utf8')));
+  await fs.writeFile(dest,JSON.stringify(metadata,null,2)+'\n');
+}else await fs.copyFile(file,dest);await fs.chmod(dest,record.data?0o644:0o755);}
 for(const [file,record] of files){
   if(record.data)continue;
   const dest=path.join(out,record.destination),args=[];

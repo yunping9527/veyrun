@@ -35,3 +35,11 @@ Upstream source and license locations:
 Redistribution of third-party binaries is governed by their own licenses, including any corresponding-source requirements. A Veyrun license does not replace those requirements or restrict rights granted by third-party licenses. Source-only releases do not include the runtime binaries, guest images, accounts or user data.
 
 Veyrun is an independent project and is not affiliated with OpenAI, Cursor, Debian or Kali Linux. Users provide their own model credentials and comply with the relevant provider's terms.
+
+## Versioned source indexes
+
+- [Runtime source archives](docs/provenance/runtime-sources.json) list the source URLs, versions and upstream SHA-256 values recorded in Homebrew's SPDX documents. The build recipes are identified in the bundled `INSTALL_RECEIPT.json` records; local account paths are sanitized.
+- [Guest binary package inventory](docs/provenance/guest-packages.json) records the exact installed Debian and Kali package versions and their source package names.
+- [Guest source downloads](docs/provenance/guest-sources.json) provide the corresponding `.dsc` / original / Debian patch archives and SHA-256 values. All 1,197 recorded source package versions have corresponding source download entries; use the exact recorded version, not the latest branch.
+
+Debian sources can also be retrieved using `apt-get source package=source-version` with the matching `deb-src` repository enabled, or from [Debian Snapshot](https://snapshot.debian.org/). Kali source history is available from its [packaging repositories](https://gitlab.com/kalilinux/packages). Preserve these inventories, licenses and any required corresponding source when redistributing binaries. The noncommercial Veyrun license does not apply to these upstream sources.
