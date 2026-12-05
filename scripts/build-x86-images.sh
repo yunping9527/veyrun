@@ -47,7 +47,7 @@ printf '#!/bin/sh\nexit 101\n' | sudo tee "$rootfs/usr/sbin/policy-rc.d" >/dev/n
 sudo chmod +x "$rootfs/usr/sbin/policy-rc.d"
 sudo chroot "$rootfs" /usr/bin/env DEBIAN_FRONTEND=noninteractive /bin/bash -euxs <<'CHROOT'
 apt-get -o Acquire::Retries=4 update
-apt-get -o Acquire::Retries=4 install -y --no-install-recommends linux-image-amd64 systemd-sysv systemd-networkd udev dbus sudo openssh-server locales ca-certificates curl python3 iproute2 util-linux xserver-xorg xserver-xorg-input-libinput xserver-xorg-video-fbdev lightdm lightdm-gtk-greeter xfce4-session xfce4-panel xfdesktop4 xfwm4 xfce4-terminal xfce4-settings xfce4-appfinder thunar dbus-x11 dbus-user-session xdotool x11-xserver-utils xclip scrot chromium fonts-dejavu-core fonts-noto-cjk python3-pyatspi at-spi2-core mousepad python3-tk
+apt-get -o Acquire::Retries=4 install -y --no-install-recommends linux-image-amd64 systemd-sysv udev dbus sudo openssh-server locales ca-certificates curl python3 iproute2 util-linux xserver-xorg xserver-xorg-input-libinput xserver-xorg-video-fbdev lightdm lightdm-gtk-greeter xfce4-session xfce4-panel xfdesktop4 xfwm4 xfce4-terminal xfce4-settings xfce4-appfinder thunar dbus-x11 dbus-user-session xdotool x11-xserver-utils xclip scrot chromium fonts-dejavu-core fonts-noto-cjk python3-pyatspi at-spi2-core mousepad python3-tk
 sed -i 's/^# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/; s/^# zh_CN.UTF-8 UTF-8/zh_CN.UTF-8 UTF-8/' /etc/locale.gen
 locale-gen
 printf 'LANG=en_US.UTF-8\n' >/etc/default/locale
