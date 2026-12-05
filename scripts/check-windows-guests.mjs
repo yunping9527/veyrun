@@ -66,9 +66,15 @@ for(const kind of ['debian','kali']){
   const mouse=await vm.desktopInput({action:'move',x:420,y:260});
   const position=await vm.ssh(`${vm.displayEnv} xdotool getmouselocation --shell`,{timeout:15000});
   await require(mouse.code===0&&/X=420/.test(position.stdout.toString())&&/Y=260/.test(position.stdout.toString()),kind+': native desktop pointer movement');
-  const internet=await vm.ssh("curl -fsSI --proxy http://10.0.2.100:3128 --connect-timeout 10 --max-time 30 https://www.debian.org/ | head -1",{timeout:40000});
-  console.log(kind,'external HTTPS:',internet.stdout.toString(),internet.stderr);
-  await require(internet.code===0&&/200/.test(internet.stdout.toString()),kind+': guest proxy reaches external HTTPS');
+  const request="curl -fsSL --proxy http://10.0.2.100:3128 --connect-timeout 10 --max-time 30 -o /dev/null -w '%{http_code}' https://www.debian.org/";
+  const internet=await Promise.all([1,2,3].map(()=>vm.ssh(request,{timeout:40000})));
+  for(const response of internet)console.log(kind,'external HTTPS:',response.stdout.toString(),response.stderr);
+  await require(internet.every(response=>response.code===0&&response.stdout.toString()==='200'),kind+': concurrent guest proxy connections reach external HTTPS');
+  vm.closeProxyTunnel();
+  const reconnectUntil=Date.now()+20000;
+  do{await sleep(1000);await vm.poll();}while(!vm.proxyTunnelReady&&Date.now()<reconnectUntil);
+  const restored=await vm.ssh(request,{timeout:40000});
+  await require(vm.proxyTunnelReady&&restored.code===0&&restored.stdout.toString()==='200',kind+': guest proxy reconnects after tunnel interruption');
   await vm.stop();await require(!vm.running,kind+': orderly shutdown');
  }catch(error){
   report.failure={kind,message:error.message,phase:vm.phase,sshUp:vm.sshUp};throw error;
