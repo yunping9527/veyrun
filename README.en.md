@@ -12,7 +12,7 @@
 
 Veyrun lets AI carry out tasks inside a local, customized Linux VM: operate applications, browse websites, install tools and run commands, with results saved on that machine. Watch its desktop and execution status, and connect your existing Codex or Cursor subscription tools.
 
-Available on the web and as a macOS desktop app, currently for **Apple Silicon Macs running macOS 26+**. The workspace and VMs run locally, with no remote application server to deploy. Choose a local model, a remote API or a subscription tool.
+Available on the web and as a desktop app for **Apple Silicon Macs running macOS 26+**, with a separate [Windows 11 x64 experimental preview](#windows-experimental-preview). The workspace and VMs run locally, with no remote application server to deploy. Choose a local model, a remote API or a subscription tool; the Windows preview currently supports APIs only.
 
 ## Four core capabilities
 
@@ -70,7 +70,7 @@ The offline desktop package includes pinned Node, QEMU, firmware, OpenSSL and De
 
 Use the downloader above to obtain and verify the installer. See [installation](docs/en/installation.md) for details. The offline app includes its complete runtime.
 
-Source web runs require QEMU, OpenSSL and Node.js 24+:
+macOS source web runs require QEMU, OpenSSL and Node.js 24+:
 
 ```sh
 git clone https://github.com/yunping9527/veyrun.git
@@ -131,7 +131,7 @@ The responsive web UI supports phones, tablets, safe areas, touch and virtual ke
 
 ## Data and releases
 
-Source runs use `.local/data/`. Installed apps use `~/Library/Application Support/Veyrun/data/`, preserved across application upgrades. Override with `ROBOT_DATA_DIR`. Never publish keys, subscription logins, SQLite databases, writable VM disks or logs.
+Source runs use `.local/data/`. Installed apps use `~/Library/Application Support/Veyrun/data/` on macOS and `%APPDATA%\Veyrun\data` on Windows, preserved across application upgrades. Override with `ROBOT_DATA_DIR`. Never publish keys, subscription logins, SQLite databases, writable VM disks or logs.
 
 Prepared images are already compressed QCOW2. The packaging script splits them and writes SHA-256 manifests; the installer verifies and assembles them automatically. Publish source, the offline desktop installer and system images separately. The offline installer already contains the images and is approximately 3.1 GB. Source users can still download images separately. The DMG exceeds 2 GiB, so GitHub Releases provides verified download parts with a restore script.
 

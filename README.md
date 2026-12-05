@@ -12,7 +12,7 @@
 
 Veyrun 让 AI 在本地的定制 Linux 虚拟机里自主执行任务：操作软件、浏览网站、安装工具、运行命令，并把结果留在这台机器里。你可以实时查看桌面和执行状态，也可以接入自己已有的 Codex / Cursor 订阅工具。
 
-提供 Web 和 macOS 桌面版，当前支持 **Apple Silicon Mac、macOS 26+**。工作台与虚拟机都运行在本机，无需部署远程应用服务器；模型可以使用本地模型、远程 API 或订阅工具。
+提供 Web 和 **Apple Silicon Mac、macOS 26+** 桌面版，并提供 [Windows 11 x64 实验版](#windows-实验版)。工作台与虚拟机都运行在本机，无需部署远程应用服务器；模型可以使用本地模型、远程 API 或订阅工具，Windows 实验版目前仅支持 API。
 
 ## 四个核心能力
 
@@ -70,7 +70,7 @@ Veyrun 让 AI 在本地的定制 Linux 虚拟机里自主执行任务：操作�
 
 使用上面的下载器获取并校验安装包，详细步骤见[安装文档](docs/zh-CN/installation.md)。离线包包含全部运行环境。
 
-以下为源码 Web 版安装方式，需要 QEMU、OpenSSL 和 Node.js 24+：
+以下为 macOS 源码 Web 版安装方式，需要 QEMU、OpenSSL 和 Node.js 24+：
 
 ```sh
 git clone https://github.com/yunping9527/veyrun.git
@@ -131,7 +131,7 @@ npm run desktop:dist
 
 ## 数据和发布
 
-源码默认数据目录为项目 `.local/data/`，安装后的桌面版默认为 `~/Library/Application Support/Veyrun/data/`，升级应用不会替换数据。可用 `ROBOT_DATA_DIR` 指定目录。密钥、订阅登录、SQLite、运行磁盘和日志不能加入公开仓库。
+源码默认数据目录为项目 `.local/data/`。安装后的桌面版在 macOS 使用 `~/Library/Application Support/Veyrun/data/`，Windows 使用 `%APPDATA%\Veyrun\data`，升级应用不会替换数据。可用 `ROBOT_DATA_DIR` 指定目录。密钥、订阅登录、SQLite、运行磁盘和日志不能加入公开仓库。
 
 成品镜像已经压缩为 QCOW2，不必让用户手动解压。镜像打包脚本分卷并生成 SHA-256 清单，安装器负责校验和拼接。源码、桌面离线安装包、系统镜像分别发布。离线安装包自身包含镜像，体积约 3.1 GB；源码用户仍可单独下载镜像。大于 2 GiB 的离线 DMG 在 GitHub Releases 中分卷提供，并附校验恢复脚本。
 
