@@ -118,6 +118,8 @@ jobs:
         run: node scripts/verify-desktop-resources.mjs
       - name: Windows host and seed disk tests
         run: node --test test/host-platform.test.mjs test/seed-disk.test.mjs
+      - name: Check native Windows loader
+        run: python scripts/diagnose-windows-runtime.py
       - name: Boot both guests and exercise desktop, browser and root terminal
         run: node scripts/check-windows-guests.mjs
       - name: Build Windows installer
