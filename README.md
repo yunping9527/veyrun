@@ -88,6 +88,16 @@ npm ci
 
 源码不包含镜像和运行数据。发行镜像的安装方法见[安装说明](docs/zh-CN/installation.md)，也可以自行构建。额外实例只使用与当前版本匹配的定制镜像。
 
+## Windows 实验版
+
+**Windows 11 · Intel / AMD x64 · 未经真实 Windows 电脑测试**
+
+[下载 Windows 实验版](https://github.com/yunping9527/veyrun/releases/tag/v0.3.0-windows-preview.1) · [安装、加速与已知限制](docs/zh-CN/windows-preview.md)
+
+内置专门构建的 x86_64 Debian / Kali Linux 与 Windows 运行环境。解压发行页的 Windows 下载器，双击其中的 CMD，即可下载并校验安装包。启用 Windows 虚拟机监控程序平台可使用 WHPX 加速；不可用时尝试较慢的软件模拟。
+
+此首版以在线 Windows 运行器的自动检查为发布门槛，尚无实体电脑验证。**当前通过 API 使用模型，Windows Codex / Cursor 订阅接入暂未支持。** 安装包未签名，建议至少 25 GiB 可用空间。Mac 稳定下载入口仍为上面的 v0.2.0。
+
 ## macOS 桌面版
 
 将 DMG 中的 **Veyrun.app** 拖入 Applications。桌面离线版自带 Node 运行时、QEMU 11.1.4、配套固件、OpenSSL 3.6.5 和两套版本匹配的 Linux 镜像，无需另装 Node.js、QEMU 或 OpenSSL，也不用手动导入镜像。已运行的 Web 服务会被复用，没有服务时由桌面版启动。
@@ -105,7 +115,7 @@ npm run desktop:dist
 
 ## 多语言和 H5
 
-支持简体中文和英文。Web 默认跟随浏览器语言，桌面版默认跟随 macOS 首选语言；其他语言回退为英文。在「设置 → 通用 → 语言」可手动选择或恢复跟随系统。用户输入、模型回答、会话名称和文件内容保留原文。
+支持简体中文和英文。Web 默认跟随浏览器语言，桌面版默认跟随系统首选语言；其他语言回退为英文。在「设置 → 通用 → 语言」可手动选择或恢复跟随系统。用户输入、模型回答、会话名称和文件内容保留原文。
 
 响应式网页适配手机、平板、安全区、触控和软键盘视口变化。H5 适配不会把本地服务开放到局域网或公网，服务仍默认仅允许本机访问。
 

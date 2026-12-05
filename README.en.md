@@ -88,6 +88,16 @@ Open <http://127.0.0.1:4318>, or run `npm start`.
 
 Source archives do not contain images or runtime data. See [installation](docs/en/installation.md) to install release images or build them locally. Additional instances require templates matching the current application version.
 
+## Windows experimental preview
+
+**Windows 11 · Intel / AMD x64 · Not tested on a physical Windows PC**
+
+[Download the Windows preview](https://github.com/yunping9527/veyrun/releases/tag/v0.3.0-windows-preview.1) · [Installation, acceleration and limitations](docs/en/windows-preview.md)
+
+Bundles separately built x86_64 Debian / Kali Linux guests and a native Windows runtime. Unzip the release's Windows downloader and double-click its CMD file to download and verify the installer. WHPX acceleration requires Windows Hypervisor Platform; slower software emulation is attempted when it is unavailable.
+
+Publication requires automated checks on a Windows virtual runner. No physical PC has been tested. **Use model APIs in this first build; Windows Codex / Cursor subscription adapters are not yet supported.** The installer is unsigned. Keep at least 25 GiB free. The Mac download above remains on v0.2.0.
+
 ## macOS desktop app
 
 Drag **Veyrun.app** from the DMG into Applications. The offline app bundles Node, QEMU 11.1.4, firmware, OpenSSL 3.6.5 and matching Linux images. No separate Node, QEMU, OpenSSL or manual image import is required. The app reuses an existing web service, or starts its own when needed.
@@ -105,7 +115,7 @@ Builds are written to `dist/desktop/`. Local builds use ad-hoc signing and are n
 
 ## Languages and mobile web
 
-English and Simplified Chinese are supported. Web follows browser preferences; desktop follows macOS preferred languages. Unsupported languages fall back to English. Settings → General → Language supports manual selection and system defaults. User messages, model responses, session names and files retain their original content.
+English and Simplified Chinese are supported. Web follows browser preferences; desktop follows the system preferred languages. Unsupported languages fall back to English. Settings → General → Language supports manual selection and system defaults. User messages, model responses, session names and files retain their original content.
 
 The responsive web UI supports phones, tablets, safe areas, touch and virtual keyboard viewport changes. Mobile layout does not expose the service to your LAN or the internet: it remains local by default.
 
