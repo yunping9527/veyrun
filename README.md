@@ -6,7 +6,7 @@
 
 [简体中文](README.md) · [English](README.en.md)
 
-**v0.2.0 预览版 · 源码公开，禁止商用** · [下载](https://github.com/yunping9527/veyrun/releases) · [测试范围](docs/zh-CN/validation.md) · [反馈问题](https://github.com/yunping9527/veyrun/issues)
+**macOS v0.2.0 · Windows 实验版 · 源码公开，禁止商用** · [下载](https://github.com/yunping9527/veyrun/releases) · [测试范围](docs/zh-CN/validation.md) · [反馈问题](https://github.com/yunping9527/veyrun/issues)
 
 **给 AI 一个任务，也给它一台真正可以操作的电脑。**
 
@@ -92,7 +92,7 @@ npm ci
 
 **Windows 11 · Intel / AMD x64 · 未经真实 Windows 电脑测试**
 
-[下载 Windows 实验版](https://github.com/yunping9527/veyrun/releases/tag/v0.3.0-windows-preview.1) · [安装、加速与已知限制](docs/zh-CN/windows-preview.md)
+[下载 Windows 实验版下载器](https://github.com/yunping9527/veyrun/releases/download/v0.3.0-windows-preview.1/Veyrun-Windows-Experimental-Downloader.zip) · [所有 Windows 发行文件](https://github.com/yunping9527/veyrun/releases/tag/v0.3.0-windows-preview.1) · [安装、加速与已知限制](docs/zh-CN/windows-preview.md)
 
 内置专门构建的 x86_64 Debian / Kali Linux 与 Windows 运行环境。解压发行页的 Windows 下载器，双击其中的 CMD，即可下载并校验安装包。启用 Windows 虚拟机监控程序平台可使用 WHPX 加速；不可用时尝试较慢的软件模拟。
 

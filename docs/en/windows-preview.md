@@ -8,7 +8,7 @@ The Windows release contains native x64 QEMU, firmware, a portable SSH client, O
 
 ## Download and install
 
-Use the Windows experimental release linked from the project README once published. Unzip the Windows downloader, then double-click `Download-Veyrun-Windows.cmd`. It downloads checked parts, verifies and restores the installer, and starts it. Correct previously downloaded parts are reused. Internet is needed for this download; Linux preparation after installation uses the bundled resources.
+Download the [Windows experimental downloader](https://github.com/yunping9527/veyrun/releases/download/v0.3.0-windows-preview.1/Veyrun-Windows-Experimental-Downloader.zip) from the [Windows release](https://github.com/yunping9527/veyrun/releases/tag/v0.3.0-windows-preview.1). Unzip it, then double-click `Download-Veyrun-Windows.cmd`. It downloads checked parts, verifies and restores the installer, and starts it. Correct previously downloaded parts are reused. Internet is needed for this download; Linux preparation after installation uses the bundled resources.
 
 The preview installer is unsigned. Windows SmartScreen may show a warning. Check that the download comes from this project's release page before deciding whether to run it. Installing for your own Windows user does not require a separate QEMU, Node, OpenSSL or SSH installation. Allow at least **25 GiB free disk space and 8 GiB RAM**; 16 GiB RAM is recommended. Downloads, unpacking, images, and writable VM disks each use storage.
 

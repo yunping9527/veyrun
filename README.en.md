@@ -6,7 +6,7 @@
 
 [简体中文](README.md) · [English](README.en.md)
 
-**v0.2.0 preview · Source available for noncommercial use** · [Downloads](https://github.com/yunping9527/veyrun/releases) · [Validation](docs/en/validation.md) · [Issues](https://github.com/yunping9527/veyrun/issues)
+**macOS v0.2.0 · Windows experimental preview · Source available for noncommercial use** · [Downloads](https://github.com/yunping9527/veyrun/releases) · [Validation](docs/en/validation.md) · [Issues](https://github.com/yunping9527/veyrun/issues)
 
 **Give AI a task—and a computer it can actually operate.**
 
@@ -92,7 +92,7 @@ Source archives do not contain images or runtime data. See [installation](docs/e
 
 **Windows 11 · Intel / AMD x64 · Not tested on a physical Windows PC**
 
-[Download the Windows preview](https://github.com/yunping9527/veyrun/releases/tag/v0.3.0-windows-preview.1) · [Installation, acceleration and limitations](docs/en/windows-preview.md)
+[Download the Windows preview downloader](https://github.com/yunping9527/veyrun/releases/download/v0.3.0-windows-preview.1/Veyrun-Windows-Experimental-Downloader.zip) · [All Windows release files](https://github.com/yunping9527/veyrun/releases/tag/v0.3.0-windows-preview.1) · [Installation, acceleration and limitations](docs/en/windows-preview.md)
 
 Bundles separately built x86_64 Debian / Kali Linux guests and a native Windows runtime. Unzip the release's Windows downloader and double-click its CMD file to download and verify the installer. WHPX acceleration requires Windows Hypervisor Platform; slower software emulation is attempted when it is unavailable.
 

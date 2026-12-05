@@ -36,4 +36,4 @@ Own code: PolyForm Noncommercial 1.0.0. Third-party components retain their own 
 
 自有代码为 PolyForm Noncommercial 1.0.0，第三方组件遵循各自许可。此发行页同时提供对应 Linux 及 MSYS2 运行环境源码；源码 `.partNN` 分卷按编号拼接后恢复 `.tar.gz`，再解压。各系统的软件包版本见对应 package index。SSH 客户端内含上游许可证和源码引用。
 
-[中文 Windows 说明](https://github.com/yunping9527/veyrun/blob/windows-preview/docs/zh-CN/windows-preview.md) · [English Windows guide](https://github.com/yunping9527/veyrun/blob/windows-preview/docs/en/windows-preview.md) · [Project](https://github.com/yunping9527/veyrun)
+[中文 Windows 说明](https://github.com/yunping9527/veyrun/blob/main/docs/zh-CN/windows-preview.md) · [English Windows guide](https://github.com/yunping9527/veyrun/blob/main/docs/en/windows-preview.md) · [Project](https://github.com/yunping9527/veyrun)

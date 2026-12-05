@@ -8,7 +8,7 @@
 
 ## 下载与安装
 
-发布后从项目 README 中的 Windows 实验版入口下载。解压 Windows 下载器，双击 `Download-Veyrun-Windows.cmd`。它会下载分卷、校验并还原安装程序，再启动安装。已下载且校验正确的分卷会复用。下载需要联网，安装后的 Linux 初始化使用内置资源。
+从 [Windows 发行页](https://github.com/yunping9527/veyrun/releases/tag/v0.3.0-windows-preview.1)下载 [Windows 下载器](https://github.com/yunping9527/veyrun/releases/download/v0.3.0-windows-preview.1/Veyrun-Windows-Experimental-Downloader.zip)。解压后双击 `Download-Veyrun-Windows.cmd`。它会下载分卷、校验并还原安装程序，再启动安装。已下载且校验正确的分卷会复用。下载需要联网，安装后的 Linux 初始化使用内置资源。
 
 实验版安装程序尚未代码签名，Windows SmartScreen 可能提示警告，请先确认来自本项目的发行页面再决定是否运行。按当前用户安装，无需另装 QEMU、Node、OpenSSL 或 SSH。建议至少 **25 GiB 可用磁盘、8 GiB 内存**，推荐 16 GiB 内存。下载、解包、镜像和可写磁盘都会占用空间。
 
