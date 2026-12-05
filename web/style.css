@@ -713,10 +713,10 @@ dialog .check { display:flex; align-items:center; justify-content:space-between;
 .general-settings-layout { display:flex; flex-direction:column; height:100%; min-height:0 }
 .desktop-app .topbar { -webkit-app-region:drag }
 .desktop-app :is(button,input,select,a,textarea) { -webkit-app-region:no-drag }
-.desktop-app .sidebar-brand { min-height:100px; padding-top:40px; -webkit-app-region:drag }
-.desktop-app .app.sidebar-closed .topbar { padding-inline-start:84px }
+.desktop-mac .sidebar-brand { min-height:100px; padding-top:40px; -webkit-app-region:drag }
+.desktop-mac .app.sidebar-closed .topbar { padding-inline-start:84px }
 @media (max-width:660px) {
-  .desktop-app .sidebar-brand { min-height:64px; padding-top:0 }
+  .desktop-mac .sidebar-brand { min-height:64px; padding-top:0 }
 }
 
 /* Long translated section names remain readable on narrow screens. */

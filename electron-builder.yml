@@ -43,3 +43,17 @@ dmg:
       y: 180
       type: link
       path: /Applications
+
+win:
+  icon: desktop/icon.png
+  target:
+    - target: nsis
+      arch: x64
+  artifactName: Veyrun-${version}-Windows-x64-experimental-Setup.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true

@@ -51,3 +51,9 @@ shasum -a 256 -c third-party-sources.SHA256SUMS
 cat Veyrun-0.2.0-third-party-sources.tar.part* > Veyrun-0.2.0-third-party-sources.tar
 tar -xf Veyrun-0.2.0-third-party-sources.tar
 ```
+
+## Windows preview components
+
+The Windows preview uses native MSYS2 UCRT64 QEMU / OpenSSL packages and their transitive DLL dependencies. The Windows runtime includes component licenses and `runtime/licenses/msys2-packages.json`, recording installed versions, source archive URLs and source checksums. Matching MSYS2 source archives are published beside the Windows installer. The portable Windows OpenSSH client comes from [PowerShell / Win32-OpenSSH](https://github.com/PowerShell/Win32-OpenSSH) and includes upstream license files. The JavaScript JPEG encoder is [jpeg-js](https://github.com/jpeg-js/jpeg-js), BSD-3-Clause.
+
+Windows guests are separately built amd64 Debian / Kali images. Their installed package inventory is `/usr/share/veyrun/package-index.json`; matching sources from the same signed apt indexes are provided as `veyrun-debian-amd64-corresponding-source.tar.gz` and `veyrun-kali-amd64-corresponding-source.tar.gz` (split when needed). They are distinct from the v0.2.0 ARM64 inventory above. Build scripts use stock Linux kernels with the project's desktop and instance initialization configuration.

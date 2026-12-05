@@ -42,6 +42,8 @@ UI 文案使用 `web/i18n.js` 的 `t()`，英文译文位于 `web/locales/en.js`
 
 保留 `test/`。可删除无用测试数据库、构建临时盘、截图和日志，但必须先检查进程占用、QCOW2 backing chain 和现有会话引用。不能仅按文件名带有 test 或 old 就删除。不要删除正在使用的 VM、基础镜像和密钥。
 
+发布完成并校验远端文件大小与 SHA-256 后，可以清理打包展开目录、下载分卷副本及独立的演示数据。`dist/images/` 和 `dist/runtime/` 用于再次离线构建；`.local/data/` 保存实际会话、授权与虚拟机，不属于构建缓存。云端 Windows 构建直接使用 Actions 产物，不需要在本机额外保留 Windows 镜像副本。
+
 ## 离线桌面构建
 
 `npm run desktop:dist` 先按 `desktop/runtime-lock.json` 打包固定运行组件，再打包镜像资源与 Electron。需要先准备当前 guest profile 的 `dist/images/`。开发环境升级运行依赖时，显式执行 `node scripts/package-runtime.mjs --update-lock`，完整验证后才能提交新 lock；安装用户无需 Homebrew。原始动态库、构建回执、SBOM 与许可证在打包的 `runtime/licenses/` 中。

@@ -6,13 +6,13 @@
 
 [简体中文](README.md) · [English](README.en.md)
 
-**v0.2.0 preview · Source available for noncommercial use** · [Downloads](https://github.com/yunping9527/veyrun/releases) · [Validation](docs/en/validation.md) · [Issues](https://github.com/yunping9527/veyrun/issues)
+**macOS v0.2.0 · Windows experimental preview · Source available for noncommercial use** · [Downloads](https://github.com/yunping9527/veyrun/releases) · [Validation](docs/en/validation.md) · [Issues](https://github.com/yunping9527/veyrun/issues)
 
 **Give AI a task—and a computer it can actually operate.**
 
 Veyrun lets AI carry out tasks inside a local, customized Linux VM: operate applications, browse websites, install tools and run commands, with results saved on that machine. Watch its desktop and execution status, and connect your existing Codex or Cursor subscription tools.
 
-Available on the web and as a macOS desktop app, currently for **Apple Silicon Macs running macOS 26+**. The workspace and VMs run locally, with no remote application server to deploy. Choose a local model, a remote API or a subscription tool.
+Available on the web and as a desktop app for **Apple Silicon Macs running macOS 26+**, with a separate [Windows 11 x64 experimental preview](#windows-experimental-preview). The workspace and VMs run locally, with no remote application server to deploy. Choose a local model, a remote API or a subscription tool; the Windows preview currently supports APIs only.
 
 ## Four core capabilities
 
@@ -70,7 +70,7 @@ The offline desktop package includes pinned Node, QEMU, firmware, OpenSSL and De
 
 Use the downloader above to obtain and verify the installer. See [installation](docs/en/installation.md) for details. The offline app includes its complete runtime.
 
-Source web runs require QEMU, OpenSSL and Node.js 24+:
+macOS source web runs require QEMU, OpenSSL and Node.js 24+:
 
 ```sh
 git clone https://github.com/yunping9527/veyrun.git
@@ -87,6 +87,16 @@ Open <http://127.0.0.1:4318>, or run `npm start`.
 3. Select a VM above the session list and create a task. Its VM binding is fixed after the first message.
 
 Source archives do not contain images or runtime data. See [installation](docs/en/installation.md) to install release images or build them locally. Additional instances require templates matching the current application version.
+
+## Windows experimental preview
+
+**Windows 11 · Intel / AMD x64 · Not tested on a physical Windows PC**
+
+[Download the Windows preview downloader](https://github.com/yunping9527/veyrun/releases/download/v0.3.0-windows-preview.1/Veyrun-Windows-Experimental-Downloader.zip) · [All Windows release files](https://github.com/yunping9527/veyrun/releases/tag/v0.3.0-windows-preview.1) · [Installation, acceleration and limitations](docs/en/windows-preview.md)
+
+Bundles separately built x86_64 Debian / Kali Linux guests and a native Windows runtime. Unzip the release's Windows downloader and double-click its CMD file to download and verify the installer. WHPX acceleration requires Windows Hypervisor Platform; slower software emulation is attempted when it is unavailable.
+
+Publication requires automated checks on a Windows virtual runner. No physical PC has been tested. **Use model APIs in this first build; Windows Codex / Cursor subscription adapters are not yet supported.** The installer is unsigned. Keep at least 25 GiB free. The Mac download above remains on v0.2.0.
 
 ## macOS desktop app
 
@@ -105,7 +115,7 @@ Builds are written to `dist/desktop/`. Local builds use ad-hoc signing and are n
 
 ## Languages and mobile web
 
-English and Simplified Chinese are supported. Web follows browser preferences; desktop follows macOS preferred languages. Unsupported languages fall back to English. Settings → General → Language supports manual selection and system defaults. User messages, model responses, session names and files retain their original content.
+English and Simplified Chinese are supported. Web follows browser preferences; desktop follows the system preferred languages. Unsupported languages fall back to English. Settings → General → Language supports manual selection and system defaults. User messages, model responses, session names and files retain their original content.
 
 The responsive web UI supports phones, tablets, safe areas, touch and virtual keyboard viewport changes. Mobile layout does not expose the service to your LAN or the internet: it remains local by default.
 
@@ -121,7 +131,7 @@ The responsive web UI supports phones, tablets, safe areas, touch and virtual ke
 
 ## Data and releases
 
-Source runs use `.local/data/`. Installed apps use `~/Library/Application Support/Veyrun/data/`, preserved across application upgrades. Override with `ROBOT_DATA_DIR`. Never publish keys, subscription logins, SQLite databases, writable VM disks or logs.
+Source runs use `.local/data/`. Installed apps use `~/Library/Application Support/Veyrun/data/` on macOS and `%APPDATA%\Veyrun\data` on Windows, preserved across application upgrades. Override with `ROBOT_DATA_DIR`. Never publish keys, subscription logins, SQLite databases, writable VM disks or logs.
 
 Prepared images are already compressed QCOW2. The packaging script splits them and writes SHA-256 manifests; the installer verifies and assembles them automatically. Publish source, the offline desktop installer and system images separately. The offline installer already contains the images and is approximately 3.1 GB. Source users can still download images separately. The DMG exceeds 2 GiB, so GitHub Releases provides verified download parts with a restore script.
 

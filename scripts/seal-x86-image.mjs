@@ -1,0 +1,15 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {guestImageProfile,guestImageName} from '../lib/guest-image-profile.mjs';
+import {packageImages} from '../lib/image-bundles.mjs';
+const [raw,kind]=process.argv.slice(2),root=process.cwd();
+const profile=await guestImageProfile(root,kind,'amd64'),out=path.resolve('dist/x86-images',kind);
+const file=path.join(out,guestImageName(kind,profile.imageVersion,'amd64'));
+const run=args=>execFileSync('qemu-img',args,{stdio:'inherit'});
+run(['convert','-c','-O','qcow2','-o','compression_type=zstd',raw,file]);run(['check','-q',file]);
+const info=JSON.parse(execFileSync('qemu-img',['info','--output=json',file],{encoding:'utf8'}));
+const manifest={format:'qcow2',arch:'amd64',imageVersion:profile.imageVersion,base:kind==='kali'?'Kali Linux amd64':'Debian 13 amd64',virtualSize:info['virtual-size'],sealed:true,created:new Date().toISOString()};
+await fs.writeFile(file+'.json',JSON.stringify(manifest,null,2)+'\n');
+await packageImages([{kind,file,manifest}],path.join(out,'parts'),{partBytes:256*1024**2});
+console.log('Sealed x86 system:',path.basename(file));

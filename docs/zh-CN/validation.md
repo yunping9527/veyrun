@@ -2,7 +2,13 @@
 
 [English](../en/validation.md) · [返回首页](../../README.md)
 
-这是 v0.2.0 预览版的验证记录。测试平台为 Apple Silicon Mac、macOS 26。已验证的能力不能推导为所有网站、软件或任务均无故障。
+以下 macOS 部分记录 v0.2.0 预览版在 Apple Silicon Mac、macOS 26 上的验证；Windows 实验版有单独的自动检查记录。已验证的能力不能推导为所有网站、软件或任务均无故障。
+
+## Windows x64 实验版
+
+[Windows CI 47553966908](https://github.com/yunping9527/veyrun/actions/runs/47553966908) 在 Windows 虚拟运行器上通过 38 项集成检查。两套 amd64 Linux 均以 TCG 启动，通过 root 命令、中文字体、完整桌面截图、终端读写、浏览器交互、第三方编辑器聚焦与中文输入保存、指针移动、并发 HTTPS、代理重连及关机。安装检查包括含空格和中文路径的静默安装、安装后工作台与两套系统可见、正常退出，以及卸载后保留工作台数据库。对应源码的 61 项回归测试通过。
+
+**尚未在实体 Windows 电脑上测试。** 实体 WHPX 加速、Windows 下的真实模型任务和长期无人值守运行仍未验证。本版支持 API 模型，暂不支持 Windows Codex / Cursor 订阅适配。参见 [Windows 说明](windows-preview.md)与发行附件 `windows-check-report.json`。
 
 ## 已验证
 
@@ -15,7 +21,7 @@
 
 ## 限制
 
-- 当前桌面包仅支持 Apple Silicon 和 macOS 26+。未在另一台全新实体 Mac 完成验收；不支持 Intel 和更早 macOS。
+- macOS v0.2.0 桌面包仅支持 Apple Silicon 和 macOS 26+。未在另一台全新实体 Mac 完成验收；不支持 Intel Mac 和更早 macOS。
 - 未穷举第三方应用、网站或宿主输入法。模型决策、页面变化、权限弹窗与服务端错误仍可能使任务失败。
 - 自主任务没有总步数限制，包含检查点、重试和循环检测；未验证连续数月或数年运行。睡眠、合盖、断电仍会影响运行。
 - 当前未通过 Apple Developer ID 签名及公证。首次打开可能需要在系统设置中手动允许。

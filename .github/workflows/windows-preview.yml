@@ -1,0 +1,186 @@
+name: Windows experimental desktop
+on:
+  workflow_dispatch:
+    inputs:
+      images_run_id:
+        description: Reuse amd64 images from a completed run (must match this source version)
+        required: false
+        default: ''
+      runtime_run_id:
+        description: Reuse a verified native runtime artifact from a completed run
+        required: false
+        default: ''
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: windows-preview
+  cancel-in-progress: false
+jobs:
+  images:
+    if: inputs.images_run_id == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [debian, kali]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare disposable builder
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          sudo apt-get update
+          sudo apt-get install -y debootstrap qemu-utils qemu-system-x86 grub-pc-bin grub2-common parted dosfstools mtools zerofree
+          npm ci --ignore-scripts
+      - name: Build and seal custom amd64 system with corresponding sources
+        run: bash scripts/build-x86-images.sh ${{ matrix.kind }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x86-${{ matrix.kind }}
+          path: dist/x86-images/${{ matrix.kind }}/parts/
+          compression-level: 0
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sources-${{ matrix.kind }}
+          path: dist/x86-sources/${{ matrix.kind }}/
+          compression-level: 0
+          retention-days: 3
+  runtime:
+    if: inputs.runtime_run_id == ''
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: msys2/setup-msys2@v2
+        id: msys
+        with:
+          msystem: UCRT64
+          update: true
+          install: mingw-w64-ucrt-x86_64-qemu mingw-w64-ucrt-x86_64-openssl mingw-w64-ucrt-x86_64-binutils
+      - name: Package native runtime and corresponding source packages
+        env:
+          MSYS_UCRT64: ${{ steps.msys.outputs.msys2-location }}/ucrt64
+        run: python scripts/package-windows-runtime.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-runtime
+          path: dist/runtime/
+          compression-level: 0
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-native-sources
+          path: dist/windows-sources/
+          compression-level: 0
+          retention-days: 3
+  desktop:
+    needs: [images, runtime]
+    if: ${{ !cancelled() && (needs.runtime.result == 'success' || inputs.runtime_run_id != '') && (needs.images.result == 'success' || inputs.images_run_id != '') }}
+    runs-on: windows-2025
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-runtime
+          path: dist/runtime
+          run-id: ${{ inputs.runtime_run_id || github.run_id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: x86-debian
+          path: dist/x86-images/debian/parts
+          run-id: ${{ inputs.images_run_id || github.run_id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: x86-kali
+          path: dist/x86-images/kali/parts
+          run-id: ${{ inputs.images_run_id || github.run_id }}
+          github-token: ${{ github.token }}
+      - run: node scripts/combine-x86-images.mjs
+      - name: Verify bundled runtime and images
+        run: node scripts/verify-desktop-resources.mjs
+      - name: Windows host and seed disk tests
+        run: node --test test/host-platform.test.mjs test/seed-disk.test.mjs
+      - name: Check native Windows loader
+        run: python scripts/diagnose-windows-runtime.py
+      - name: Boot both guests and exercise desktop, browser and root terminal
+        run: node scripts/check-windows-guests.mjs
+      - name: Build Windows installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --win nsis --x64 --publish never
+      - name: Check installed app and prepare release artifacts
+        timeout-minutes: 12
+        run: node scripts/package-windows-download.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-preview
+          path: dist/windows-release/
+          compression-level: 0
+          retention-days: 5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-check-results
+          include-hidden-files: true
+          path: |
+            .local/windows-checks/report.json
+            .local/windows-checks/*.log
+            .local/windows-checks/*-desktop.jpg
+            .local/windows-checks/*/*.log
+          retention-days: 5
+
+  publish:
+    needs: [images, desktop]
+    if: ${{ !cancelled() && needs.desktop.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-preview
+          path: dist/windows-release
+      - uses: actions/download-artifact@v4
+        with:
+          name: sources-debian
+          path: dist/source-debian
+          run-id: ${{ inputs.images_run_id || github.run_id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: sources-kali
+          path: dist/source-kali
+          run-id: ${{ inputs.images_run_id || github.run_id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-native-sources
+          path: dist/native-sources
+          run-id: ${{ inputs.runtime_run_id || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Publish only verified files as an explicitly untested physical-PC preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 scripts/publish-windows-preview.py

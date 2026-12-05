@@ -11,7 +11,7 @@ test('source downloads use generic owners and exclude macOS personal metadata', 
   const dir=await fs.mkdtemp(path.join(os.tmpdir(),'veyrun-source-'));
   const run=promisify(execFile);
   try {
-    const files=['package-lock.json','LICENSE','NOTICE','THIRD_PARTY.md','README.md','README.en.md','.gitignore','server.mjs','start-veyrun.command','electron-builder.yml'];
+    const files=['package-lock.json','LICENSE','NOTICE','THIRD_PARTY.md','README.md','README.en.md','.gitignore','.gitattributes','server.mjs','start-veyrun.command','electron-builder.yml'];
     const folders=['.github','web','lib','guests','scripts','test','desktop','docs'];
     for(const name of files)await fs.writeFile(path.join(dir,name),'public source\n');
     for(const name of folders)await fs.mkdir(path.join(dir,name));

@@ -6,13 +6,13 @@
 
 [简体中文](README.md) · [English](README.en.md)
 
-**v0.2.0 预览版 · 源码公开，禁止商用** · [下载](https://github.com/yunping9527/veyrun/releases) · [测试范围](docs/zh-CN/validation.md) · [反馈问题](https://github.com/yunping9527/veyrun/issues)
+**macOS v0.2.0 · Windows 实验版 · 源码公开，禁止商用** · [下载](https://github.com/yunping9527/veyrun/releases) · [测试范围](docs/zh-CN/validation.md) · [反馈问题](https://github.com/yunping9527/veyrun/issues)
 
 **给 AI 一个任务，也给它一台真正可以操作的电脑。**
 
 Veyrun 让 AI 在本地的定制 Linux 虚拟机里自主执行任务：操作软件、浏览网站、安装工具、运行命令，并把结果留在这台机器里。你可以实时查看桌面和执行状态，也可以接入自己已有的 Codex / Cursor 订阅工具。
 
-提供 Web 和 macOS 桌面版，当前支持 **Apple Silicon Mac、macOS 26+**。工作台与虚拟机都运行在本机，无需部署远程应用服务器；模型可以使用本地模型、远程 API 或订阅工具。
+提供 Web 和 **Apple Silicon Mac、macOS 26+** 桌面版，并提供 [Windows 11 x64 实验版](#windows-实验版)。工作台与虚拟机都运行在本机，无需部署远程应用服务器；模型可以使用本地模型、远程 API 或订阅工具，Windows 实验版目前仅支持 API。
 
 ## 四个核心能力
 
@@ -70,7 +70,7 @@ Veyrun 让 AI 在本地的定制 Linux 虚拟机里自主执行任务：操作�
 
 使用上面的下载器获取并校验安装包，详细步骤见[安装文档](docs/zh-CN/installation.md)。离线包包含全部运行环境。
 
-以下为源码 Web 版安装方式，需要 QEMU、OpenSSL 和 Node.js 24+：
+以下为 macOS 源码 Web 版安装方式，需要 QEMU、OpenSSL 和 Node.js 24+：
 
 ```sh
 git clone https://github.com/yunping9527/veyrun.git
@@ -87,6 +87,16 @@ npm ci
 3. 在会话顶部选择虚拟机后新建任务。首条消息发送后，虚拟机绑定固定。
 
 源码不包含镜像和运行数据。发行镜像的安装方法见[安装说明](docs/zh-CN/installation.md)，也可以自行构建。额外实例只使用与当前版本匹配的定制镜像。
+
+## Windows 实验版
+
+**Windows 11 · Intel / AMD x64 · 未经真实 Windows 电脑测试**
+
+[下载 Windows 实验版下载器](https://github.com/yunping9527/veyrun/releases/download/v0.3.0-windows-preview.1/Veyrun-Windows-Experimental-Downloader.zip) · [所有 Windows 发行文件](https://github.com/yunping9527/veyrun/releases/tag/v0.3.0-windows-preview.1) · [安装、加速与已知限制](docs/zh-CN/windows-preview.md)
+
+内置专门构建的 x86_64 Debian / Kali Linux 与 Windows 运行环境。解压发行页的 Windows 下载器，双击其中的 CMD，即可下载并校验安装包。启用 Windows 虚拟机监控程序平台可使用 WHPX 加速；不可用时尝试较慢的软件模拟。
+
+此首版以在线 Windows 运行器的自动检查为发布门槛，尚无实体电脑验证。**当前通过 API 使用模型，Windows Codex / Cursor 订阅接入暂未支持。** 安装包未签名，建议至少 25 GiB 可用空间。Mac 稳定下载入口仍为上面的 v0.2.0。
 
 ## macOS 桌面版
 
@@ -105,7 +115,7 @@ npm run desktop:dist
 
 ## 多语言和 H5
 
-支持简体中文和英文。Web 默认跟随浏览器语言，桌面版默认跟随 macOS 首选语言；其他语言回退为英文。在「设置 → 通用 → 语言」可手动选择或恢复跟随系统。用户输入、模型回答、会话名称和文件内容保留原文。
+支持简体中文和英文。Web 默认跟随浏览器语言，桌面版默认跟随系统首选语言；其他语言回退为英文。在「设置 → 通用 → 语言」可手动选择或恢复跟随系统。用户输入、模型回答、会话名称和文件内容保留原文。
 
 响应式网页适配手机、平板、安全区、触控和软键盘视口变化。H5 适配不会把本地服务开放到局域网或公网，服务仍默认仅允许本机访问。
 
@@ -121,7 +131,7 @@ npm run desktop:dist
 
 ## 数据和发布
 
-源码默认数据目录为项目 `.local/data/`，安装后的桌面版默认为 `~/Library/Application Support/Veyrun/data/`，升级应用不会替换数据。可用 `ROBOT_DATA_DIR` 指定目录。密钥、订阅登录、SQLite、运行磁盘和日志不能加入公开仓库。
+源码默认数据目录为项目 `.local/data/`。安装后的桌面版在 macOS 使用 `~/Library/Application Support/Veyrun/data/`，Windows 使用 `%APPDATA%\Veyrun\data`，升级应用不会替换数据。可用 `ROBOT_DATA_DIR` 指定目录。密钥、订阅登录、SQLite、运行磁盘和日志不能加入公开仓库。
 
 成品镜像已经压缩为 QCOW2，不必让用户手动解压。镜像打包脚本分卷并生成 SHA-256 清单，安装器负责校验和拼接。源码、桌面离线安装包、系统镜像分别发布。离线安装包自身包含镜像，体积约 3.1 GB；源码用户仍可单独下载镜像。大于 2 GiB 的离线 DMG 在 GitHub Releases 中分卷提供，并附校验恢复脚本。
 

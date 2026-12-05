@@ -1,6 +1,7 @@
 import {t as tr,locale,translateDOM,languagePreference,setLanguagePreference} from './i18n.js';
 document.documentElement.lang=locale;translateDOM();
 document.documentElement.classList.toggle('desktop-app',new URL(location.href).searchParams.get('desktop')==='1');
+document.documentElement.classList.toggle('desktop-mac',new URL(location.href).searchParams.get('desktop')==='1'&&new URL(location.href).searchParams.get('desktopPlatform')!=='win32');
 import {DesktopIME} from './desktop-ime.js';
 const $=id=>document.getElementById(id);
 const el=(k,s)=>{const n=document.createElement(k);if(s!=null)n.textContent=s;return n;};
@@ -1626,7 +1627,7 @@ async function refreshSubscriptionStatus(only,force=false){
   const states={
     chatgpt:[tr("已连接 ChatGPT"),'success'],connected:[tr("CLI 已登录"),'success'],
     login:[tr("已安装 · 未登录"),'warning'],api:[tr("已安装 · API 密钥登录"),'warning'],
-    missing:[tr("未检测到 CLI"),'neutral'],unavailable:[tr("登录状态未知"),'error']
+    missing:[tr("未检测到 CLI"),'neutral'],unavailable:[tr("登录状态未知"),'error'],unsupported:[tr("Windows 预览版暂不支持订阅工具，请使用 API"),'warning']
   };
   const results=await Promise.all((only?[only]:subscriptionProviders).map(async provider=>{
     const version=++subscriptionChecks[provider];
@@ -1924,7 +1925,7 @@ function drawQuickModels(){
       if(checking){status=tr("检测中…");tone='neutral';}
       else if(ready){status=tr("已就绪");tone='success';}
       else{
-        status=auth==='missing'?tr("未安装 CLI"):auth==='login'?tr("未登录"):auth==='api'?tr("需订阅登录"):data?.taskReady===false&&['chatgpt','connected'].includes(auth)?tr("暂不可用"):tr("需检查登录");tone='warning';
+        status=auth==='unsupported'?tr("暂不可用"):auth==='missing'?tr("未安装 CLI"):auth==='login'?tr("未登录"):auth==='api'?tr("需订阅登录"):data?.taskReady===false&&['chatgpt','connected'].includes(auth)?tr("暂不可用"):tr("需检查登录");tone='warning';
       }
     }
     const selected=ready&&currentModel(mode,profile);

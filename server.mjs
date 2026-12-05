@@ -496,7 +496,7 @@ server.on('upgrade',(req,socket,head)=>{
   const {vm}=entry;
   viewers.handleUpgrade(req,socket,head,ws=>{
     ws.vmId=entry.id;
-    const peer=net.createConnection(vm.vncPath);
+    const peer=net.createConnection(vm.vncEndpoint);
     const close=()=>{peer.destroy();if(ws.readyState<2)ws.close();};
     ws.on('error',close);ws.on('close',close);
     peer.on('error',close);peer.on('close',close);
@@ -536,7 +536,7 @@ setInterval(()=>{
   for(const e of pool.machines.values())if(e.owner&&Date.now()>e.expires){e.textInput?.abort();e.owner='';emit();}
 },2000);
 let shuttingDown=false;
-for(const sig of ['SIGTERM','SIGINT'])process.once(sig,async()=>{
+async function shutdown(){
   if(shuttingDown)return;
   shuttingDown=true;
   const kali=pool.need('kali').vm;
@@ -545,5 +545,8 @@ for(const sig of ['SIGTERM','SIGINT'])process.once(sig,async()=>{
   if(keepAwake)keepAwake.kill();
   for(const provider of ['codex','cursor'])subscription.cancelLogin(provider);
   if(kali.starting)await Promise.race([kali.bootPromise,new Promise(resolve=>setTimeout(resolve,1500))]);
+  if(process.platform==='win32')await Promise.all([...pool.machines.values()].filter(e=>e.vm.running).map(e=>e.vm.stop().catch(()=>e.vm.stop(true)).catch(()=>{})));
   process.exit(0);
-});
+}
+for(const sig of ['SIGTERM','SIGINT'])process.once(sig,shutdown);
+if(process.platform==='win32'){process.stdin.setEncoding('utf8');let control='';process.stdin.on('data',data=>{control+=data;if(control.includes('shutdown\n'))void shutdown();});}

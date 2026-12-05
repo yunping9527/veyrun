@@ -42,6 +42,8 @@ Check Chinese and English layouts at 320, 390, 768 and desktop widths, including
 
 Keep `test/`. Disposable test databases, build disks, screenshots and logs can be removed only after checking open files, QCOW2 backing chains and session references. Names containing test or old do not prove a file is disposable. Never remove live VMs, backing images or keys.
 
+After publishing and checking remote file sizes and SHA-256 digests, expanded packaging directories, duplicate download parts and isolated demo data can be removed. Keep `dist/images/` and `dist/runtime/` for another offline build. `.local/data/` contains real sessions, authorization and VMs; it is not a build cache. Windows cloud builds use Actions artifacts directly and do not need additional Windows image copies on the local machine.
+
 ## Offline desktop builds
 
 `npm run desktop:dist` stages the runtime from `desktop/runtime-lock.json`, then packages image resources and Electron. Prepare matching `dist/images/` first. To deliberately update build inputs, run `node scripts/package-runtime.mjs --update-lock` and perform full acceptance before committing the new lock. End users need no Homebrew. Build receipts, SBOMs and notices are retained under bundled `runtime/licenses/`.
