@@ -1,0 +1,15 @@
+[Unit]
+Description=Initialize Veyrun Kali desktop and local control
+After=network-online.target
+Wants=network-online.target
+Before=ssh.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/veyrun-kali-bootstrap
+Restart=on-failure
+RestartSec=20
+TimeoutStartSec=1800
+
+[Install]
+WantedBy=multi-user.target

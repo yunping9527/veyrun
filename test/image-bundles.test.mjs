@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {tmpdir} from 'node:os';
+import {packageImages,installImages,validateBundle} from '../lib/image-bundles.mjs';
+test('镜像发布分卷可以校验并自动拼接，损坏分卷不写入成品，不覆盖已有镜像',async t=>{
+ const dir=await fs.mkdtemp(path.join(tmpdir(),'veyrun-bundle-'));t.after(()=>fs.rm(dir,{recursive:true,force:true}));
+ const version='a'.repeat(64),filename='veyrun-kali-arm64-'+version.slice(0,16)+'.qcow2',file=path.join(dir,filename),content=Buffer.from('custom template verification');
+ await fs.writeFile(file,content);
+ const manifest={imageVersion:version,format:'qcow2',virtualSize:32*1024**3,sealed:true};
+ const packaged=await packageImages([{kind:'kali',file,manifest}],path.join(dir,'release'),{partBytes:7});
+ const bundle=JSON.parse(await fs.readFile(packaged,'utf8'));assert.ok(bundle.images[0].parts.length>1);
+ const [installed]=await installImages(packaged,path.join(dir,'data'));assert.deepEqual(await fs.readFile(installed),content);
+ await installImages(packaged,path.join(dir,'data'));
+ await fs.writeFile(installed,'user data');await assert.rejects(installImages(packaged,path.join(dir,'data')),/not replaced/);
+ await fs.writeFile(path.join(dir,'release',bundle.images[0].parts[0].filename),'corrupt');
+ await assert.rejects(installImages(packaged,path.join(dir,'broken')),/checksum/);
+ assert.deepEqual(await fs.readdir(path.join(dir,'broken')),[]);
+ bundle.images[0].parts[0].filename='../outside';assert.throws(()=>validateBundle(bundle),/Invalid image part/);
+});

@@ -1,0 +1,45 @@
+appId: com.veyrun.desktop
+productName: Veyrun
+asar: false
+extraResources:
+  - from: dist/runtime
+    to: runtime
+  - from: dist/images
+    to: images
+directories:
+  output: dist/desktop
+files:
+  - LICENSE
+  - NOTICE
+  - THIRD_PARTY.md
+  - desktop/**
+  - web/**
+  - lib/**
+  - guests/**
+  - scripts/**
+  - server.mjs
+  - package.json
+  - '!**/__pycache__/**'
+  - '!**/*.pyc'
+  - '!desktop/*.iconset/**'
+mac:
+  category: public.app-category.productivity
+  icon: desktop/icon.icns
+  identity: '-'
+  hardenedRuntime: true
+  minimumSystemVersion: '26.0.0'
+  signIgnore:
+    - /Resources/runtime/
+  target:
+    - target: dmg
+      arch: arm64
+artifactName: Veyrun-${version}-${arch}-offline.${ext}
+dmg:
+  title: Veyrun
+  contents:
+    - x: 130
+      y: 180
+    - x: 410
+      y: 180
+      type: link
+      path: /Applications

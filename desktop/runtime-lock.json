@@ -1,0 +1,1039 @@
+{
+  "format": 1,
+  "platform": "darwin",
+  "arch": "arm64",
+  "minimumMacOS": "26.0.0",
+  "qemu": "qemu-img version 11.1.4",
+  "openssl": "OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)",
+  "files": [
+    {
+      "source": "Cellar/openssl@3/3.6.5/bin/openssl",
+      "destination": "bin/openssl",
+      "sha256": "b97303270fd2480cabccb2c78bbc96846c383b52eed8f3af169293fd7262aea6"
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/bin/qemu-img",
+      "destination": "bin/qemu-img",
+      "sha256": "2a28f1d7359798f491105475177322f40f126f7c7ecb6ee2d32e64821674c1b8"
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/bin/qemu-system-aarch64",
+      "destination": "bin/qemu-system-aarch64",
+      "sha256": "90b12bc1a4f482c8dd9d554c60ebe2d571f894178add69b2f65d77c9874f3148"
+    },
+    {
+      "source": "Cellar/capstone/5.0.9/lib/libcapstone.5.dylib",
+      "destination": "lib/libcapstone.5.dylib",
+      "sha256": "7eece61594f772156b60d78d8f34422d41d74558a3b12283114df69743063373"
+    },
+    {
+      "source": "Cellar/openssl@3/3.6.5/lib/libcrypto.3.dylib",
+      "destination": "lib/libcrypto.3.dylib",
+      "sha256": "31180b62269748133aaa870deedce8037a9b51547887c6c0be56a58e3a6a9a4a"
+    },
+    {
+      "source": "Cellar/openssl@4/4.1.0/lib/libcrypto.4.dylib",
+      "destination": "lib/libcrypto.4.dylib",
+      "sha256": "1cb6992587bf12e4ff748cf9b3d5d8bec7f68b801dafbb795c9a446eb31fc7b1"
+    },
+    {
+      "source": "Cellar/dtc/1.8.1/lib/libfdt.1.dylib",
+      "destination": "lib/libfdt.1.dylib",
+      "sha256": "0cc649c873e0c480f634540afcd5e37de983c3a0c5c087713e947e8bffa2659e"
+    },
+    {
+      "source": "Cellar/glib/2.90.2/lib/libgio-2.0.0.dylib",
+      "destination": "lib/libgio-2.0.0.dylib",
+      "sha256": "b8a1698fe3f2009c032fd8b1f335273e16ef2c50f86da4961d71be2ca0f337f4"
+    },
+    {
+      "source": "Cellar/glib/2.90.2/lib/libglib-2.0.0.dylib",
+      "destination": "lib/libglib-2.0.0.dylib",
+      "sha256": "a3ff80d1cbca5e89e66adcd88de10f61eb54d5891476b0f766d7781473bb8991"
+    },
+    {
+      "source": "Cellar/glib/2.90.2/lib/libgmodule-2.0.0.dylib",
+      "destination": "lib/libgmodule-2.0.0.dylib",
+      "sha256": "d32a33d7f6a5802b28f17721199ac48f55888348b28ad6e1defe112a3b3dee0e"
+    },
+    {
+      "source": "Cellar/gmp/6.3.0/lib/libgmp.10.dylib",
+      "destination": "lib/libgmp.10.dylib",
+      "sha256": "14123464af436d67ef69114810aa9e1e74de50e4097166fe8c110397b3ba6961"
+    },
+    {
+      "source": "Cellar/gnutls/3.8.14/lib/libgnutls.30.dylib",
+      "destination": "lib/libgnutls.30.dylib",
+      "sha256": "94e2ed2e2a6f0978802007408d6492532172114e8cd98de923385f8b00c434ca"
+    },
+    {
+      "source": "Cellar/glib/2.90.2/lib/libgobject-2.0.0.dylib",
+      "destination": "lib/libgobject-2.0.0.dylib",
+      "sha256": "5c4575d9a4b3e417e231777aeae866e4069a75903f5a608699b656714ed99e7d"
+    },
+    {
+      "source": "Cellar/nettle/4.0/lib/libhogweed.7.0.dylib",
+      "destination": "lib/libhogweed.7.0.dylib",
+      "sha256": "87470a654b0e4bca27fd7e5bad7ca4d80afa1c7b16df68080ea2aa2d951a4509"
+    },
+    {
+      "source": "Cellar/libidn2/2.3.8/lib/libidn2.0.dylib",
+      "destination": "lib/libidn2.0.dylib",
+      "sha256": "1d3a1783adaa35e6c10bedbb429011e20b69a7f72ab6ace1b03751761cc09165"
+    },
+    {
+      "source": "Cellar/gettext/1.0/lib/libintl.8.dylib",
+      "destination": "lib/libintl.8.dylib",
+      "sha256": "0c6d618e75fea85cc3d631e164a71766fba9341d19ce1f723300c52e63037c51"
+    },
+    {
+      "source": "Cellar/jpeg-turbo/3.2.1/lib/libjpeg.8.3.2.dylib",
+      "destination": "lib/libjpeg.8.3.2.dylib",
+      "sha256": "68b02522a02a43b9e34a9d6a4e5d5eca679891b10b3269fa8a3700288fe89089"
+    },
+    {
+      "source": "Cellar/lzo/2.10/lib/liblzo2.2.dylib",
+      "destination": "lib/liblzo2.2.dylib",
+      "sha256": "4a0e1f5a19efa14981284eecc8a84e035b0f6e27639d0d85463c932e7c9cd52f"
+    },
+    {
+      "source": "Cellar/ncurses/6.6/lib/libncursesw.6.dylib",
+      "destination": "lib/libncursesw.6.dylib",
+      "sha256": "feacd77a1ddf700fb155e66e3cd28571931dcbb66674d17c5bae536165df2698"
+    },
+    {
+      "source": "Cellar/nettle/4.0/lib/libnettle.9.0.dylib",
+      "destination": "lib/libnettle.9.0.dylib",
+      "sha256": "7ff68f13e9b15aee00ced345fd78f2547d8aa2a9059c6735bba51d10c0c82a0f"
+    },
+    {
+      "source": "Cellar/p11-kit/0.26.6/lib/libp11-kit.0.dylib",
+      "destination": "lib/libp11-kit.0.dylib",
+      "sha256": "631d81f8be1d943251044920150651301295ae85f0fa9b3d12f9667dc46b73ce"
+    },
+    {
+      "source": "Cellar/pcre2/10.49/lib/libpcre2-8.0.dylib",
+      "destination": "lib/libpcre2-8.0.dylib",
+      "sha256": "c3adcd954967b7e92812831fe12c614a9ca2d12221e897a87ee379df2ac004fd"
+    },
+    {
+      "source": "Cellar/pixman/0.46.4/lib/libpixman-1.0.dylib",
+      "destination": "lib/libpixman-1.0.dylib",
+      "sha256": "7e2943aba59e4e663a4d9b59eae2d8e9a6a130e5c5fa83c710ee2b09d11fa7c2"
+    },
+    {
+      "source": "Cellar/libpng/1.6.59/lib/libpng16.16.dylib",
+      "destination": "lib/libpng16.16.dylib",
+      "sha256": "ec95a41f112fac5e0b077f129bccc67acf9b5ad1a01f56cc0ecebae2a8727ff2"
+    },
+    {
+      "source": "Cellar/libslirp/4.9.8/lib/libslirp.0.dylib",
+      "destination": "lib/libslirp.0.dylib",
+      "sha256": "55061d955de5eceb5e341c3264ff9740a57efdfdd76e9742123d0e2b8c11447c"
+    },
+    {
+      "source": "Cellar/snappy/1.3.1/lib/libsnappy.1.3.1.dylib",
+      "destination": "lib/libsnappy.1.3.1.dylib",
+      "sha256": "edd2354aa23aac274c790a68a12a7bb1949ab4e2d362a69e26fcd6d2fef180c8"
+    },
+    {
+      "source": "Cellar/libssh/0.12.2_1/lib/libssh.4.12.0.dylib",
+      "destination": "lib/libssh.4.12.0.dylib",
+      "sha256": "965450490b09b6c859f8547ac4852e20c1a4edd10cdfe822f46ea8ad04928a4c"
+    },
+    {
+      "source": "Cellar/openssl@3/3.6.5/lib/libssl.3.dylib",
+      "destination": "lib/libssl.3.dylib",
+      "sha256": "014b05445f628540dbb80d755d8ffbfc0e3ec7af475f888afc5bc5f7a52d8ffb"
+    },
+    {
+      "source": "Cellar/libtasn1/4.21.0/lib/libtasn1.6.dylib",
+      "destination": "lib/libtasn1.6.dylib",
+      "sha256": "f5bc8fb52089109b2ff292751f94ad2cdcaabe6305d5e23a36b5b9b288c0b726"
+    },
+    {
+      "source": "Cellar/libunistring/1.5/lib/libunistring.5.dylib",
+      "destination": "lib/libunistring.5.dylib",
+      "sha256": "da88e26c7d8d2e44b3c8f3809648dfcf21e65fe5643e48a8c7833349cd55bd52"
+    },
+    {
+      "source": "Cellar/libusb/1.0.30/lib/libusb-1.0.0.dylib",
+      "destination": "lib/libusb-1.0.0.dylib",
+      "sha256": "c083aa7f842e0fc061c9306b5b65ec036ae5f95a8dd29cf70e8faace3f06775f"
+    },
+    {
+      "source": "Cellar/vde/2.3.3/lib/libvdeplug.3.dylib",
+      "destination": "lib/libvdeplug.3.dylib",
+      "sha256": "e70f798761e5d5b83ff1c91807ad2a6a08594890a80097078f343d684f77e8c6"
+    },
+    {
+      "source": "Cellar/zstd/1.6.0/lib/libzstd.1.6.0.dylib",
+      "destination": "lib/libzstd.1.6.0.dylib",
+      "sha256": "881d3df22f418941f289dc289ddbb9f4b1799542e1862aa391b31d230d9f208c"
+    },
+    {
+      "source": "Cellar/capstone/5.0.9/INSTALL_RECEIPT.json",
+      "destination": "licenses/capstone-5.0.9/INSTALL_RECEIPT.json",
+      "sha256": "6ec58fb9e6224647ec21bd9ad69159afd20b597acf9bb9b8d79a8cb4d194fdc6",
+      "data": true
+    },
+    {
+      "source": "Cellar/capstone/5.0.9/LICENSE.TXT",
+      "destination": "licenses/capstone-5.0.9/LICENSE.TXT",
+      "sha256": "65e9ed46a59976eda8f5bd1ea79a680dea38dd299c760bc9a8d87a764ef5029b",
+      "data": true
+    },
+    {
+      "source": "Cellar/capstone/5.0.9/sbom.spdx.json",
+      "destination": "licenses/capstone-5.0.9/sbom.spdx.json",
+      "sha256": "a99152671e408145daba39dd45156b796cd0c29e2c370c5d30aa55f66593e5ee",
+      "data": true
+    },
+    {
+      "source": "Cellar/dtc/1.8.1/INSTALL_RECEIPT.json",
+      "destination": "licenses/dtc-1.8.1/INSTALL_RECEIPT.json",
+      "sha256": "614e81ed556d9a1c18438120a9cc88eed539e762128accb45317ddd92a3ef136",
+      "data": true
+    },
+    {
+      "source": "Cellar/dtc/1.8.1/sbom.spdx.json",
+      "destination": "licenses/dtc-1.8.1/sbom.spdx.json",
+      "sha256": "8873f937bdbb2aaa2389ea4c680d2a01c5d78d765354a06b3d04d097f288ad42",
+      "data": true
+    },
+    {
+      "source": "Cellar/gettext/1.0/AUTHORS",
+      "destination": "licenses/gettext-1.0/AUTHORS",
+      "sha256": "167b04ed012e59c2d2cfc87d420d8c8a8f5c528ef1fd068598b36d57f39db203",
+      "data": true
+    },
+    {
+      "source": "Cellar/gettext/1.0/COPYING",
+      "destination": "licenses/gettext-1.0/COPYING",
+      "sha256": "e79e9c8a0c85d735ff98185918ec94ed7d175efc377012787aebcf3b80f0d90b",
+      "data": true
+    },
+    {
+      "source": "Cellar/gettext/1.0/INSTALL_RECEIPT.json",
+      "destination": "licenses/gettext-1.0/INSTALL_RECEIPT.json",
+      "sha256": "16bbe59c31ea10d528c1ff307374a5c2b4ae878293bddaa2403e8819c5705cc2",
+      "data": true
+    },
+    {
+      "source": "Cellar/gettext/1.0/sbom.spdx.json",
+      "destination": "licenses/gettext-1.0/sbom.spdx.json",
+      "sha256": "96605543df0c6ab0898348aeb9c23c8b8a5e2e43f66e8c78ac00b5b03c5347eb",
+      "data": true
+    },
+    {
+      "source": "Cellar/glib/2.90.2/INSTALL_RECEIPT.json",
+      "destination": "licenses/glib-2.90.2/INSTALL_RECEIPT.json",
+      "sha256": "6f60619e3d5ae1d046212c78aa1133f2d7610c8d2cf98d5c67caf55d740d31ac",
+      "data": true
+    },
+    {
+      "source": "Cellar/glib/2.90.2/sbom.spdx.json",
+      "destination": "licenses/glib-2.90.2/sbom.spdx.json",
+      "sha256": "5d2b270f340aef6277fcc89e6bcfa872d6e8d746178d6819044baa7c28c808b7",
+      "data": true
+    },
+    {
+      "source": "Cellar/gmp/6.3.0/AUTHORS",
+      "destination": "licenses/gmp-6.3.0/AUTHORS",
+      "sha256": "da5870e2f0482c5dc15b4cfed8bbfb51ce1279c8f8fc52bdb8c13c7cee949c32",
+      "data": true
+    },
+    {
+      "source": "Cellar/gmp/6.3.0/COPYING",
+      "destination": "licenses/gmp-6.3.0/COPYING",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "data": true
+    },
+    {
+      "source": "Cellar/gmp/6.3.0/COPYING.LESSERv3",
+      "destination": "licenses/gmp-6.3.0/COPYING.LESSERv3",
+      "sha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c",
+      "data": true
+    },
+    {
+      "source": "Cellar/gmp/6.3.0/INSTALL_RECEIPT.json",
+      "destination": "licenses/gmp-6.3.0/INSTALL_RECEIPT.json",
+      "sha256": "4c79d081a28875022e70b7c4b4f18555d2d5a57bb0f7586c461f327f8662da23",
+      "data": true
+    },
+    {
+      "source": "Cellar/gmp/6.3.0/sbom.spdx.json",
+      "destination": "licenses/gmp-6.3.0/sbom.spdx.json",
+      "sha256": "9864cc705f521e76df229a974eed8ecc697eed15fa2b9f98c161cba27b43796c",
+      "data": true
+    },
+    {
+      "source": "Cellar/gnutls/3.8.14/AUTHORS",
+      "destination": "licenses/gnutls-3.8.14/AUTHORS",
+      "sha256": "d9777d55324dce281c626418e6c7b9f4e3e070fa6cc2c786774f15ec4893715c",
+      "data": true
+    },
+    {
+      "source": "Cellar/gnutls/3.8.14/COPYING",
+      "destination": "licenses/gnutls-3.8.14/COPYING",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "data": true
+    },
+    {
+      "source": "Cellar/gnutls/3.8.14/COPYING.LESSERv2",
+      "destination": "licenses/gnutls-3.8.14/COPYING.LESSERv2",
+      "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95",
+      "data": true
+    },
+    {
+      "source": "Cellar/gnutls/3.8.14/INSTALL_RECEIPT.json",
+      "destination": "licenses/gnutls-3.8.14/INSTALL_RECEIPT.json",
+      "sha256": "dd40ea21785b229a09d2c4572581c5beb05a84f8194d7e112296b0c940583ff5",
+      "data": true
+    },
+    {
+      "source": "Cellar/gnutls/3.8.14/sbom.spdx.json",
+      "destination": "licenses/gnutls-3.8.14/sbom.spdx.json",
+      "sha256": "309e4bc965320a4b3f82759655419206e65f9c50bdb1b094b18e06ea2d7e0521",
+      "data": true
+    },
+    {
+      "source": "Cellar/jpeg-turbo/3.2.1/INSTALL_RECEIPT.json",
+      "destination": "licenses/jpeg-turbo-3.2.1/INSTALL_RECEIPT.json",
+      "sha256": "ccb83abc5f2871336b827e81f5c3c2ebcbd4029c54182924c7f3fe6000e10c27",
+      "data": true
+    },
+    {
+      "source": "Cellar/jpeg-turbo/3.2.1/LICENSE.md",
+      "destination": "licenses/jpeg-turbo-3.2.1/LICENSE.md",
+      "sha256": "ba6bceebcba0fdd35488477c2cca8c4632ce82c74dbfbc87d886ce6fc4433579",
+      "data": true
+    },
+    {
+      "source": "Cellar/jpeg-turbo/3.2.1/sbom.spdx.json",
+      "destination": "licenses/jpeg-turbo-3.2.1/sbom.spdx.json",
+      "sha256": "5abe7419985909b9abcee5da0e982f67b3165b97e514f5fb42b28cd9a769772d",
+      "data": true
+    },
+    {
+      "source": "Cellar/libidn2/2.3.8/AUTHORS",
+      "destination": "licenses/libidn2-2.3.8/AUTHORS",
+      "sha256": "7719304df806ca5cd68c1f1c7e0139e0c11ed14fede560ae192d3c4d1989e839",
+      "data": true
+    },
+    {
+      "source": "Cellar/libidn2/2.3.8/COPYING",
+      "destination": "licenses/libidn2-2.3.8/COPYING",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "data": true
+    },
+    {
+      "source": "Cellar/libidn2/2.3.8/COPYING.LESSERv3",
+      "destination": "licenses/libidn2-2.3.8/COPYING.LESSERv3",
+      "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+      "data": true
+    },
+    {
+      "source": "Cellar/libidn2/2.3.8/COPYING.unicode",
+      "destination": "licenses/libidn2-2.3.8/COPYING.unicode",
+      "sha256": "01d621eef165cf4d3d3dbb737aa0699178d94c6f18cf87e9dde6db3ca7790f46",
+      "data": true
+    },
+    {
+      "source": "Cellar/libidn2/2.3.8/INSTALL_RECEIPT.json",
+      "destination": "licenses/libidn2-2.3.8/INSTALL_RECEIPT.json",
+      "sha256": "8c2b248272de1ccd1b90f1ffafcb42bdf853afcf0529617e4e5a4e13ed34f18c",
+      "data": true
+    },
+    {
+      "source": "Cellar/libidn2/2.3.8/sbom.spdx.json",
+      "destination": "licenses/libidn2-2.3.8/sbom.spdx.json",
+      "sha256": "d95f804120e745b8dd5fa44c292a6b4e1d258efa4be3c5146f21222f1e417b90",
+      "data": true
+    },
+    {
+      "source": "Cellar/libpng/1.6.59/AUTHORS",
+      "destination": "licenses/libpng-1.6.59/AUTHORS",
+      "sha256": "b55efa9a0bb709187cfb609860e926535b462a28bbf61b4294bc2e724747cb8e",
+      "data": true
+    },
+    {
+      "source": "Cellar/libpng/1.6.59/INSTALL_RECEIPT.json",
+      "destination": "licenses/libpng-1.6.59/INSTALL_RECEIPT.json",
+      "sha256": "269c0ac9d2a53ca7cb39ebd592086738e3164227415f21df60bd7d8aea3f73bd",
+      "data": true
+    },
+    {
+      "source": "Cellar/libpng/1.6.59/LICENSE",
+      "destination": "licenses/libpng-1.6.59/LICENSE",
+      "sha256": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526",
+      "data": true
+    },
+    {
+      "source": "Cellar/libpng/1.6.59/sbom.spdx.json",
+      "destination": "licenses/libpng-1.6.59/sbom.spdx.json",
+      "sha256": "b74d3c0e1bc51b16b96a2dafdc3f525fdd7bb98d1b39b976d27be05d46ab32d4",
+      "data": true
+    },
+    {
+      "source": "Cellar/libslirp/4.9.8/COPYRIGHT",
+      "destination": "licenses/libslirp-4.9.8/COPYRIGHT",
+      "sha256": "5e81ad3841c9073bee91f65c8c74fdc4b67d1f6742cd35fbd22039bb1e920818",
+      "data": true
+    },
+    {
+      "source": "Cellar/libslirp/4.9.8/INSTALL_RECEIPT.json",
+      "destination": "licenses/libslirp-4.9.8/INSTALL_RECEIPT.json",
+      "sha256": "5fc0cda2faa9701e42b47203996137d678eee1ae1e43db9d549ddfb99bbf8b0a",
+      "data": true
+    },
+    {
+      "source": "Cellar/libslirp/4.9.8/LICENSE",
+      "destination": "licenses/libslirp-4.9.8/LICENSE",
+      "sha256": "51f17bd7051622101fd3ce477ba3eca5e8f0705a523f3426dfbbddf9973a80bd",
+      "data": true
+    },
+    {
+      "source": "Cellar/libslirp/4.9.8/sbom.spdx.json",
+      "destination": "licenses/libslirp-4.9.8/sbom.spdx.json",
+      "sha256": "e22ad04f5736bd7878f1b17b2cafe6670f2ac23d5e6b6d91eb28b9b5a0b89f91",
+      "data": true
+    },
+    {
+      "source": "Cellar/libssh/0.12.2_1/AUTHORS",
+      "destination": "licenses/libssh-0.12.2_1/AUTHORS",
+      "sha256": "95b6a58ab69d7687d9486b4a859ebfc00fff25b0942cc51239ada2702ae69d1b",
+      "data": true
+    },
+    {
+      "source": "Cellar/libssh/0.12.2_1/COPYING",
+      "destination": "licenses/libssh-0.12.2_1/COPYING",
+      "sha256": "1656186e951db1c010a8485481fa94587f7e53a26d24976bef97945ad0c4df5a",
+      "data": true
+    },
+    {
+      "source": "Cellar/libssh/0.12.2_1/INSTALL_RECEIPT.json",
+      "destination": "licenses/libssh-0.12.2_1/INSTALL_RECEIPT.json",
+      "sha256": "75061fa649117971a8ec5128a7c8e5e01634e433b3ce9e1ff08859dec73bc0e9",
+      "data": true
+    },
+    {
+      "source": "Cellar/libssh/0.12.2_1/sbom.spdx.json",
+      "destination": "licenses/libssh-0.12.2_1/sbom.spdx.json",
+      "sha256": "73e208a44aceaf1c2e822b6b15b863990b92d4ed7377f87787be0dbdd6801996",
+      "data": true
+    },
+    {
+      "source": "Cellar/libtasn1/4.21.0/AUTHORS",
+      "destination": "licenses/libtasn1-4.21.0/AUTHORS",
+      "sha256": "34384e8860c713e31e9339a5d4eb0727a9a93d2a5bb74b36053d9a66920bff9e",
+      "data": true
+    },
+    {
+      "source": "Cellar/libtasn1/4.21.0/COPYING",
+      "destination": "licenses/libtasn1-4.21.0/COPYING",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "data": true
+    },
+    {
+      "source": "Cellar/libtasn1/4.21.0/COPYING.LESSERv2",
+      "destination": "licenses/libtasn1-4.21.0/COPYING.LESSERv2",
+      "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95",
+      "data": true
+    },
+    {
+      "source": "Cellar/libtasn1/4.21.0/INSTALL_RECEIPT.json",
+      "destination": "licenses/libtasn1-4.21.0/INSTALL_RECEIPT.json",
+      "sha256": "11fd09adc80febdb514690500a1da9af3473514c3afb4a7a2e885017ed31c77b",
+      "data": true
+    },
+    {
+      "source": "Cellar/libtasn1/4.21.0/sbom.spdx.json",
+      "destination": "licenses/libtasn1-4.21.0/sbom.spdx.json",
+      "sha256": "232595ae21fcf854e956fffe12c3884f6fec29db1410e8ab69a909e6c31e9b53",
+      "data": true
+    },
+    {
+      "source": "Cellar/libunistring/1.5/AUTHORS",
+      "destination": "licenses/libunistring-1.5/AUTHORS",
+      "sha256": "9877ee5d24b5fa059fcc3ff2f4af36918f7c5676de000b9cb5ec11efa6aac149",
+      "data": true
+    },
+    {
+      "source": "Cellar/libunistring/1.5/COPYING",
+      "destination": "licenses/libunistring-1.5/COPYING",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "data": true
+    },
+    {
+      "source": "Cellar/libunistring/1.5/COPYING.LIB",
+      "destination": "licenses/libunistring-1.5/COPYING.LIB",
+      "sha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c",
+      "data": true
+    },
+    {
+      "source": "Cellar/libunistring/1.5/INSTALL_RECEIPT.json",
+      "destination": "licenses/libunistring-1.5/INSTALL_RECEIPT.json",
+      "sha256": "29dede218a84bbc2a6ca49259910f1d887fec0e848898a2ee8f77583f266b434",
+      "data": true
+    },
+    {
+      "source": "Cellar/libunistring/1.5/sbom.spdx.json",
+      "destination": "licenses/libunistring-1.5/sbom.spdx.json",
+      "sha256": "f20c0bb5b524343e89c0de46a9110aad46c21a0688dde2b4ab46dc4fa395505b",
+      "data": true
+    },
+    {
+      "source": "Cellar/libusb/1.0.30/AUTHORS",
+      "destination": "licenses/libusb-1.0.30/AUTHORS",
+      "sha256": "27fd82b016838197d5276ba98d2187ed5a1ad0e171767322f356f0a9f6395941",
+      "data": true
+    },
+    {
+      "source": "Cellar/libusb/1.0.30/COPYING",
+      "destination": "licenses/libusb-1.0.30/COPYING",
+      "sha256": "5df07007198989c622f5d41de8d703e7bef3d0e79d62e24332ee739a452af62a",
+      "data": true
+    },
+    {
+      "source": "Cellar/libusb/1.0.30/INSTALL_RECEIPT.json",
+      "destination": "licenses/libusb-1.0.30/INSTALL_RECEIPT.json",
+      "sha256": "3ad802702f16aecb005dfb846978bb1ecde9a8e9f1bb217ff9d357e9cc747d75",
+      "data": true
+    },
+    {
+      "source": "Cellar/libusb/1.0.30/sbom.spdx.json",
+      "destination": "licenses/libusb-1.0.30/sbom.spdx.json",
+      "sha256": "85619deabc5a73021edd635ebf9b710735428383a85ec0ab48bf7487d215ca27",
+      "data": true
+    },
+    {
+      "source": "Cellar/lzo/2.10/AUTHORS",
+      "destination": "licenses/lzo-2.10/AUTHORS",
+      "sha256": "a94f2d3916d2987ae0adc0a8dc641d94beb38e341d543bc956a6c8f0c3151c40",
+      "data": true
+    },
+    {
+      "source": "Cellar/lzo/2.10/COPYING",
+      "destination": "licenses/lzo-2.10/COPYING",
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "data": true
+    },
+    {
+      "source": "Cellar/lzo/2.10/INSTALL_RECEIPT.json",
+      "destination": "licenses/lzo-2.10/INSTALL_RECEIPT.json",
+      "sha256": "69df9f4957d0922bd88dfae52064fe2e12637c0cf6f59d38a9299093ec0e4162",
+      "data": true
+    },
+    {
+      "source": "Cellar/lzo/2.10/sbom.spdx.json",
+      "destination": "licenses/lzo-2.10/sbom.spdx.json",
+      "sha256": "b87986cfb1aadd9d3318a9e8aa50b6d4274ad6d617260667665dde609d50126e",
+      "data": true
+    },
+    {
+      "source": "Cellar/ncurses/6.6/AUTHORS",
+      "destination": "licenses/ncurses-6.6/AUTHORS",
+      "sha256": "94ee3c58154b9fe6c800e4d3801d95cde5f8fa409241f4ed661afffe4a892b11",
+      "data": true
+    },
+    {
+      "source": "Cellar/ncurses/6.6/COPYING",
+      "destination": "licenses/ncurses-6.6/COPYING",
+      "sha256": "708999f95527e1ffa670c6fce288c6c600cb477dd04afcc1171422b3dd4ee226",
+      "data": true
+    },
+    {
+      "source": "Cellar/ncurses/6.6/INSTALL_RECEIPT.json",
+      "destination": "licenses/ncurses-6.6/INSTALL_RECEIPT.json",
+      "sha256": "ef93e321328470b579f816985062564e31abd66ab58b500a7271ba9285805edb",
+      "data": true
+    },
+    {
+      "source": "Cellar/ncurses/6.6/sbom.spdx.json",
+      "destination": "licenses/ncurses-6.6/sbom.spdx.json",
+      "sha256": "93c0b1bd274c5567a2950fce087bc0e4bfdee71c6acbcdb6ec18fc6b3d916688",
+      "data": true
+    },
+    {
+      "source": "Cellar/nettle/4.0/AUTHORS",
+      "destination": "licenses/nettle-4.0/AUTHORS",
+      "sha256": "6fd91e60caa0c33dd22888b710fcfa36532bbbef00d85c78de385dcd97f7b9ee",
+      "data": true
+    },
+    {
+      "source": "Cellar/nettle/4.0/COPYING.LESSERv3",
+      "destination": "licenses/nettle-4.0/COPYING.LESSERv3",
+      "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+      "data": true
+    },
+    {
+      "source": "Cellar/nettle/4.0/INSTALL_RECEIPT.json",
+      "destination": "licenses/nettle-4.0/INSTALL_RECEIPT.json",
+      "sha256": "c6dea5dd18b9cfc0434ab323f26811ebd9e8861a6491bda4b0546471f81d7d27",
+      "data": true
+    },
+    {
+      "source": "Cellar/nettle/4.0/sbom.spdx.json",
+      "destination": "licenses/nettle-4.0/sbom.spdx.json",
+      "sha256": "281a03a2eae1c020df8fb3059ddcef5d7b8468563234cb1bf735fabcee9a8262",
+      "data": true
+    },
+    {
+      "source": "Cellar/openssl@3/3.6.5/AUTHORS.md",
+      "destination": "licenses/openssl@3-3.6.5/AUTHORS.md",
+      "sha256": "b9f638dfc06b59c2d3b808186c3b30f713805a5db390f5b77b1703ac58acb83e",
+      "data": true
+    },
+    {
+      "source": "Cellar/openssl@3/3.6.5/INSTALL_RECEIPT.json",
+      "destination": "licenses/openssl@3-3.6.5/INSTALL_RECEIPT.json",
+      "sha256": "db1fde34e2351851f31b330f956eeded13a95ffa26b7c62ac879437d3c58e546",
+      "data": true
+    },
+    {
+      "source": "Cellar/openssl@3/3.6.5/LICENSE.txt",
+      "destination": "licenses/openssl@3-3.6.5/LICENSE.txt",
+      "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
+      "data": true
+    },
+    {
+      "source": "Cellar/openssl@3/3.6.5/sbom.spdx.json",
+      "destination": "licenses/openssl@3-3.6.5/sbom.spdx.json",
+      "sha256": "ede58b1a901b7ce20a9b785af3012817691fc127c24fff80a065f42ca20d6164",
+      "data": true
+    },
+    {
+      "source": "Cellar/openssl@4/4.1.0/AUTHORS.md",
+      "destination": "licenses/openssl@4-4.1.0/AUTHORS.md",
+      "sha256": "b9f638dfc06b59c2d3b808186c3b30f713805a5db390f5b77b1703ac58acb83e",
+      "data": true
+    },
+    {
+      "source": "Cellar/openssl@4/4.1.0/INSTALL_RECEIPT.json",
+      "destination": "licenses/openssl@4-4.1.0/INSTALL_RECEIPT.json",
+      "sha256": "c52fc58c2655a8eb1bd275c4bf772864609fcae7c5b3fbebec855893e556fb57",
+      "data": true
+    },
+    {
+      "source": "Cellar/openssl@4/4.1.0/LICENSE.txt",
+      "destination": "licenses/openssl@4-4.1.0/LICENSE.txt",
+      "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
+      "data": true
+    },
+    {
+      "source": "Cellar/openssl@4/4.1.0/sbom.spdx.json",
+      "destination": "licenses/openssl@4-4.1.0/sbom.spdx.json",
+      "sha256": "4d5c8940328b47f322878f6ba9b010cf51ac3b6b04267f3d0d26ed5abde0f067",
+      "data": true
+    },
+    {
+      "source": "Cellar/p11-kit/0.26.6/AUTHORS",
+      "destination": "licenses/p11-kit-0.26.6/AUTHORS",
+      "sha256": "cde5ccbf5083e28d1b38333b5817be06c158fb3218f21ee5594b6125a9372591",
+      "data": true
+    },
+    {
+      "source": "Cellar/p11-kit/0.26.6/COPYING",
+      "destination": "licenses/p11-kit-0.26.6/COPYING",
+      "sha256": "2e1ba993904df807a10c3eda1e5c272338edc35674b679773a8b3ad460731054",
+      "data": true
+    },
+    {
+      "source": "Cellar/p11-kit/0.26.6/INSTALL_RECEIPT.json",
+      "destination": "licenses/p11-kit-0.26.6/INSTALL_RECEIPT.json",
+      "sha256": "ff15d808e4b0dc289361de0765a9415be35f39774b672361bde5433f41396329",
+      "data": true
+    },
+    {
+      "source": "Cellar/p11-kit/0.26.6/sbom.spdx.json",
+      "destination": "licenses/p11-kit-0.26.6/sbom.spdx.json",
+      "sha256": "139a7c9cfd233706f10979a94392651406adb1eeee2c230d3ba94a93276299f7",
+      "data": true
+    },
+    {
+      "source": "Cellar/pcre2/10.49/AUTHORS.md",
+      "destination": "licenses/pcre2-10.49/AUTHORS.md",
+      "sha256": "412ace3355a4d6a4d835c350a7df172903811eafda7b13500dacf58429ee757e",
+      "data": true
+    },
+    {
+      "source": "Cellar/pcre2/10.49/COPYING",
+      "destination": "licenses/pcre2-10.49/COPYING",
+      "sha256": "99272c55f3dcfa07a8a7e15a5c1a33096e4727de74241d65fa049fccfdd59507",
+      "data": true
+    },
+    {
+      "source": "Cellar/pcre2/10.49/INSTALL_RECEIPT.json",
+      "destination": "licenses/pcre2-10.49/INSTALL_RECEIPT.json",
+      "sha256": "9ec05d48a13ce66f5976bacb1aeea98c41fab8bddc942cf34d0ef436563d8e46",
+      "data": true
+    },
+    {
+      "source": "Cellar/pcre2/10.49/sbom.spdx.json",
+      "destination": "licenses/pcre2-10.49/sbom.spdx.json",
+      "sha256": "23e4793b6651b0ba26cf82f23ce50b34d0a13c72acaac408fe1f04d15249f583",
+      "data": true
+    },
+    {
+      "source": "Cellar/pixman/0.46.4/COPYING",
+      "destination": "licenses/pixman-0.46.4/COPYING",
+      "sha256": "fac9270f0987b96ff4533fca3548c633e02083cbba4a0172a3b149b2e4019793",
+      "data": true
+    },
+    {
+      "source": "Cellar/pixman/0.46.4/INSTALL_RECEIPT.json",
+      "destination": "licenses/pixman-0.46.4/INSTALL_RECEIPT.json",
+      "sha256": "2231369fe8305db45d9eddece5db0cc4fafefb37aba3b20ac19d4790ee48afdd",
+      "data": true
+    },
+    {
+      "source": "Cellar/pixman/0.46.4/sbom.spdx.json",
+      "destination": "licenses/pixman-0.46.4/sbom.spdx.json",
+      "sha256": "4ab32e24c5d74c0557d0764859722dbba2459e0ef4a56947d329201b47a099b9",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/COPYING",
+      "destination": "licenses/qemu-11.1.4/COPYING",
+      "sha256": "dd3ce02338c3a48abb6ba59b48809f7108a8bd242cb0cc8be90daafa30707c28",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/COPYING.LIB",
+      "destination": "licenses/qemu-11.1.4/COPYING.LIB",
+      "sha256": "31c90ce76b6f5aab90a205851e71d5c27e31c0aa3d7017a4383b98a6fe3f1faa",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/INSTALL_RECEIPT.json",
+      "destination": "licenses/qemu-11.1.4/INSTALL_RECEIPT.json",
+      "sha256": "e5fae16781ba95499112c082229be21a7b8dd998565c81722c0c901deeb383d9",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/LICENSE",
+      "destination": "licenses/qemu-11.1.4/LICENSE",
+      "sha256": "139c64b7a9ae62858ff969aae622ecfcf4f1519655bd92d2e70a1a2fb615690e",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/sbom.spdx.json",
+      "destination": "licenses/qemu-11.1.4/sbom.spdx.json",
+      "sha256": "f8f0d55289fa9187006d2798bf2fb730c73baeda6d78fbf3f9084c68e91ff93f",
+      "data": true
+    },
+    {
+      "source": "Cellar/snappy/1.3.1/AUTHORS",
+      "destination": "licenses/snappy-1.3.1/AUTHORS",
+      "sha256": "710c0a3a4681c8c40f5a59eb794f61093fa142935c647c92f46ea595f0591833",
+      "data": true
+    },
+    {
+      "source": "Cellar/snappy/1.3.1/COPYING",
+      "destination": "licenses/snappy-1.3.1/COPYING",
+      "sha256": "55172044f7e241207117448a4d9d6ba1d0925c8ad66b5d4c08c70adfa9cc3de6",
+      "data": true
+    },
+    {
+      "source": "Cellar/snappy/1.3.1/COPYING.notestdata",
+      "destination": "licenses/snappy-1.3.1/COPYING.notestdata",
+      "sha256": "5221a36a801b981fbdfda7b87db64cff231a3b88223a066c325411b539df796f",
+      "data": true
+    },
+    {
+      "source": "Cellar/snappy/1.3.1/INSTALL_RECEIPT.json",
+      "destination": "licenses/snappy-1.3.1/INSTALL_RECEIPT.json",
+      "sha256": "64b5c86a6d931df20be86b09fc7d1f598bdae9eb68406095ffd933c359c7f0c4",
+      "data": true
+    },
+    {
+      "source": "Cellar/snappy/1.3.1/sbom.spdx.json",
+      "destination": "licenses/snappy-1.3.1/sbom.spdx.json",
+      "sha256": "37734c1056186a1025deb5260343532b49e844a765679c233761e0419a26d4e8",
+      "data": true
+    },
+    {
+      "source": "Cellar/vde/2.3.3/COPYING",
+      "destination": "licenses/vde-2.3.3/COPYING",
+      "sha256": "fb295d0c24b8ef4b39017ac68e772e8e6e839612ce10da12b9f48d1e8e512e2e",
+      "data": true
+    },
+    {
+      "source": "Cellar/vde/2.3.3/COPYING.libvdeplug",
+      "destination": "licenses/vde-2.3.3/COPYING.libvdeplug",
+      "sha256": "5df07007198989c622f5d41de8d703e7bef3d0e79d62e24332ee739a452af62a",
+      "data": true
+    },
+    {
+      "source": "Cellar/vde/2.3.3/INSTALL_RECEIPT.json",
+      "destination": "licenses/vde-2.3.3/INSTALL_RECEIPT.json",
+      "sha256": "5fa2d1c1f4a3bbedcebcc36ba02d690502810eb48eca804db208aedc3119c5e5",
+      "data": true
+    },
+    {
+      "source": "Cellar/vde/2.3.3/sbom.spdx.json",
+      "destination": "licenses/vde-2.3.3/sbom.spdx.json",
+      "sha256": "cc0ffd6f826381fa2196890aa3e3168426beced5bb5b951a1388368c7c32311d",
+      "data": true
+    },
+    {
+      "source": "Cellar/zstd/1.6.0/COPYING",
+      "destination": "licenses/zstd-1.6.0/COPYING",
+      "sha256": "f9c375a1be4a41f7b70301dd83c91cb89e41567478859b77eef375a52d782505",
+      "data": true
+    },
+    {
+      "source": "Cellar/zstd/1.6.0/INSTALL_RECEIPT.json",
+      "destination": "licenses/zstd-1.6.0/INSTALL_RECEIPT.json",
+      "sha256": "7986d084534155daece1521ea4fcd21e5a228621ed5f18430c1766fed0966b65",
+      "data": true
+    },
+    {
+      "source": "Cellar/zstd/1.6.0/LICENSE",
+      "destination": "licenses/zstd-1.6.0/LICENSE",
+      "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8",
+      "data": true
+    },
+    {
+      "source": "Cellar/zstd/1.6.0/sbom.spdx.json",
+      "destination": "licenses/zstd-1.6.0/sbom.spdx.json",
+      "sha256": "e45f6d1a994b2b4842f563f40908801e2eb14a0e6e696e4dd8cae938ca42793d",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/edk2-aarch64-code.fd",
+      "destination": "share/qemu/edk2-aarch64-code.fd",
+      "sha256": "47765fe344818cbc464b1c14ae658fb4b854f5c2ceffa982411731eb4865594d",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/edk2-arm-vars.fd",
+      "destination": "share/qemu/edk2-arm-vars.fd",
+      "sha256": "b3b855c5a80310168051164986855692d1bdb06e67619856177965cd87c6774f",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/edk2-licenses.txt",
+      "destination": "share/qemu/edk2-licenses.txt",
+      "sha256": "1ddeaed2e7d2e9ecb960bdfc1b8ee45387aff70d056d985d145949af3951657c",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/efi-virtio.rom",
+      "destination": "share/qemu/efi-virtio.rom",
+      "sha256": "26be36901db7f8181c306cc62bd74891d8646528965a78e40cceadba5dd7c8e7",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/ar",
+      "destination": "share/qemu/keymaps/ar",
+      "sha256": "059ab719df4296edb800d399501e3823e1e6f470cc06a3a4564f4bb2dbd5c1fc",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/bepo",
+      "destination": "share/qemu/keymaps/bepo",
+      "sha256": "01ccdb7e2d0b20f517e03d39cc70802ad83dfc1ed2e5d50ff9b4a4f77e37a9f8",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/cz",
+      "destination": "share/qemu/keymaps/cz",
+      "sha256": "3664b3f13e6cfff0e6d05f12000aa6610eff04f570707261ec35ca830ded6c36",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/da",
+      "destination": "share/qemu/keymaps/da",
+      "sha256": "95ef0c168f0b25e936a7ff944da820a43af8028b515cc6709724f457e105c187",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/de",
+      "destination": "share/qemu/keymaps/de",
+      "sha256": "cda7dc9656f007ca3e88e5bac50f20c7f61f934bcec2e87c6d61859e632ddb98",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/de-ch",
+      "destination": "share/qemu/keymaps/de-ch",
+      "sha256": "3260cb64fdcdf48e2b53c5d0573dc2a9410d7d3aae227ed42dda945f9ab74e06",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/en-gb",
+      "destination": "share/qemu/keymaps/en-gb",
+      "sha256": "e14229b7f9165bf226bf4de968fd5f6a504014a2179de08c2b2184cefe68174e",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/en-us",
+      "destination": "share/qemu/keymaps/en-us",
+      "sha256": "52cf4c523e686078699ed58761c7e1443080305237a5f67a3716832570c5c8e5",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/es",
+      "destination": "share/qemu/keymaps/es",
+      "sha256": "d9b1da8193232882705bd4a312c0923b6d91268f1e1a8eed2afbd7fc37681c06",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/et",
+      "destination": "share/qemu/keymaps/et",
+      "sha256": "95af1e25132185e3cb271d491086ccf09cb667033afb718f1a11e974e80a838f",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/fi",
+      "destination": "share/qemu/keymaps/fi",
+      "sha256": "4c5cd5359c18635187d7af9570088a7bbd21f96d961aedbc4c9fb1e5df099281",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/fo",
+      "destination": "share/qemu/keymaps/fo",
+      "sha256": "3750b8090caea3cf6c827b97f5ecc2d1172c33d960141c50f96e61c53f682ccf",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/fr",
+      "destination": "share/qemu/keymaps/fr",
+      "sha256": "60d9baa3565b7727b4178704100bffb02cbd5b527a9dcc9f9ca76d76767b166e",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/fr-be",
+      "destination": "share/qemu/keymaps/fr-be",
+      "sha256": "522b5e758375e3d796fba096a46077766bd44548c8c61a4abe946e3116c1ad97",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/fr-ca",
+      "destination": "share/qemu/keymaps/fr-ca",
+      "sha256": "9ee3fc13beec6e74f40fb6d150d7fe3b0afe4557fdf0769601e662a122a88cc0",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/fr-ch",
+      "destination": "share/qemu/keymaps/fr-ch",
+      "sha256": "7b2ad2929f3b7b4f5d60176bd7e1852f91efbcfe2700e8df9bc9b891609a7170",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/hr",
+      "destination": "share/qemu/keymaps/hr",
+      "sha256": "e8391ed09015ce8459a98e3470daddd3a6d95c4c7e93b750098f5a321fd57482",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/hu",
+      "destination": "share/qemu/keymaps/hu",
+      "sha256": "763a938ed2fdd224b9cb8ad606d02aabc93a0e3fb7a5e5e9caafa0ec8c05d422",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/is",
+      "destination": "share/qemu/keymaps/is",
+      "sha256": "6eb4e5bd93ca2f7a2059a31fd014444108eb684ecd97902da2492b0a0f6e3cdc",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/it",
+      "destination": "share/qemu/keymaps/it",
+      "sha256": "12d090cdcb6af0e95a0c0330b8b7f0ac0446ab8cf7140b4f8c6c797c08e9c219",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/ja",
+      "destination": "share/qemu/keymaps/ja",
+      "sha256": "a4561aefcc2fd2f4ba01604001c9c0dc67469514ea0a665063b72e79d5d9c687",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/lt",
+      "destination": "share/qemu/keymaps/lt",
+      "sha256": "0bfc98e913451c0b9082d0317deffa03c6f0c53a1422cb4f4c1ef64dc3939d2f",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/lv",
+      "destination": "share/qemu/keymaps/lv",
+      "sha256": "be4f1e28325ae2ea927bd51e31863a327e64c0a938725fd02c2a7260660bdf77",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/mk",
+      "destination": "share/qemu/keymaps/mk",
+      "sha256": "71068ffe163ce6684b35f423e897e00c97debe0c3df555c43d26b46a79ca68e7",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/nl",
+      "destination": "share/qemu/keymaps/nl",
+      "sha256": "70cb1b41f184d61520867e639e6b69cddea4b0e2458c5502c7c40512301876c7",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/no",
+      "destination": "share/qemu/keymaps/no",
+      "sha256": "95b3fe5258264b827ba01acc7a774bd9edbaec52c54e582a0737c33087a92514",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/pl",
+      "destination": "share/qemu/keymaps/pl",
+      "sha256": "5f3da802f81f385c58179272e48c4f8680dfdfe55383c504a6d84b3b7a8aadfb",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/pt",
+      "destination": "share/qemu/keymaps/pt",
+      "sha256": "29161e1b8b61b761c3f3bff237ca73ce4ee3316a99090890b32469824b5eed8a",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/pt-br",
+      "destination": "share/qemu/keymaps/pt-br",
+      "sha256": "fbb9491c0bfc4253cced9d8a20965aca98d0249c4626fe6e7d31358b24e34e8d",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/ru",
+      "destination": "share/qemu/keymaps/ru",
+      "sha256": "afa015a736cd935fc38a0df62fd6ab2f3c64b44c48b3e6d95969cbbfcdc43e91",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/sl",
+      "destination": "share/qemu/keymaps/sl",
+      "sha256": "bea8fe8ac0ca281038ac0e1788c39f090507ff0646bd4f57cc18f6873b030147",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/sv",
+      "destination": "share/qemu/keymaps/sv",
+      "sha256": "97731fbe91f254d81c005ffc232180a8dd7baeb6d699f0f0fc15e341672f96b3",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/th",
+      "destination": "share/qemu/keymaps/th",
+      "sha256": "6dd9562a2b10c81f658ad96075fd87832777e87357620e89c7d070e4097fbbb9",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/keymaps/tr",
+      "destination": "share/qemu/keymaps/tr",
+      "sha256": "f59f8cc154f0dc8b45166b524b9c1e649ba027e39381aac286663ad2227ddce8",
+      "data": true
+    },
+    {
+      "source": "Cellar/qemu/11.1.4/share/qemu/vgabios-virtio.bin",
+      "destination": "share/qemu/vgabios-virtio.bin",
+      "sha256": "02853140c262001ecb7245b151ffe47a0f0c79767a6fb2a9eb60f5f1938c5cee",
+      "data": true
+    }
+  ]
+}

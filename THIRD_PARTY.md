@@ -1,0 +1,37 @@
+# Third-party components
+
+Veyrun's original application code is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use is not permitted under that license. These restrictions apply only to original Veyrun code, not to independently licensed third-party software. No ownership of Debian, Kali Linux, Linux, QEMU, Electron or model providers is claimed.
+
+| Component | License / notices | Use |
+| --- | --- | --- |
+| Electron, Node.js and Chromium | Electron's MIT license and bundled third-party notices; Node and Chromium include independently licensed components | Desktop shell and runtime |
+| noVNC | MPL-2.0; see `@novnc/novnc` notices | Desktop display |
+| Playwright | Apache-2.0 | Guest browser automation |
+| ws | MIT | Local WebSocket transport |
+| QEMU | GPL-2.0, with independently licensed files and firmware | Separate VM process |
+| OpenSSL | Apache-2.0 | Guest provisioning |
+| Runtime libraries | Their individual licenses, including GPL, LGPL, BSD and MIT | Bundled QEMU / OpenSSL dependencies |
+| Debian / Kali packages | Each package's license and copyright notices | Guest operating systems |
+
+The desktop distribution retains Electron's `LICENSE` and `LICENSES.chromium.html`. Bundled runtime notices, Homebrew receipts and SPDX bills of materials are in `Veyrun.app/Contents/Resources/runtime/licenses/`. Guest package notices are in `/usr/share/doc/` inside each Linux system. Dependency versions are fixed in `package-lock.json` and `desktop/runtime-lock.json`.
+
+## Sources and changes
+
+Veyrun launches QEMU as a separate process and uses stock Linux kernels. Guest customization scripts and control helpers are in [`guests/`](guests/) and [`lib/`](lib/). Runtime relocation and signing are implemented in [`scripts/package-runtime.mjs`](scripts/package-runtime.mjs); these operations change library load paths and signatures rather than QEMU source code.
+
+Upstream source and license locations:
+
+- [QEMU source releases](https://download.qemu.org/), [QEMU license](https://www.qemu.org/docs/master/about/license.html)
+- [Homebrew formula sources](https://github.com/Homebrew/homebrew-core); the receipt and SPDX files identify the exact build inputs
+- [OpenSSL source](https://www.openssl.org/source/)
+- [Electron licenses](https://github.com/electron/electron/blob/main/LICENSE)
+- [Node.js notices](https://github.com/nodejs/node/blob/main/LICENSE)
+- [noVNC license](https://github.com/novnc/noVNC/blob/master/LICENSE.txt)
+- [Playwright license](https://github.com/microsoft/playwright/blob/main/LICENSE)
+- [ws license](https://github.com/websockets/ws/blob/master/LICENSE)
+- [Debian source packages](https://sources.debian.org/) and [Debian snapshots](https://snapshot.debian.org/)
+- [Kali package tracker](https://pkg.kali.org/) and [Kali packaging sources](https://gitlab.com/kalilinux/packages)
+
+Redistribution of third-party binaries is governed by their own licenses, including any corresponding-source requirements. A Veyrun license does not replace those requirements or restrict rights granted by third-party licenses. Source-only releases do not include the runtime binaries, guest images, accounts or user data.
+
+Veyrun is an independent project and is not affiliated with OpenAI, Cursor, Debian or Kali Linux. Users provide their own model credentials and comply with the relevant provider's terms.

@@ -1,0 +1,33 @@
+{
+  "name": "veyrun",
+  "version": "0.2.0",
+  "description": "Local AI workspace with managed Linux desktops",
+  "main": "desktop/main.cjs",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "desktop": "electron .",
+    "desktop:pack": "npm run runtime:package && node scripts/verify-desktop-resources.mjs && electron-builder --mac --arm64 --dir",
+    "desktop:dist": "npm run runtime:package && node scripts/verify-desktop-resources.mjs && electron-builder --mac --arm64",
+    "release:source": "node scripts/package-source.mjs",
+    "images:package": "node scripts/package-images.mjs",
+    "images:install": "node scripts/install-images.mjs",
+    "runtime:package": "node scripts/package-runtime.mjs"
+  },
+  "dependencies": {
+    "@novnc/novnc": "1.7.0",
+    "playwright-core": "1.65.2",
+    "ws": "8.23.1"
+  },
+  "devDependencies": {
+    "acorn": "8.19.0",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "license": "PolyForm-Noncommercial-1.0.0"
+}

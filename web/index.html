@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5f5f5">
+  <title>Veyrun</title><link rel="icon" href="/favicon.svg?v=veyrun" type="image/svg+xml"><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8m-4-4v4"/></symbol>
+  <symbol id="i-model" viewBox="0 0 24 24">
+    <path d="M4 6h3.5m5 0H20M4 12h9.5m5 0H20M4 18h2m5 0h9" opacity=".68"/>
+    <g fill="currentColor" stroke="none">
+      <rect x="8" y="3.7" width="4" height="4.6" rx="1.35"/>
+      <rect x="14" y="9.7" width="4" height="4.6" rx="1.35"/>
+      <rect x="6.5" y="15.7" width="4" height="4.6" rx="1.35"/>
+    </g>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5m10.3-3.6A7.5 7.5 0 0 0 6 7.4m12 9.2a7.5 7.5 0 0 1-13.3-2"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-5 5M10 20H4v-6m0 6 5-5"/></symbol>
+  <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M20 4l-6 6m0-5v5h5M4 20l6-6m-5 0h5v5"/></symbol>
+  <symbol id="i-control" viewBox="0 0 24 24"><path d="m6 4 13 8-6 1.5L10.5 20 6 4Z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12m-4-4 4 4 4-4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10Zm0 0v7h7M8 15h8"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="3" ry="8"/><path d="M4 12h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9.5 5v14"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M14.5 5v14"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="m9.5 4-.6 2.2-1.7 1-2.2-.5-1.5 2.6 1.6 1.6v2l-1.6 1.6L5 17.1l2.2-.5 1.7 1 .6 2.2h3l.6-2.2 1.7-1 2.2.5 1.5-2.6-1.6-1.6v-2l1.6-1.6-1.5-2.6-2.2.5-1.7-1-.6-2.2z"/><circle cx="11" cy="12" r="2.6"/></symbol>
+  <symbol id="i-compose" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5m-10 2 1-4 7.5-7.5a1.4 1.4 0 0 1 2 2L12 13l-3 2Z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+  <symbol id="i-jump-bottom" viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="19" cy="12" r=".8"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14 6 4 4M5 19l4-.8L19 8.2a2.8 2.8 0 0 0-4-4L5.8 14Z"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 9v10h16V9M3 5h18v4H3zM10 13h4"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.75"/><path d="m15 15 4.5 4.5"/></symbol>
+  <symbol id="i-select" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="m8.5 12 2.25 2.25 4.75-5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 4.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8L6 20v-3.5H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><path d="M8 10.5h8"/></symbol>
+</svg>
+<div class="app workspace-closed" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="任务侧栏" data-i18n-aria-label="任务侧栏">
+    <div class="sidebar-brand" title="Veyrun · 本地任务助手" data-i18n-title="Veyrun · 本地任务助手"><img class="brand-mark" alt="" width="30" height="30" src="/favicon.svg?v=veyrun"><span class="brand-name" lang="en">Veyrun</span></div>
+    <div id="sidebarVMSlot" class="sidebar-vm-slot">
+      <div id="workspaceVMChoice" class="vm-choice">
+        <label for="workspaceVM" id="workspaceVMSelectLabel"><span data-i18n="虚拟机">虚拟机</span></label>
+        <select id="workspaceVM" disabled><option value="" data-icon="monitor" data-i18n="选择虚拟机…">选择虚拟机…</option></select>
+      </div>
+    </div>
+    <div class="menu-wrap new-task-wrap" id="newTaskWrap">
+      <button class="new-task" type="button" id="newTask" aria-label="新任务" title="新任务" aria-controls="newTaskMenu" aria-expanded="false" data-i18n-aria-label="新任务" data-i18n-title="新任务"><svg class="ico" aria-hidden="true"><use href="#i-compose"></use></svg><span><span data-i18n="新任务">新任务</span></span><svg class="ico new-task-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg></button>
+      <div id="newTaskMenu" class="menu new-task-menu" role="group" aria-label="选择任务类型" hidden data-i18n-aria-label="选择任务类型">
+        <button class="menu-item task-choice" type="button" data-task-mode="auto" aria-label="自主任务" aria-describedby="autoChoiceHint" data-i18n-aria-label="自主任务"><svg class="ico" aria-hidden="true"><use href="#i-play"></use></svg><span><span data-i18n="自主任务">自主任务</span><small id="autoChoiceHint"><span data-i18n="交代一次，独立执行">交代一次，独立执行</span></small></span></button>
+        <button class="menu-item task-choice" type="button" data-task-mode="chat" aria-label="聊天任务" aria-describedby="chatChoiceHint" data-i18n-aria-label="聊天任务"><svg class="ico" aria-hidden="true"><use href="#i-chat"></use></svg><span><span data-i18n="聊天任务">聊天任务</span><small id="chatChoiceHint"><span data-i18n="持续对话，逐轮处理">持续对话，逐轮处理</span></small></span></button>
+      </div>
+    </div>
+    <div class="history-tools">
+      <label class="history-search"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg><input type="search" id="historySearch" aria-label="搜索会话" placeholder="搜索会话…" autocomplete="off" disabled data-i18n-aria-label="搜索会话" data-i18n-placeholder="搜索会话…"></label>
+      <div class="history-heading"><span class="section-label" id="historyLabel"><span data-i18n="会话">会话</span></span>
+        <button type="button" id="createGroup" class="icon-button" aria-label="新建分组" title="新建分组" hidden data-i18n-aria-label="新建分组" data-i18n-title="新建分组"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+      </div>
+      <div id="historyBatch" class="history-batch" aria-label="批量操作" hidden data-i18n-aria-label="批量操作">
+        <div class="selection-summary">
+          <span id="historySelected" aria-live="polite"><span data-i18n="已选 0 条">已选 0 条</span></span>
+          <div class="selection-tools">
+            <button id="historySelectAll" type="button" class="text-button" title="勾选当前显示的会话" data-i18n-title="勾选当前显示的会话"><span data-i18n="全选">全选</span></button>
+            <button id="historyBatchDone" type="button" class="text-button"><span data-i18n="完成">完成</span></button>
+          </div>
+        </div>
+        <div class="selection-actions">
+          <button id="historyBatchArchive" type="button" class="button" aria-label="批量归档" data-i18n-aria-label="批量归档"><span data-i18n="归档">归档</span></button>
+          <button id="historyBatchMove" type="button" class="button" aria-label="批量移动" data-i18n-aria-label="批量移动"><span data-i18n="移到分组">移到分组</span></button>
+          <button id="historyBatchDelete" type="button" class="button danger-text" aria-label="批量删除" data-i18n-aria-label="批量删除"><span data-i18n="删除">删除</span></button>
+        </div>
+        <p id="historyBatchHint" class="selection-hint" hidden><span data-i18n="请先暂停执行中的会话，或处理已排队的消息。">请先暂停执行中的会话，或处理已排队的消息。</span></p>
+      </div>
+    </div>
+    <nav id="history" class="history" aria-label="任务列表" data-i18n-aria-label="任务列表"><p class="empty-list"><span data-i18n="选择虚拟机后查看会话">选择虚拟机后查看会话</span></p></nav>
+    <footer class="sidebar-footer">
+      <button id="settingsButton" type="button" class="icon-button" title="设置" aria-label="设置" aria-controls="settingsDialog" aria-haspopup="dialog" data-i18n-title="设置" data-i18n-aria-label="设置"><svg class="ico" aria-hidden="true"><use href="#i-gear"></use></svg></button>
+      <span class="tag" id="hostStatus"><span data-i18n="连接本机">连接本机</span></span>
+    </footer>
+    <div id="sidebarResize" class="sidebar-resize" role="separator" aria-orientation="vertical" aria-controls="sidebar" aria-label="调整任务栏宽度" title="拖动调整宽度，双击恢复默认" tabindex="0" data-i18n-aria-label="调整任务栏宽度" data-i18n-title="拖动调整宽度，双击恢复默认"></div>
+  </aside>
+
+  <div class="workbench">
+    <header class="topbar">
+      <button id="toggleSidebar" type="button" class="icon-button" title="任务列表" aria-label="任务列表" aria-controls="sidebar" aria-expanded="true" data-i18n-title="任务列表" data-i18n-aria-label="任务列表"><svg class="ico" aria-hidden="true"><use href="#i-sidebar"></use></svg></button>
+      <div id="topbarVMSlot" class="topbar-vm-slot"></div>
+      <span id="threadTitle" class="thread-title"><span data-i18n="会话">会话</span></span>
+      <div class="toolbar-end">
+        <button id="toggleWorkspace" type="button" class="icon-button" title="工作区" aria-label="工作区" aria-controls="toolPane" aria-expanded="false" data-i18n-title="工作区" data-i18n-aria-label="工作区"><svg class="ico" aria-hidden="true"><use href="#i-panel"></use></svg><span><span data-i18n="工作区">工作区</span></span></button>
+      </div>
+    </header>
+
+    <div class="panes">
+      <main class="main-pane" id="mainPane" aria-label="任务" data-i18n-aria-label="任务">
+        <div id="emptyThread" class="empty-thread">
+          <div class="compose">
+            <h1><span id="draftHeadingStart"><span data-i18n="让">让</span></span> <span lang="en">Veyrun</span> <span id="draftHeadingEnd"><span data-i18n="做什么？">做什么？</span></span></h1>
+            <div id="taskStart" class="task-start"><button type="button" class="button" id="chooseTaskMode"><span data-i18n="选择虚拟机">选择虚拟机</span></button></div>
+            <div id="draftComposer" class="composer-stack" hidden>
+              <div class="composer-context">
+                <span><svg class="ico" aria-hidden="true"><use href="#i-monitor"></use></svg><span id="draftVMName"></span></span>
+                <span><svg class="ico" aria-hidden="true"><use id="draftModeIcon" href="#i-play"></use></svg><span id="draftModeLabel"></span></span>
+              </div>
+              <form id="taskForm" class="composer">
+                <label for="goal" class="sr-only"><span data-i18n="任务目标">任务目标</span></label>
+                <textarea id="goal" rows="2" maxlength="6000" placeholder="描述你的任务…" data-i18n-placeholder="描述你的任务…"></textarea>
+                <div class="composer-toolbar">
+                  <div class="composer-options">
+                    <button type="button" id="attach" class="icon-button" aria-label="上传文件" title="上传到收件箱" disabled data-i18n-aria-label="上传文件" data-i18n-title="上传到收件箱"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+                  </div>
+                  <div class="composer-end">
+                    <button id="modelShortcut" type="button" class="model-chip" aria-label="选择模型" aria-haspopup="dialog" aria-controls="composerModelPicker" aria-expanded="false" data-i18n-aria-label="选择模型"><span id="modelStatus"><span data-i18n="选择模型">选择模型</span></span><svg class="ico" aria-hidden="true"><use href="#i-chevron"></use></svg></button>
+                    <button id="submitTask" type="submit" class="send" aria-label="下达任务" aria-keyshortcuts="Enter" title="回车发送 · Shift+Enter 换行" disabled data-i18n-aria-label="下达任务" data-i18n-title="回车发送 · Shift+Enter 换行"><svg class="ico" aria-hidden="true"><use href="#i-send"></use></svg></button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <section id="taskDetail" class="thread" hidden aria-label="任务详情" data-i18n-aria-label="任务详情">
+          <div class="thread-inner">
+            <div id="initialGoal" class="request"><p id="taskGoal"></p></div>
+            <button id="olderMessages" type="button" class="button older-messages" hidden><span data-i18n="更早的消息">更早的消息</span></button>
+            <template id="thoughtsTemplate"><details class="activity"><summary><svg class="ico" aria-hidden="true"><use href="#i-chevron"></use></svg><span data-i18n="思考过程 ">思考过程 </span><span class="event-count"></span></summary><div class="timeline" aria-label="思考过程" data-i18n-aria-label="思考过程"></div></details></template>
+            <div id="chatHistory" class="chat-history" aria-label="聊天记录" hidden data-i18n-aria-label="聊天记录"></div>
+            <section class="progress" id="taskProgress" aria-label="执行进度" data-i18n-aria-label="执行进度">
+              <div class="progress-head">
+                <div class="progress-status"><span class="task-mode-label" id="taskModeLabel"></span><span class="tag" id="taskState" role="status"></span><span class="task-vm-label" id="taskVMLabel" aria-label="已绑定的虚拟机" data-i18n-aria-label="已绑定的虚拟机"></span><span id="taskSteps"></span><span id="taskContext" class="task-note" hidden></span></div>
+                <div class="task-controls">
+                  <button id="pauseTask" type="button" class="icon-button" title="暂停任务" aria-label="暂停任务" hidden data-i18n-title="暂停任务" data-i18n-aria-label="暂停任务"><svg class="ico" aria-hidden="true"><use href="#i-pause"></use></svg></button>
+                  <button id="resumeTask" type="button" class="button" hidden><svg class="ico" aria-hidden="true"><use href="#i-play"></use></svg><span data-i18n="继续">继续</span></button>
+                  <div class="menu-wrap" id="taskMenuWrap" hidden>
+                    <button id="taskMenuButton" type="button" class="icon-button" title="更多任务操作" aria-label="更多任务操作" aria-controls="taskMenu" aria-haspopup="menu" aria-expanded="false" data-i18n-title="更多任务操作" data-i18n-aria-label="更多任务操作"><svg class="ico" aria-hidden="true"><use href="#i-more"></use></svg></button>
+
+                  </div>
+                </div>
+              </div>
+              <section class="task-recovery" id="taskRecovery" aria-labelledby="taskRecoveryTitle" hidden>
+                <strong id="taskRecoveryTitle"><span data-i18n="动作结果待核对">动作结果待核对</span></strong><p id="taskRecoveryText"></p>
+                <details><summary><span data-i18n="查看该动作">查看该动作</span></summary><pre id="taskRecoveryAction"></pre></details>
+                <div id="taskRecoveryControls" hidden aria-label="记录虚拟机中的实际结果" data-i18n-aria-label="记录虚拟机中的实际结果">
+                  <button type="button" id="reviewApplied" class="button"><span data-i18n="预期结果已出现">预期结果已出现</span></button>
+                  <button type="button" id="reviewNotApplied" class="button"><span data-i18n="预期结果未出现">预期结果未出现</span></button>
+                </div>
+              </section>
+              <div class="live-model" id="liveModel" hidden>
+                <div class="live-model-head"><span class="live-model-dot" aria-hidden="true"></span><span id="liveModelLabel"></span><time id="liveModelTime"></time></div>
+                <p id="liveModelPreview" hidden></p>
+              </div>
+              <p class="task-note" id="liveToolNote" hidden></p>
+              <div id="liveCommand" class="live-command" hidden><span><span data-i18n="终端输出">终端输出</span></span><pre id="liveOutput"></pre></div>
+              <details class="activity" id="activityDetails"><summary><svg class="ico" aria-hidden="true"><use href="#i-chevron"></use></svg><span data-i18n="思考过程 ">思考过程 </span><span class="event-count"></span></summary><div class="timeline" aria-label="思考过程" data-i18n-aria-label="思考过程"></div></details>
+              <p class="task-summary" id="taskSummary" hidden></p>
+              <p class="task-note" id="taskNote" hidden></p>
+              <button id="openBoundVM" type="button" class="button" hidden><span data-i18n="打开虚拟机设置">打开虚拟机设置</span></button>
+            </section>
+          </div>
+          <div class="jump-bottom-anchor"><button id="jumpBottom" class="jump-bottom" type="button" aria-label="回到会话底部" title="回到会话底部" hidden data-i18n-aria-label="回到会话底部" data-i18n-title="回到会话底部"><svg class="ico" aria-hidden="true"><use href="#i-jump-bottom"></use></svg></button></div>
+        </section>
+        <div id="chatComposer" class="chat-composer-area" hidden>
+          <div class="composer-stack">
+            <div class="composer-context">
+              <span><svg class="ico" aria-hidden="true"><use href="#i-monitor"></use></svg><span data-i18n="本地虚拟机">本地虚拟机</span></span>
+              <span><svg class="ico" aria-hidden="true"><use href="#i-chat"></use></svg><span data-i18n="聊天任务">聊天任务</span></span>
+            </div>
+            <form id="chatForm" class="composer">
+              <label for="chatInput" class="sr-only"><span data-i18n="发送后续消息">发送后续消息</span></label>
+              <textarea id="chatInput" rows="2" maxlength="6000" placeholder="继续聊，或交给 Veyrun 下一个任务…" data-i18n-placeholder="继续聊，或交给 Veyrun 下一个任务…"></textarea>
+              <div class="composer-toolbar">
+                <div class="composer-options">
+                  <button type="button" id="chatAttach" class="icon-button" aria-label="上传文件" title="上传到收件箱" disabled data-i18n-aria-label="上传文件" data-i18n-title="上传到收件箱"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+                  <span id="chatHint" class="composer-hint"></span>
+                </div>
+                <div class="composer-end">
+                  <button id="chatModelShortcut" type="button" class="model-chip" aria-label="选择模型" aria-haspopup="dialog" aria-controls="composerModelPicker" aria-expanded="false" data-i18n-aria-label="选择模型"><span id="chatModelStatus"><span data-i18n="选择模型">选择模型</span></span><svg class="ico" aria-hidden="true"><use href="#i-chevron"></use></svg></button>
+                  <button id="sendChat" type="submit" class="send" aria-label="发送消息" aria-keyshortcuts="Enter" title="回车发送 · Shift+Enter 换行" disabled data-i18n-aria-label="发送消息" data-i18n-title="回车发送 · Shift+Enter 换行"><svg class="ico" aria-hidden="true"><use href="#i-send"></use></svg></button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </main>
+
+      <aside class="tool-pane" id="toolPane" aria-label="工作区" data-i18n-aria-label="工作区">
+        <div class="panel-toolbar">
+          <div class="panel-tabs" role="tablist" aria-label="工作区内容" data-i18n-aria-label="工作区内容">
+            <button id="tabDesktop" type="button" role="tab" aria-controls="desktopWindow" aria-selected="true"><span data-i18n="桌面">桌面</span></button>
+            <button id="tabFiles" type="button" role="tab" aria-controls="filesPane" aria-selected="false" tabindex="-1"><span data-i18n="文件">文件</span></button>
+          </div>
+          <div class="panel-actions" id="desktopActions">
+            <button id="take" type="button" class="button" disabled><svg class="ico" aria-hidden="true"><use href="#i-control"></use></svg><span id="takeLabel"><span data-i18n="接管">接管</span></span></button>
+            <button id="restartViewer" type="button" class="icon-button" disabled aria-label="重新连接" title="重新连接" data-i18n-aria-label="重新连接" data-i18n-title="重新连接"><svg class="ico" aria-hidden="true"><use href="#i-refresh"></use></svg></button>
+            <button id="expandViewer" type="button" class="icon-button" disabled aria-label="全屏显示" title="全屏显示" aria-pressed="false" data-i18n-aria-label="全屏显示" data-i18n-title="全屏显示"><svg class="ico" aria-hidden="true"><use id="expandIcon" href="#i-expand"></use></svg></button>
+          </div>
+          <div class="panel-actions" id="fileActions" hidden>
+            <button type="button" class="icon-button" id="upload" aria-label="上传文件" title="上传到收件箱" disabled data-i18n-aria-label="上传文件" data-i18n-title="上传到收件箱"><svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></button>
+            <button type="button" class="icon-button" id="refreshFiles" aria-label="刷新文件" title="刷新文件" disabled data-i18n-aria-label="刷新文件" data-i18n-title="刷新文件"><svg class="ico" aria-hidden="true"><use href="#i-refresh"></use></svg></button>
+          </div>
+          <button type="button" id="closeWorkspace" class="icon-button" title="关闭工作区" aria-label="关闭工作区" data-i18n-title="关闭工作区" data-i18n-aria-label="关闭工作区"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
+        </div>
+
+        <section id="desktopWindow" class="desktop" role="tabpanel" aria-labelledby="tabDesktop">
+          <div class="desktop-frame"><div class="viewport">
+            <div id="display" aria-label="虚拟机桌面" data-i18n-aria-label="虚拟机桌面"></div>
+            <textarea id="desktopInput" class="desktop-input" aria-label="虚拟机文字输入" tabindex="-1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" disabled data-i18n-aria-label="虚拟机文字输入"></textarea>
+            <div id="empty" class="desktop-empty"><svg class="ico" aria-hidden="true"><use href="#i-monitor"></use></svg><strong id="emptyTitle"><span data-i18n="虚拟机未启动">虚拟机未启动</span></strong><p id="emptyHint" hidden></p><button id="emptyButton" type="button" class="button"><span data-i18n="打开虚拟机设置">打开虚拟机设置</span></button></div>
+          </div></div>
+          <div class="desktop-foot"><span id="machineStatus" class="tag" role="status"><span data-i18n="连接中">连接中</span></span><span id="desktopNote"></span><span id="workspaceVMLabel"></span></div>
+        </section>
+        <section id="filesPane" class="files-pane" role="tabpanel" aria-labelledby="tabFiles" hidden>
+          <div class="file-nav">
+            <p id="filesVMLabel" class="muted files-vm-label"></p>
+            <div id="filePathBar" class="file-path-bar">
+              <nav id="filePath" class="file-path" aria-label="虚拟机路径" data-i18n-aria-label="虚拟机路径"></nav>
+              <button id="editFilePath" type="button" class="icon-button" aria-label="输入路径" title="输入路径" data-i18n-aria-label="输入路径" data-i18n-title="输入路径"><svg class="ico" aria-hidden="true"><use href="#i-edit"></use></svg></button>
+            </div>
+            <form id="filePathForm" class="file-path-bar" hidden>
+              <input id="filePathInput" aria-label="虚拟机绝对路径" type="text" required spellcheck="false" autocomplete="off" data-i18n-aria-label="虚拟机绝对路径">
+              <button type="submit" class="icon-button" aria-label="前往路径" title="前往路径" data-i18n-aria-label="前往路径" data-i18n-title="前往路径"><svg class="ico" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+            </form>
+            <div class="file-shortcuts" aria-label="常用目录" data-i18n-aria-label="常用目录">
+              <button type="button" id="outputShortcut" class="file-shortcut" title="/home/robot/output"><span data-i18n="产物">产物</span></button>
+              <button type="button" id="inboxShortcut" class="file-shortcut" title="/home/robot/inbox"><span data-i18n="收件箱">收件箱</span></button>
+            </div>
+          </div>
+          <div class="file-content" id="fileContent">
+            <div id="uploadReceipt" class="upload-receipt" hidden><svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg><span id="uploadedName"></span></div>
+            <div id="fileList" class="file-list"><p class="empty-list"><span data-i18n="等待虚拟机">等待虚拟机</span></p></div>
+            <button id="moreFiles" type="button" class="button file-more" hidden><span data-i18n="加载更多">加载更多</span></button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+  <button id="paneScrim" class="pane-scrim" type="button" aria-label="关闭侧面板" hidden data-i18n-aria-label="关闭侧面板"></button>
+</div>
+<input type="file" id="fileInput" hidden>
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="composerModelPicker" class="menu composer-model-picker" role="dialog" aria-label="选择模型来源" hidden data-i18n-aria-label="选择模型来源">
+  <div class="model-source-tabs composer-model-tabs" role="tablist" aria-label="接入方式" data-i18n-aria-label="接入方式">
+    <button id="quickApiTab" type="button" role="tab" aria-selected="true" aria-controls="quickApiPanel">API</button>
+    <button id="quickSubscriptionTab" type="button" role="tab" aria-selected="false" aria-controls="quickSubscriptionPanel" tabindex="-1"><span data-i18n="订阅工具">订阅工具</span></button>
+  </div>
+  <div id="quickApiPanel" role="tabpanel" aria-labelledby="quickApiTab"></div>
+  <div id="quickSubscriptionPanel" role="tabpanel" aria-labelledby="quickSubscriptionTab" hidden></div>
+</div>
+<div id="taskMenu" class="menu task-library-menu" role="menu" popover="manual" aria-label="会话操作" hidden data-i18n-aria-label="会话操作">
+  <button type="button" role="menuitem" tabindex="-1" data-library="rename" class="menu-item"><svg class="ico" aria-hidden="true"><use href="#i-edit"></use></svg><span data-i18n="重命名">重命名</span></button>
+  <button type="button" role="menuitem" tabindex="-1" data-library="move" class="menu-item"><svg class="ico" aria-hidden="true"><use href="#i-folder"></use></svg><span data-i18n="移到分组">移到分组</span></button>
+  <button type="button" role="menuitem" tabindex="-1" data-library="archive" class="menu-item"><svg class="ico" aria-hidden="true"><use href="#i-archive"></use></svg><span id="archiveActionLabel"><span data-i18n="归档">归档</span></span></button>
+  <button type="button" role="menuitem" tabindex="-1" data-library="select" class="menu-item"><svg class="ico" aria-hidden="true"><use href="#i-select"></use></svg><span data-i18n="批量操作">批量操作</span></button>
+  <button type="button" role="menuitem" tabindex="-1" data-library="cancel" class="menu-item danger"><svg class="ico" aria-hidden="true"><use href="#i-stop"></use></svg><span data-i18n="取消执行">取消执行</span></button>
+  <button type="button" role="menuitem" tabindex="-1" data-library="delete" class="menu-item danger"><svg class="ico" aria-hidden="true"><use href="#i-trash"></use></svg><span data-i18n="删除会话…">删除会话…</span></button>
+</div>
+<div id="groupMenu" class="menu task-library-menu" role="menu" popover="manual" aria-label="分组操作" hidden data-i18n-aria-label="分组操作">
+  <button type="button" role="menuitem" tabindex="-1" data-library="rename" class="menu-item"><svg class="ico" aria-hidden="true"><use href="#i-edit"></use></svg><span data-i18n="重命名分组">重命名分组</span></button>
+  <button type="button" role="menuitem" tabindex="-1" data-library="delete" class="menu-item danger"><svg class="ico" aria-hidden="true"><use href="#i-trash"></use></svg><span data-i18n="删除分组…">删除分组…</span></button>
+</div>
+<dialog id="settingsDialog" aria-labelledby="settingsTitle">
+  <div class="settings-window">
+    <div class="settings-sidebar">
+      <h2 id="settingsTitle"><span data-i18n="设置">设置</span></h2>
+      <div id="settingsTabs" role="tablist" aria-label="设置分类" aria-orientation="vertical" data-i18n-aria-label="设置分类">
+        <button id="generalSettings" type="button" role="tab" aria-controls="generalSettingsPanel" aria-selected="false" tabindex="-1" data-settings="general"><svg class="ico" aria-hidden="true"><use href="#i-gear"></use></svg><span><span data-i18n="通用">通用</span></span></button>
+        <button id="modelSettings" type="button" role="tab" aria-controls="modelSettingsPanel" aria-selected="true" data-settings="model"><svg class="ico" aria-hidden="true"><use href="#i-model"></use></svg><span><span data-i18n="模型设置">模型设置</span></span></button>
+        <button id="vmSettings" type="button" role="tab" aria-controls="vmSettingsPanel" aria-selected="false" tabindex="-1" data-settings="vm"><svg class="ico" aria-hidden="true"><use href="#i-monitor"></use></svg><span><span data-i18n="虚拟机设置">虚拟机设置</span></span></button>
+        <button id="sessionSettings" type="button" role="tab" aria-controls="sessionSettingsPanel" aria-selected="false" tabindex="-1" data-settings="sessions"><svg class="ico" aria-hidden="true"><use href="#i-archive"></use></svg><span><span data-i18n="会话管理">会话管理</span></span></button>
+      </div>
+    </div>
+    <button type="button" class="icon-button settings-close" data-close="settingsDialog" aria-label="关闭" title="关闭" data-i18n-aria-label="关闭" data-i18n-title="关闭"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    <section class="settings-page" id="generalSettingsPanel" role="tabpanel" aria-labelledby="generalSettings" hidden>
+      <div class="general-settings-layout">
+        <header class="settings-page-head"><h2><span data-i18n="通用">通用</span></h2><p><span data-i18n="外观和语言偏好。">外观和语言偏好。</span></p></header>
+        <div class="dialog-body">
+          <div class="setting-row"><div><label for="languagePreference" id="languagePreferenceLabel"><span data-i18n="语言">语言</span></label><p class="muted"><span data-i18n="界面语言跟随电脑或浏览器，也可以手动选择。">界面语言跟随电脑或浏览器，也可以手动选择。</span></p></div><select id="languagePreference"><option value="auto" data-i18n="跟随系统">跟随系统</option><option value="zh-CN" data-i18n="中文（简体）">中文（简体）</option><option value="en">English</option></select></div>
+          <div class="form-group"><h3><span data-i18n="本地数据">本地数据</span></h3><p class="muted"><span data-i18n="所有会话和虚拟机数据保存在本机。">所有会话和虚拟机数据保存在本机。</span></p></div>
+        </div>
+      </div>
+    </section>
+    <section class="settings-page" id="modelSettingsPanel" role="tabpanel" aria-labelledby="modelSettings">
+      <form id="modelForm">
+        <header class="settings-page-head"><h2><span data-i18n="模型设置">模型设置</span></h2><p><span data-i18n="配置 API 或订阅工具，用于执行任务。">配置 API 或订阅工具，用于执行任务。</span></p></header>
+        <div class="model-source-tabs" role="tablist" aria-label="接入方式" data-i18n-aria-label="接入方式">
+          <button id="apiSourceTab" type="button" role="tab" aria-controls="apiSourcePanel" aria-selected="true">API</button>
+          <button id="subscriptionSourceTab" type="button" role="tab" aria-controls="subscriptionSourcePanel" aria-selected="false" tabindex="-1"><span data-i18n="订阅工具">订阅工具</span></button>
+        </div>
+        <div class="dialog-body">
+          <section id="apiSourcePanel" class="form-group" role="tabpanel" aria-labelledby="apiSourceTab">
+            <h3><span data-i18n="连接">连接</span></h3>
+            <div class="settings-fields">
+              <div class="setting-row"><label for="modelMode" id="modelModeLabel"><span data-i18n="运行模式">运行模式</span></label><select id="modelMode" name="mode"><option value="local" data-icon="monitor" data-i18n="本地 · Ollama 或兼容服务">本地 · Ollama 或兼容服务</option><option value="remote" data-icon="network" data-i18n="远程 · OpenAI 兼容 API">远程 · OpenAI 兼容 API</option></select></div>
+              <div class="setting-row setting-wide"><label for="modelBase"><span data-i18n="API 根地址">API 根地址</span></label><input id="modelBase" name="base" type="url" required placeholder="http://127.0.0.1:11434/v1"></div>
+              <div class="setting-row setting-wide"><label for="modelName" id="modelNameLabel"><span data-i18n="模型名称">模型名称</span></label><div class="suggestion-field"><input id="modelName" name="model" list="availableModels" placeholder="输入模型名" maxlength="180" autocomplete="off" data-i18n-placeholder="输入模型名"><button id="modelOptions" class="icon-button" type="button" aria-label="选择可用模型" title="选择可用模型" hidden data-i18n-aria-label="选择可用模型" data-i18n-title="选择可用模型"><svg class="ico" aria-hidden="true"><use href="#i-chevron"></use></svg></button><datalist id="availableModels"></datalist></div></div>
+              <div class="setting-row setting-wide" id="apiEffortField" hidden><label for="apiEffort" id="apiEffortLabel"><span data-i18n="思考强度">思考强度</span></label><select id="apiEffort"></select></div>
+              <div class="setting-row setting-wide" id="keyField"><label for="modelKey"><span data-i18n="API 密钥">API 密钥</span></label><input id="modelKey" name="apiKey" type="password" autocomplete="off" maxlength="8000" placeholder="留空则保留原密钥" data-i18n-placeholder="留空则保留原密钥"></div>
+            </div>
+            <p class="model-vision-guide muted" id="localVisionGuide" hidden><span data-i18n="选择本地模型；确认支持图片后，截图输入会自动开启。">选择本地模型；确认支持图片后，截图输入会自动开启。</span></p>
+            <label class="check" id="clearField"><span><span data-i18n="清除本机保存的远程密钥">清除本机保存的远程密钥</span></span><input type="checkbox" name="clearKey" role="switch"></label>
+            <p class="muted" id="modelHint"></p>
+          </section>
+          <section id="subscriptionSourcePanel" class="model-card-stack" role="tabpanel" aria-labelledby="subscriptionSourceTab" hidden>
+            <section class="model-card" aria-labelledby="codexCardTitle">
+              <header class="model-card-head subscription-row">
+                <div class="model-card-name"><span class="model-card-icon model-card-icon-codex"><svg class="ico" aria-hidden="true"><use href="#i-model"></use></svg></span>
+                  <div><h3 id="codexCardTitle">Codex</h3><p class="muted"><span data-i18n="ChatGPT 订阅 · 可用作任务模型">ChatGPT 订阅 · 可用作任务模型</span></p></div>
+                </div>
+                <button id="checkCodexSubscription" class="secondary subscription-state" type="button" title="重新检测 Codex 登录状态" data-i18n-title="重新检测 Codex 登录状态">
+                  <span class="sr-only">Codex：</span><span id="codexSubscriptionStatus"><span data-i18n="等待检测">等待检测</span></span><svg class="ico" aria-hidden="true"><use href="#i-refresh"></use></svg>
+                </button>
+              </header>
+              <div class="subscription-login">
+                <button id="codexLogin" class="secondary" type="button" hidden><span data-i18n="登录 ChatGPT">登录 ChatGPT</span></button>
+                <a id="codexAuthLink" target="_blank" rel="noopener noreferrer" hidden><span data-i18n="打开授权页">打开授权页</span></a>
+                <p class="muted" id="codexAuthFeedback" role="status" hidden></p>
+              </div>
+              <div class="setting-row setting-wide subscription-model-row"><label for="codexModel" id="codexModelLabel"><span data-i18n="Codex 模型">Codex 模型</span></label><select id="codexModel"><option value="默认" data-i18n="Auto（默认）">Auto（默认）</option></select></div>
+              <div class="setting-row setting-wide subscription-model-row" id="codexEffortField" hidden><label for="codexEffort" id="codexEffortLabel"><span data-i18n="思考强度">思考强度</span></label><select id="codexEffort"></select></div>
+              <p class="muted" id="codexModelHint" role="status"></p>
+              <p class="muted"><span data-i18n="任务内容、工具输出和启用后提供的截图会发给订阅服务；虚拟机仍在本机运行。">任务内容、工具输出和启用后提供的截图会发给订阅服务；虚拟机仍在本机运行。</span></p>
+            </section>
+            <section class="model-card" aria-labelledby="cursorCardTitle">
+              <header class="model-card-head subscription-row">
+                <div class="model-card-name"><span class="model-card-icon"><svg class="ico" aria-hidden="true"><use href="#i-control"></use></svg></span>
+                  <div><h3 id="cursorCardTitle">Cursor</h3><p class="muted"><span data-i18n="Cursor 订阅 · 可用作任务模型">Cursor 订阅 · 可用作任务模型</span></p></div>
+                </div>
+                <button id="checkCursorSubscription" class="secondary subscription-state" type="button" title="重新检测 Cursor CLI 登录状态" data-i18n-title="重新检测 Cursor CLI 登录状态">
+                  <span class="sr-only">Cursor：</span><span id="cursorSubscriptionStatus"><span data-i18n="等待检测">等待检测</span></span><svg class="ico" aria-hidden="true"><use href="#i-refresh"></use></svg>
+                </button>
+              </header>
+              <div class="subscription-login">
+                <button id="cursorLogin" class="secondary" type="button" hidden><span data-i18n="登录 Cursor">登录 Cursor</span></button>
+                <a id="cursorAuthLink" target="_blank" rel="noopener noreferrer" hidden><span data-i18n="打开授权页">打开授权页</span></a>
+                <p class="muted" id="cursorAuthFeedback" role="status" hidden></p>
+              </div>
+              <div class="setting-row setting-wide subscription-model-row"><label for="cursorModel" id="cursorModelLabel"><span data-i18n="Cursor 模型">Cursor 模型</span></label><select id="cursorModel"><option value="auto" data-i18n="Auto（默认）">Auto（默认）</option></select></div>
+              <div class="setting-row setting-wide subscription-model-row" id="cursorEffortField" hidden><label for="cursorEffort" id="cursorEffortLabel"><span data-i18n="思考强度">思考强度</span></label><select id="cursorEffort"></select></div>
+              <p class="muted" id="cursorModelHint" role="status"><span data-i18n="登录后可直接使用 Auto。">登录后可直接使用 Auto。</span></p>
+              <p class="muted"><span data-i18n="任务内容、工具输出和启用后提供的截图会发给 Cursor；任务动作仍在本机虚拟机执行。">任务内容、工具输出和启用后提供的截图会发给 Cursor；任务动作仍在本机虚拟机执行。</span></p>
+            </section>
+            <p class="sr-only" id="subscriptionStatusAnnouncement" role="status"></p>
+          </section>
+          <section class="model-card model-task-settings" aria-labelledby="modelTaskSettingsTitle">
+            <header class="model-card-head"><div class="model-card-name"><span class="model-card-icon"><svg class="ico" aria-hidden="true"><use href="#i-chat"></use></svg></span>
+              <div><h3 id="modelTaskSettingsTitle"><span data-i18n="任务设置">任务设置</span></h3><p class="muted" id="modelTaskTarget"><span data-i18n="适用于当前选择的模型">适用于当前选择的模型</span></p></div>
+            </div><div id="modelProviderField" hidden><label for="modelProvider" id="modelProviderLabel" class="sr-only"><span data-i18n="配置订阅工具">配置订阅工具</span></label><select id="modelProvider"><option value="codex">Codex</option><option value="cursor">Cursor</option></select></div></header>
+            <label class="check" id="modelVisionControl"><span><span data-i18n="让模型读取虚拟机截图">让模型读取虚拟机截图</span><small id="modelVisionHint"><span data-i18n="仅适用于支持图像输入的模型；关闭后仍可保存截图">仅适用于支持图像输入的模型；关闭后仍可保存截图</span></small></span><input type="checkbox" name="vision" role="switch" aria-describedby="modelVisionHint"></label>
+            <div id="visionActions" class="model-vision-actions" hidden>
+              <button id="resetVision" class="text-button" type="button" hidden><span data-i18n="恢复自动">恢复自动</span></button>
+              <button id="retryVision" class="text-button" type="button" hidden><span data-i18n="重新检测">重新检测</span></button>
+            </div>
+            <div class="model-vision-unavailable" id="modelVisionUnavailable" hidden>
+              <div><span id="visionUnavailableTitle"><span data-i18n="当前模型不支持图片">当前模型不支持图片</span></span><p class="muted"><span data-i18n="截图仍可在「思考过程」查看。">截图仍可在「思考过程」查看。</span></p></div>
+              <button id="configureLocalVision" class="secondary" type="button"><span data-i18n="配置本地视觉模型">配置本地视觉模型</span></button>
+            </div>
+            <div class="setting-row"><div><label for="modelMaxSteps"><span data-i18n="聊天每轮步数上限">聊天每轮步数上限</span></label><p class="muted"><span data-i18n="发新消息会开启新一轮；自主任务不受此设置限制。">发新消息会开启新一轮；自主任务不受此设置限制。</span></p></div><input id="modelMaxSteps" name="maxSteps" type="number" min="1" max="2000" required></div>
+            <div class="setting-row"><div><label for="modelContextWindow"><span data-i18n="模型上下文窗口">模型上下文窗口</span></label><p class="muted"><span data-i18n="填写模型实际支持的 Token 数；留空使用默认预算。">填写模型实际支持的 Token 数；留空使用默认预算。</span></p></div><input id="modelContextWindow" name="contextWindow" type="number" min="4096" max="2000000" placeholder="默认" data-i18n-placeholder="默认"></div>
+          </section>
+          <p class="message" id="testResult" aria-live="polite" hidden></p>
+        </div>
+        <footer class="dialog-actions"><span class="muted model-action-label" id="modelActionConnection"></span><button type="button" id="testModel" class="secondary"><span data-i18n="测试连接">测试连接</span></button><button type="submit" class="primary" id="saveModel"><span data-i18n="保存模型">保存模型</span></button></footer>
+      </form>
+    </section>
+    <section class="settings-page" id="vmSettingsPanel" role="tabpanel" aria-labelledby="vmSettings" hidden>
+      <div class="vm-settings-layout">
+        <header class="settings-page-head"><h2><span data-i18n="虚拟机设置">虚拟机设置</span></h2><p><span data-i18n="配置本机虚拟机的硬件和网络。">配置本机虚拟机的硬件和网络。</span></p></header>
+        <div class="vm-tab-panel">
+          <form id="vmForm">
+            <div class="dialog-body">
+              <div class="vm-manager-bar">
+                <label for="vmInstance" id="vmInstanceLabel" class="sr-only"><span data-i18n="管理虚拟机">管理虚拟机</span></label><select id="vmInstance"></select>
+                <span id="vmInstanceStatus" class="tag"></span>
+                <div class="vm-manager-actions"><span id="vmCount" class="muted" aria-live="polite"></span><button id="newVm" type="button" class="secondary"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg><span data-i18n="新建虚拟机">新建虚拟机</span></button></div>
+              </div>
+              <p id="vmInstanceHint" class="muted"></p>
+              <div class="form-group">
+                <h3><span data-i18n="硬件配置">硬件配置</span></h3>
+                <div class="settings-fields">
+                  <div class="setting-row"><label for="vmCPUs"><span data-i18n="CPU 核数">CPU 核数</span></label><input id="vmCPUs" type="number" name="cpus" min="1" required></div>
+                  <div class="setting-row"><label for="vmMemory"><span data-i18n="内存（MiB）">内存（MiB）</span></label><input id="vmMemory" type="number" name="memory" min="2048" step="1" required></div>
+                  <div class="setting-row"><label for="vmDisk"><span data-i18n="虚拟硬盘（GiB）">虚拟硬盘（GiB）</span></label><input id="vmDisk" type="number" name="disk" min="12" max="512" required></div>
+                  <div class="setting-row" id="vmResolutionRow"><label for="vmResolution" id="vmResolutionLabel"><span data-i18n="桌面分辨率">桌面分辨率</span></label><select id="vmResolution" name="resolution"></select></div>
+                </div>
+                <p class="muted" id="hostResources"></p>
+              </div>
+              <div class="switch-group">
+                <label id="vmNetworkRow" class="check"><span><span id="vmNetworkTitle"><span data-i18n="访问公网">访问公网</span></span><small id="vmNetworkHint"><span data-i18n="允许虚拟机使用 HTTP / HTTPS">允许虚拟机使用 HTTP / HTTPS</span></small></span><input type="checkbox" name="network" role="switch"></label>
+                <label class="check"><span><span data-i18n="运行时保持唤醒">运行时保持唤醒</span><small><span data-i18n="防止 Mac 因闲置进入睡眠">防止 Mac 因闲置进入睡眠</span></small></span><input type="checkbox" name="awake" role="switch"></label>
+              </div>
+            </div>
+            <footer class="dialog-actions">
+              <button type="button" id="removeVm" class="danger-text" hidden><span data-i18n="删除虚拟机">删除虚拟机</span></button>
+              <button type="button" id="openVmDesktop" class="secondary" hidden><span data-i18n="打开桌面">打开桌面</span></button>
+              <button type="button" id="saveVm" class="secondary" hidden><span data-i18n="保存配置">保存配置</span></button>
+              <button type="button" id="bootInstaller" class="secondary" hidden><span data-i18n="从安装镜像启动">从安装镜像启动</span></button>
+              <button type="button" id="stopVm" class="secondary" hidden><span data-i18n="关机">关机</span></button><button type="button" id="forceVm" class="danger-text" hidden><span data-i18n="强制停机">强制停机</span></button><button type="submit" id="startVm" class="primary"><span data-i18n="创建并启动">创建并启动</span></button>
+            </footer>
+          </form>
+        </div>
+      </div>
+    </section>
+    <section class="settings-page" id="sessionSettingsPanel" role="tabpanel" aria-labelledby="sessionSettings" hidden>
+      <div class="session-settings-layout">
+        <header class="settings-page-head"><h2><span data-i18n="会话管理">会话管理</span></h2><p><span data-i18n="查看、恢复或删除已归档的会话。">查看、恢复或删除已归档的会话。</span></p></header>
+        <div class="session-settings-controls">
+          <p id="archiveScope" class="muted"></p>
+          <label class="history-search"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg><input id="archiveSearch" type="search" aria-label="搜索归档会话" placeholder="搜索归档会话…" autocomplete="off" data-i18n-aria-label="搜索归档会话" data-i18n-placeholder="搜索归档会话…"></label>
+          <div class="archive-heading"><h3 id="archiveHeading"><span data-i18n="已归档">已归档</span></h3><button type="button" id="archiveSelectAll" class="text-button" title="勾选当前搜索结果" data-i18n-title="勾选当前搜索结果"><span data-i18n="全选">全选</span></button></div>
+        </div>
+        <div id="archivedSessions" class="archive-sessions" aria-labelledby="archiveHeading"></div>
+        <footer class="dialog-actions archive-actions" id="archiveBatch" hidden>
+          <span id="archiveSelected" aria-live="polite"></span>
+          <button id="archiveBatchRestore" type="button" class="secondary"><span data-i18n="批量恢复">批量恢复</span></button>
+          <button id="archiveBatchDelete" type="button" class="danger-text" aria-describedby="archiveBatchHint"><span data-i18n="批量删除">批量删除</span></button>
+          <p id="archiveBatchHint" class="selection-hint" hidden><span data-i18n="有会话仍有排队消息，请先恢复并处理消息。">有会话仍有排队消息，请先恢复并处理消息。</span></p>
+        </footer>
+      </div>
+    </section>
+  </div>
+</dialog>
+<dialog id="createVmDialog" aria-labelledby="createVmTitle" aria-describedby="createVmHint">
+  <form id="createVmForm">
+    <header class="dialog-head"><div><h2 id="createVmTitle"><span data-i18n="新建虚拟机">新建虚拟机</span></h2><p id="createVmHint"><span data-i18n="选择 Veyrun 定制系统，每台虚拟机独立运行。">选择 Veyrun 定制系统，每台虚拟机独立运行。</span></p></div><button type="button" id="closeCreateVm" class="secondary icon close" data-close="createVmDialog" aria-label="关闭" data-i18n-aria-label="关闭"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></header>
+    <div class="dialog-body">
+      <fieldset class="vm-template-field"><legend><span data-i18n="选择系统">选择系统</span></legend><div class="vm-template-options">
+        <label class="vm-template"><input type="radio" name="kind" value="debian" required><span class="vm-template-icon" aria-hidden="true">D</span><span class="vm-template-copy"><strong>Debian</strong><small data-template-status="debian"><span data-i18n="定制镜像">定制镜像</span></small></span><svg class="ico vm-template-check" aria-hidden="true"><use href="#i-check"></use></svg></label>
+        <label class="vm-template"><input type="radio" name="kind" value="kali" required><span class="vm-template-icon" aria-hidden="true">K</span><span class="vm-template-copy"><strong>Kali Linux</strong><small data-template-status="kali"><span data-i18n="定制镜像">定制镜像</span></small></span><svg class="ico vm-template-check" aria-hidden="true"><use href="#i-check"></use></svg></label>
+      </div></fieldset>
+      <label class="row" for="createVmName"><span><span data-i18n="名称">名称</span></span><input id="createVmName" name="name" type="text" maxlength="80" autocomplete="off" placeholder="给虚拟机起个名字" required data-i18n-placeholder="给虚拟机起个名字"></label>
+      <p id="createVmCapacity" class="muted"></p>
+      <p id="createVmError" class="message" role="alert" hidden></p>
+    </div>
+    <footer class="dialog-actions"><button id="cancelCreateVm" type="button" class="secondary" data-close="createVmDialog"><span data-i18n="取消">取消</span></button><button id="confirmCreateVm" type="submit" class="primary"><span data-i18n="创建虚拟机">创建虚拟机</span></button></footer>
+  </form>
+</dialog>
+<dialog id="libraryDialog" aria-labelledby="libraryDialogTitle">
+  <form id="libraryForm">
+    <header class="dialog-head"><div><h2 id="libraryDialogTitle"></h2><p id="libraryDialogHint"></p></div><button type="button" class="secondary icon close" data-close="libraryDialog" aria-label="关闭" data-i18n-aria-label="关闭"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></header>
+    <div class="dialog-body">
+      <label class="row library-field" id="libraryNameField"><span id="libraryNameLabel"><span data-i18n="名称">名称</span></span><input id="libraryName" type="text" autocomplete="off"></label>
+      <label class="row library-field" id="libraryGroupField"><span><span data-i18n="分组">分组</span></span><select id="libraryGroup"></select></label>
+      <p id="libraryPrompt"></p>
+      <p id="libraryError" role="alert" hidden></p>
+    </div>
+    <footer class="dialog-actions"><button type="button" class="secondary" id="libraryCancel" data-close="libraryDialog"><span data-i18n="取消">取消</span></button><button id="libraryConfirm" class="primary" type="submit"><span data-i18n="保存">保存</span></button></footer>
+  </form>
+</dialog>
+<script type="module" src="/ui.js"></script>
+</body>
+</html>
