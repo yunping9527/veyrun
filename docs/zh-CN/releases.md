@@ -16,7 +16,7 @@ npm run images:package
 
 ## 镜像分包
 
-成品 QCOW2 已压缩，再套 ZIP 的收益有限。默认按 1800 MiB 分卷，使每个文件低于 GitHub Releases 的 2 GiB 限制。Debian 当前无需分卷，Kali 分为两卷。
+成品 QCOW2 已压缩，再套 ZIP 的收益有限。默认按 64 MiB 分卷，便于下载重试，并使每个文件低于 GitHub Releases 的 2 GiB 限制。本次发行包含 Debian 13 卷、Kali 32 卷，安装器会自动拼接。
 
 `veyrun-images.json` 记录格式版本、系统 profile 版本、完整镜像及分卷的 SHA-256 和长度。所有分包和清单放到同一 Release，用户下载后保持同目录。
 
@@ -36,7 +36,7 @@ npm run images:install -- /下载目录/veyrun-images.json
 
 构建器把 Homebrew 动态库引用改成应用内相对路径，单独签名 QEMU 并保留 Hypervisor 权限，再将运行目录和 `dist/images/` 作为应用资源。运行时强制使用内置路径，不使用宿主的 QEMU / OpenSSL 覆盖变量。首次启动校验资源、在数据目录准备镜像和默认配置；后续复用校验过的模板。
 
-离线 DMG 约 4 GB，超过 GitHub Releases 单文件 2 GiB 限制。执行 `node scripts/package-desktop-download.mjs` 生成 `dist/download/` 下的分卷、SHA-256 清单、JSON 描述及校验恢复脚本。每卷小于 2 GiB。将这些文件放在同一 Release，用户下载到同一目录后恢复完整 DMG。镜像分包供源码用户使用。不要上传含用户数据的工作目录。
+离线 DMG 约 3.1 GB，超过 GitHub Releases 单文件 2 GiB 限制。执行 `node scripts/package-desktop-download.mjs` 生成 `dist/download/` 下的分卷、SHA-256 清单、JSON 描述及校验恢复脚本。每卷小于 2 GiB。将这些文件放在同一 Release，用户下载到同一目录后恢复完整 DMG。镜像分包供源码用户使用。不要上传含用户数据的工作目录。
 
 当前固定组件构建要求 macOS 26+；要支持旧版 macOS，需在对应部署目标上构建并重新验证运行组件，而非让用户自己解决动态库问题。
 

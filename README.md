@@ -89,7 +89,7 @@ npm run desktop:dist
 
 源码默认数据目录为项目 `.local/data/`，安装后的桌面版默认为 `~/Library/Application Support/Veyrun/data/`，升级应用不会替换数据。可用 `ROBOT_DATA_DIR` 指定目录。密钥、订阅登录、SQLite、运行磁盘和日志不能加入公开仓库。
 
-成品镜像已经压缩为 QCOW2，不必让用户手动解压。镜像打包脚本分卷并生成 SHA-259 清单，安装器负责校验和拼接。源码、桌面离线安装包、系统镜像分别发布。离线安装包自身包含镜像，体积约 3.1 GB；源码用户仍可单独下载镜像。大于 2 GiB 的离线 DMG 在 GitHub Releases 中分卷提供，并附校验恢复脚本。
+成品镜像已经压缩为 QCOW2，不必让用户手动解压。镜像打包脚本分卷并生成 SHA-256 清单，安装器负责校验和拼接。源码、桌面离线安装包、系统镜像分别发布。离线安装包自身包含镜像，体积约 3.1 GB；源码用户仍可单独下载镜像。大于 2 GiB 的离线 DMG 在 GitHub Releases 中分卷提供，并附校验恢复脚本。
 
 ```sh
 npm run images:package

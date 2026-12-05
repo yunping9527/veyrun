@@ -16,7 +16,7 @@ Outputs are `dist/Veyrun-version-source.tar.gz`, offline DMG packages in `dist/d
 
 ## Image parts
 
-Prepared QCOW2 images are already compressed; wrapping them in ZIP offers limited benefit. Parts default to 1800 MiB, below the GitHub Releases 2 GiB per-file limit. The current Debian image fits in one file; Kali uses two parts.
+Prepared QCOW2 images are already compressed; wrapping them in ZIP offers limited benefit. Parts default to 64 MiB for retryable downloads, below the GitHub Releases 2 GiB per-file limit. This release contains 13 Debian parts and 32 Kali parts; the installer assembles them automatically.
 
 `veyrun-images.json` stores the format version, guest profile version, image and part lengths, and SHA-256 checksums. Publish all files together and tell users to keep downloaded files in one folder.
 
@@ -36,7 +36,7 @@ Splitting is a transport step, separate from QCOW2 compression. Packaging output
 
 The packager relocates Homebrew libraries to bundle-relative paths, signs QEMU with the Hypervisor entitlement and includes runtime and `dist/images/` as resources. Runtime paths take precedence over host QEMU / OpenSSL overrides. First launch verifies resources and prepares templates and defaults in the data directory; later launches reuse verified templates.
 
-The offline DMG is about 4 GB, above GitHub Releases' 2 GiB per-file limit. Run `node scripts/package-desktop-download.mjs` to create parts, checksums, a manifest and a restore command in `dist/download/`. Each part is below 2 GiB. Publish all these files together. Separate image parts serve source users. Do not publish working directories with user data.
+The offline DMG is about 3.1 GB, above GitHub Releases' 2 GiB per-file limit. Run `node scripts/package-desktop-download.mjs` to create parts, checksums, a manifest and a restore command in `dist/download/`. Each part is below 2 GiB. Publish all these files together. Separate image parts serve source users. Do not publish working directories with user data.
 
 The current runtime requires macOS 26+. Supporting older macOS requires rebuilding and verifying the runtime for that deployment target, rather than leaving users to resolve library compatibility.
 

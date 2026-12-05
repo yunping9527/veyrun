@@ -43,3 +43,11 @@ Veyrun is an independent project and is not affiliated with OpenAI, Cursor, Debi
 - [Guest source downloads](docs/provenance/guest-sources.json) provide the corresponding `.dsc` / original / Debian patch archives and SHA-256 values. All 1,197 recorded source package versions have corresponding source download entries; use the exact recorded version, not the latest branch.
 
 Debian sources can also be retrieved using `apt-get source package=source-version` with the matching `deb-src` repository enabled, or from [Debian Snapshot](https://snapshot.debian.org/). Kali source history is available from its [packaging repositories](https://gitlab.com/kalilinux/packages). Preserve these inventories, licenses and any required corresponding source when redistributing binaries. The noncommercial Veyrun license does not apply to these upstream sources.
+
+The binary release also mirrors the pinned upstream archives as `Veyrun-0.2.0-third-party-sources.tar.partNN`, with `third-party-sources.json` and `third-party-sources.SHA256SUMS`. Download every source part into one folder, verify the part checksums, concatenate the numbered parts in order, then extract the resulting TAR. These are development and redistribution materials; desktop users do not need them. The archive includes the exact upstream downloads, their index, guest customization helpers and runtime packaging scripts. Upstream license terms remain in force.
+
+```sh
+shasum -a 256 -c third-party-sources.SHA256SUMS
+cat Veyrun-0.2.0-third-party-sources.tar.part* > Veyrun-0.2.0-third-party-sources.tar
+tar -xf Veyrun-0.2.0-third-party-sources.tar
+```
