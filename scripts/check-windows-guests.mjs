@@ -13,7 +13,7 @@ await fs.mkdir(dir,{recursive:true});
 console.log('QEMU system executable:',(await checked(path.join(resources,'runtime/bin/qemu-system-x86_64.exe'),['--version'],{timeout:60000})).toString());
 const dataDir=path.join(dir,'data');
 await prepareDesktop({root,resources,dataDir,progress:value=>console.log(JSON.stringify(value))});
-const report={platform:process.platform,arch:process.arch,physicalWindowsTested:false,checks:[]};
+const report={platform:process.platform,arch:process.arch,physicalWindowsTested:false,checks:[],failures:[]};
 async function require(condition,message){if(!condition)throw Error(message);report.checks.push(message);console.log('PASS',message);}
 for(const kind of ['debian','kali']){
  const settings=new Map([['softwareEmulation',true]]),vmDir=path.join(dir,kind+' space 中文');
@@ -60,13 +60,12 @@ for(const kind of ['debian','kali']){
   await require(desktop.code===0,kind+': desktop application inspection');
   const editor=await vm.ssh(`touch /tmp/veyrun-editor.txt; nohup env ${vm.displayEnv} mousepad /tmp/veyrun-editor.txt >/tmp/veyrun-editor.log 2>&1 </dev/null &`,{timeout:15000});
   await require(editor.code===0,kind+': third-party text editor launches');
-  await sleep(2500);
-  const focused=await vm.ssh(`${vm.displayEnv} xdotool search --onlyvisible --class Mousepad windowactivate --sync`,{timeout:15000});
+  const focused=await vm.ssh(`${vm.displayEnv} xdotool search --sync --onlyvisible --class Mousepad windowactivate --sync`,{timeout:45000});
   await require(focused.code===0,kind+': third-party app can receive focus');
   const input=await vm.desktopInput({action:'type',text:'Veyrun 中文输入检查'});
   await require(input.code===0,kind+': native desktop Unicode input');
-  await vm.desktopInput({action:'keys',keys:'ctrl+s'});await sleep(1000);
-  const saved=await vm.ssh('cat /tmp/veyrun-editor.txt',{timeout:15000});
+  await vm.desktopInput({action:'keys',keys:'ctrl+s'});
+  const saved=await vm.ssh("for i in $(seq 1 60); do if grep -qF 'Veyrun 中文输入检查' /tmp/veyrun-editor.txt; then cat /tmp/veyrun-editor.txt; exit 0; fi; sleep .25; done; exit 1",{timeout:20000});
   await require(saved.code===0&&saved.stdout.toString().includes('Veyrun 中文输入检查'),kind+': desktop keyboard saves third-party editor contents');
   const mouse=await vm.desktopInput({action:'move',x:420,y:260});
   const position=await vm.ssh(`${vm.displayEnv} xdotool getmouselocation --shell`,{timeout:15000});
@@ -82,11 +81,12 @@ for(const kind of ['debian','kali']){
   await require(vm.proxyTunnelReady&&restored.code===0&&restored.stdout.toString()==='200',kind+': guest proxy reconnects after tunnel interruption');
   await vm.stop();await require(!vm.running,kind+': orderly shutdown');
  }catch(error){
-  report.failure={kind,message:error.message,phase:vm.phase,sshUp:vm.sshUp};throw error;
+  report.failures.push({kind,message:error.message,phase:vm.phase,sshUp:vm.sshUp});console.error(kind,'CHECK FAILED:',error.message);
  }finally{
   if(vm.running)await vm.stop(true).catch(()=>{});disconnect();proxy.close();
   await fs.writeFile(path.join(dir,'report.json'),JSON.stringify(report,null,2)+'\n');
  }
 }
-report.passed=true;await fs.writeFile(path.join(dir,'report.json'),JSON.stringify(report,null,2)+'\n');
+report.passed=report.failures.length===0;await fs.writeFile(path.join(dir,'report.json'),JSON.stringify(report,null,2)+'\n');
+if(!report.passed)throw Error(report.failures.map(failure=>failure.message).join('; '));
 console.log('Both amd64 guests passed automated Windows-host checks. No physical PC was tested.');
