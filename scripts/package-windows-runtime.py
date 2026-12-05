@@ -6,7 +6,11 @@ out=root/'dist/runtime';out.mkdir(parents=True,exist_ok=True)
 sources=root/'dist/windows-sources';sources.mkdir(parents=True,exist_ok=True)
 run=lambda args:subprocess.check_output(args,text=True,timeout=120).strip()
 objdump=str(prefix/'bin/objdump.exe')
-pending=['qemu-system-x86_64.exe','qemu-img.exe','openssl.exe','SDL3.dll'];copied=set();owners=set()
+# GLib launches these helpers dynamically when QEMU redirects a guestfwd child.
+# They do not appear in the PE import table, like the SDL entry-point library.
+spawn_helpers=[file.name for file in (prefix/'bin').glob('gspawn-win64-helper*.exe')]
+if not spawn_helpers:raise RuntimeError('GLib Windows spawn helpers are missing')
+pending=['qemu-system-x86_64.exe','qemu-img.exe','openssl.exe','SDL3.dll',*spawn_helpers];copied=set();owners=set()
 pacman=str(prefix.parent/'usr/bin/pacman.exe')
 def owner(file):
     msys='/ucrt64/'+str(file.relative_to(prefix)).replace('\\','/')

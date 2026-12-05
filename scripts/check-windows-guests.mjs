@@ -67,6 +67,7 @@ for(const kind of ['debian','kali']){
   const position=await vm.ssh(`${vm.displayEnv} xdotool getmouselocation --shell`,{timeout:15000});
   await require(mouse.code===0&&/X=420/.test(position.stdout.toString())&&/Y=260/.test(position.stdout.toString()),kind+': native desktop pointer movement');
   const internet=await vm.ssh("curl -fsSI --proxy http://10.0.2.100:3128 --connect-timeout 10 --max-time 30 https://www.debian.org/ | head -1",{timeout:40000});
+  console.log(kind,'external HTTPS:',internet.stdout.toString(),internet.stderr);
   await require(internet.code===0&&/200/.test(internet.stdout.toString()),kind+': guest proxy reaches external HTTPS');
   await vm.stop();await require(!vm.running,kind+': orderly shutdown');
  }catch(error){
