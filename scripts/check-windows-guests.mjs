@@ -48,6 +48,11 @@ for(const kind of ['debian','kali']){
   const create=await vm.ssh("printf '%s' '<title>Veyrun browser check</title><button onclick=\"this.textContent=String.fromCharCode(79,75)\">Verify</button>' > /tmp/veyrun-check.html; nohup python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp >/tmp/veyrun-http.log 2>&1 </dev/null &",{timeout:15000});
   await require(create.code===0,kind+': files and local web app');
   const opened=await runBrowser(vm,{action:'browser',op:'open',url:'http://127.0.0.1:8765/veyrun-check.html'});
+  if(opened.code!==0){
+   console.log(kind,'browser failure:',opened.stdout?.toString(),opened.stderr);
+   const logs=await vm.ssh(`tail -40 ${vm.guestHome}/.local/share/veyrun/chromium/launch.log; tail -20 /tmp/veyrun-http.log; curl -fsS --noproxy '*' http://127.0.0.1:8765/veyrun-check.html`,{timeout:15000});
+   console.log(kind,'browser diagnostic:',logs.stdout.toString(),logs.stderr);
+  }
   await require(opened.code===0,kind+': browser opens a local page');
   const clicked=await runBrowser(vm,{action:'browser',op:'click',role:'button',name:'Verify'});
   await require(clicked.code===0&&clicked.stdout.toString().includes('OK'),kind+': browser button click changes page');
