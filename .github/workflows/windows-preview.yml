@@ -6,6 +6,10 @@ on:
         description: Reuse amd64 images from a completed run (must match this source version)
         required: false
         default: ''
+      runtime_run_id:
+        description: Reuse a verified native runtime artifact from a completed run
+        required: false
+        default: ''
 permissions:
   contents: read
   actions: read
@@ -47,6 +51,7 @@ jobs:
           compression-level: 0
           retention-days: 3
   runtime:
+    if: inputs.runtime_run_id == ''
     runs-on: windows-2025
     timeout-minutes: 30
     steps:
@@ -80,7 +85,7 @@ jobs:
           retention-days: 3
   desktop:
     needs: [images, runtime]
-    if: ${{ !cancelled() && needs.runtime.result == 'success' && (needs.images.result == 'success' || inputs.images_run_id != '') }}
+    if: ${{ !cancelled() && (needs.runtime.result == 'success' || inputs.runtime_run_id != '') && (needs.images.result == 'success' || inputs.images_run_id != '') }}
     runs-on: windows-2025
     timeout-minutes: 100
     steps:
@@ -94,6 +99,8 @@ jobs:
         with:
           name: windows-runtime
           path: dist/runtime
+          run-id: ${{ inputs.runtime_run_id || github.run_id }}
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
         with:
           name: x86-debian
@@ -166,6 +173,8 @@ jobs:
         with:
           name: windows-native-sources
           path: dist/native-sources
+          run-id: ${{ inputs.runtime_run_id || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Publish only verified files as an explicitly untested physical-PC preview
         env:
           GH_TOKEN: ${{ github.token }}
