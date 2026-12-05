@@ -28,7 +28,9 @@ for(const kind of ['debian','kali']){
    await vm.poll();console.log(kind,vm.phase,vm.setupText);
    if(!vm.ready&&Date.now()>diagnosticAt){
     diagnosticAt=Date.now()+60_000;
-    console.log(kind,'serial:',(await fs.readFile(path.join(vmDir,'vm-serial.log'),'utf8').catch(()=>'' )).slice(-6000));
+    const serial=await fs.readFile(path.join(vmDir,'vm-serial.log'),'utf8').catch(()=>'');
+    console.log(kind,'serial:',serial.slice(-6000));
+    if(/Failed to start [^\n]*veyrun-initialize/.test(serial.replace(/\x1b\[[0-9;]*m/g,'')))throw Error(kind+': first-boot identity initialization failed; see serial log');
     const probe=await vm.ssh('id; findmnt -no OPTIONS /; systemctl --failed --no-pager',{timeout:8000}).catch(error=>({stderr:error.message}));
     console.log(kind,'SSH diagnostic:',probe.stdout?.toString(),probe.stderr);
    }
