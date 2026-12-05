@@ -83,7 +83,7 @@ with zipfile.ZipFile(ssh_zip) as archive:
         if name.endswith('/'):continue
         target=out/'ssh'/pathlib.PurePosixPath(name).name;target.parent.mkdir(exist_ok=True)
         target.write_bytes(archive.read(name))
-(out/'licenses/openssh.json').write_text(json.dumps(dict(url=ssh_url,license='BSD / MIT; see included license files',source='https://github.com/PowerShell/openssh-portable/tree/10.4.0.0p1-Preview'),indent=2))
+(out/'licenses/openssh.json').write_text(json.dumps(dict(url=ssh_url,license='BSD / MIT; see included license files',source='https://github.com/PowerShell/openssh-portable/tree/v10.4.0.0'),indent=2))
 environment={**os.environ,'PATH':str(out/'bin')+os.pathsep+os.environ['PATH']}
 qemu=run([str(out/'bin/qemu-img.exe'),'--version']).splitlines()[0]
 openssl=run([str(out/'bin/openssl.exe'),'version'])
