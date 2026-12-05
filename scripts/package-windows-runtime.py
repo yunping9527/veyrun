@@ -6,7 +6,7 @@ out=root/'dist/runtime';out.mkdir(parents=True,exist_ok=True)
 sources=root/'dist/windows-sources';sources.mkdir(parents=True,exist_ok=True)
 run=lambda args:subprocess.check_output(args,text=True,timeout=120).strip()
 objdump=str(prefix/'bin/objdump.exe')
-pending=['qemu-system-x86_64.exe','qemu-img.exe','openssl.exe'];copied=set();owners=set()
+pending=['qemu-system-x86_64.exe','qemu-img.exe','openssl.exe','SDL3.dll'];copied=set();owners=set()
 pacman=str(prefix.parent/'usr/bin/pacman.exe')
 def owner(file):
     msys='/ucrt64/'+str(file.relative_to(prefix)).replace('\\','/')
@@ -36,7 +36,10 @@ if modules.exists():
             raise RuntimeError('Missing module dependency: '+name)
         shutil.copy2(file,out/'bin'/name);copied.add(key);owner(file)
         pending.extend(re.findall(r'DLL Name:\s*(\S+)',run([objdump,'-p',str(file)])))
-shutil.copytree(prefix/'share/qemu',out/'share/qemu',dirs_exist_ok=True)
+(out/'share/qemu').mkdir(parents=True,exist_ok=True)
+for pattern in ['bios*.bin','vgabios*.bin','*.rom','linuxboot*.bin','kvmvapic.bin','multiboot.bin']:
+    for firmware in (prefix/'share/qemu').glob(pattern):shutil.copy2(firmware,out/'share/qemu'/firmware.name)
+shutil.copytree(prefix/'share/qemu/keymaps',out/'share/qemu/keymaps',dirs_exist_ok=True)
 owner(prefix/'share/qemu/bios-256k.bin')
 manifest=[]
 # setup-msys2 removes its download cache after installation. Restore the exact
