@@ -8,9 +8,37 @@
 
 **v0.2.0 preview · Source available for noncommercial use** · [Downloads](https://github.com/yunping9527/veyrun/releases) · [Validation](docs/en/validation.md) · [Issues](https://github.com/yunping9527/veyrun/issues)
 
-Veyrun is a local AI workspace for Apple Silicon Macs running macOS 26 or newer, available on the web and as a macOS desktop app. Agents use a desktop, browser, files and a root terminal inside independent Debian or Kali Linux VMs. Connect local Ollama, an OpenAI-compatible API, Codex CLI or Cursor CLI.
+**Give AI a task—and a computer it can actually operate.**
 
-The service listens on `127.0.0.1`. No remote application server is required. Chat and autonomous tasks have the same system tools.
+Veyrun lets AI carry out tasks inside a local, customized Linux VM: operate applications, browse websites, install tools and run commands, with results saved on that machine. Watch its desktop and execution status, and connect your existing Codex or Cursor subscription tools.
+
+Available on the web and as a macOS desktop app, currently for **Apple Silicon Macs running macOS 26+**. The workspace and VMs run locally, with no remote application server to deploy. Choose a local model, a remote API or a subscription tool.
+
+## Three core capabilities
+
+### 1. Autonomous execution that keeps the task moving
+
+Give the agent a goal. It observes the environment, chooses and executes its next action, then uses the result to continue. Autonomous tasks have no preset total step limit. Context compaction, checkpoints, error retries and no-progress loop detection support sustained tasks without requiring instructions for every operation.
+
+Follow execution status and results as it works. The agent can request help with human-only steps such as sign-in or verification, and stops when persistent lack of progress is detected. Chat tasks support ongoing messages and revised instructions. Both modes have the same VM operation tools.
+
+### 2. A complete Linux environment customized for AI operation
+
+Built-in **Debian and Kali Linux** images include system configuration and integrated control components. They enter the desktop automatically and provide passwordless root commands, without a manual OS installation for each machine. Agents operate inside independent VMs.
+
+- **See the desktop and use graphical apps:** capture the actual foreground screen and interact through screenshots, keyboard, mouse and application controls.
+- **Use terminal and system tools:** execute commands, install software, read and write files, and manage processes, combining programmatic interfaces with desktop interaction.
+- **Keep a persistent machine:** installed apps, working files and environment configuration live on independent disks. Users can watch the desktop and assist when needed.
+
+The customization uses stock Linux kernels and focuses on system provisioning, desktop control interfaces and agent tools. It gives the model complete operation channels; correct decisions still depend on the model and application. See the [validation scope](docs/en/validation.md).
+
+### 3. Connect Codex / Cursor subscriptions, APIs or local models
+
+Alongside API endpoints and keys, connect an authorized subscription account through **Codex CLI or Cursor CLI**. The subscription tool supplies model access while Veyrun dispatches actions to the VM. No separate model API key is needed for these integrations. Available models, allowances and permissions depend on the tool and account.
+
+Model settings include tool detection, sign-in, connection status and model selection, plus reasoning effort where supported. Subscription CLIs require separate installation and authorization; a desktop login does not always authorize its CLI. Local Ollama and OpenAI-compatible APIs are also supported. Screenshot input is enabled by default when image support is confirmed.
+
+See the [usage guide](docs/en/usage.md) to choose a task mode, connect a model and start working.
 
 ## See it in action
 
