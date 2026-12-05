@@ -121,7 +121,7 @@ async function createWindow(){
   window.webContents.session.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false));
   window.once('ready-to-show',()=>window.show());
   window.on('closed',()=>{window=null;});
-  const url=new URL(origin);url.searchParams.set('desktop','1');url.searchParams.set('systemLanguage',app.getPreferredSystemLanguages()[0]??app.getLocale());
+  const url=new URL(origin);url.searchParams.set('desktop','1');url.searchParams.set('desktopPlatform',process.platform);url.searchParams.set('systemLanguage',app.getPreferredSystemLanguages()[0]??app.getLocale());
   await window.loadURL(url.href);
 }
 if(!app.requestSingleInstanceLock()){app.quit();}

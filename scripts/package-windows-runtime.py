@@ -39,6 +39,9 @@ if modules.exists():
 shutil.copytree(prefix/'share/qemu',out/'share/qemu',dirs_exist_ok=True)
 owner(prefix/'share/qemu/bios-256k.bin')
 manifest=[]
+# setup-msys2 removes its download cache after installation. Restore the exact
+# signed binary packages to read .PKGINFO rather than guessing split pkgbase names.
+run([pacman,'-Sw','--noconfirm',*sorted(owners)])
 for package in sorted(owners):
     fields={}
     for line in run([pacman,'-Qi',package]).splitlines():

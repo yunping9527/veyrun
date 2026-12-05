@@ -6,8 +6,6 @@ on:
         description: Reuse amd64 images from a completed run (must match this source version)
         required: false
         default: ''
-  push:
-    branches: [windows-preview]
 permissions:
   contents: read
   actions: read

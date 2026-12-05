@@ -46,6 +46,6 @@ try{
  }
 }finally{await source.close();}
 await fs.writeFile(path.join(out,'windows-download.json'),JSON.stringify(manifest,null,2)+'\n');
-await fs.copyFile('scripts/download-windows.ps1',path.join(out,'Download-Veyrun-Windows.ps1'));
+await fs.writeFile(path.join(out,'Download-Veyrun-Windows.ps1'),(await fs.readFile('scripts/download-windows.ps1','utf8')).replace('__MANIFEST_SHA256__',await hashFile(path.join(out,'windows-download.json'))));
 await fs.writeFile(path.join(out,'Download-Veyrun-Windows.cmd'),'@echo off\r\npowershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Download-Veyrun-Windows.ps1"\r\npause\r\n');
 console.log('Prepared Windows installer download parts with checksums:',manifest.parts.length);

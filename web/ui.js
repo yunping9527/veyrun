@@ -1,6 +1,7 @@
 import {t as tr,locale,translateDOM,languagePreference,setLanguagePreference} from './i18n.js';
 document.documentElement.lang=locale;translateDOM();
 document.documentElement.classList.toggle('desktop-app',new URL(location.href).searchParams.get('desktop')==='1');
+document.documentElement.classList.toggle('desktop-mac',new URL(location.href).searchParams.get('desktop')==='1'&&new URL(location.href).searchParams.get('desktopPlatform')!=='win32');
 import {DesktopIME} from './desktop-ime.js';
 const $=id=>document.getElementById(id);
 const el=(k,s)=>{const n=document.createElement(k);if(s!=null)n.textContent=s;return n;};
@@ -1924,7 +1925,7 @@ function drawQuickModels(){
       if(checking){status=tr("检测中…");tone='neutral';}
       else if(ready){status=tr("已就绪");tone='success';}
       else{
-        status=auth==='missing'?tr("未安装 CLI"):auth==='login'?tr("未登录"):auth==='api'?tr("需订阅登录"):data?.taskReady===false&&['chatgpt','connected'].includes(auth)?tr("暂不可用"):tr("需检查登录");tone='warning';
+        status=auth==='unsupported'?tr("暂不可用"):auth==='missing'?tr("未安装 CLI"):auth==='login'?tr("未登录"):auth==='api'?tr("需订阅登录"):data?.taskReady===false&&['chatgpt','connected'].includes(auth)?tr("暂不可用"):tr("需检查登录");tone='warning';
       }
     }
     const selected=ready&&currentModel(mode,profile);

@@ -31,7 +31,7 @@ for(const kind of ['debian','kali']){
   await require(frame.frame.width===1280&&frame.frame.height===800,kind+': complete 1280x800 desktop screenshot');
   const terminal=await vm.terminal({op:'start'},'ci-check');
   await require(terminal.code===0,kind+': interactive root terminal opens');
-  const typed=await vm.terminal({op:'write',text:"printf 'VEYRUN_TERMINAL_OK\\n'\n",waitMs:1000},'ci-check');
+  const typed=await vm.terminal({op:'write',text:"printf 'VEYRUN_%s_OK\\n' TERMINAL\n",waitMs:1000},'ci-check');
   await require(typed.stdout.toString().includes('VEYRUN_TERMINAL_OK'),kind+': interactive root terminal input/output');vm.closeTerminal();
   const create=await vm.ssh("printf '%s' '<title>Veyrun browser check</title><button onclick=\"this.textContent=String.fromCharCode(79,75)\">Verify</button>' > /tmp/veyrun-check.html; nohup python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp >/tmp/veyrun-http.log 2>&1 </dev/null &",{timeout:15000});
   await require(create.code===0,kind+': files and local web app');
@@ -41,6 +41,19 @@ for(const kind of ['debian','kali']){
   await require(clicked.code===0&&clicked.stdout.toString().includes('OK'),kind+': browser button click changes page');
   const desktop=await runDesktop(vm,{action:'desktop',op:'apps'});
   await require(desktop.code===0,kind+': desktop application inspection');
+  const editor=await vm.ssh(`touch /tmp/veyrun-editor.txt; nohup env ${vm.displayEnv} mousepad /tmp/veyrun-editor.txt >/tmp/veyrun-editor.log 2>&1 </dev/null &`,{timeout:15000});
+  await require(editor.code===0,kind+': third-party text editor launches');
+  await sleep(2500);
+  const focused=await vm.ssh(`${vm.displayEnv} xdotool search --onlyvisible --class Mousepad windowactivate --sync`,{timeout:15000});
+  await require(focused.code===0,kind+': third-party app can receive focus');
+  const input=await vm.desktopInput({action:'type',text:'Veyrun 中文输入检查'});
+  await require(input.code===0,kind+': native desktop Unicode input');
+  await vm.desktopInput({action:'keys',keys:'ctrl+s'});await sleep(1000);
+  const saved=await vm.ssh('cat /tmp/veyrun-editor.txt',{timeout:15000});
+  await require(saved.code===0&&saved.stdout.toString().includes('Veyrun 中文输入检查'),kind+': desktop keyboard saves third-party editor contents');
+  const mouse=await vm.desktopInput({action:'move',x:420,y:260});
+  const position=await vm.ssh(`${vm.displayEnv} xdotool getmouselocation --shell`,{timeout:15000});
+  await require(mouse.code===0&&/X=420/.test(position.stdout.toString())&&/Y=260/.test(position.stdout.toString()),kind+': native desktop pointer movement');
   const internet=await vm.ssh("curl -fsSI --proxy http://10.0.2.100:3128 --connect-timeout 10 --max-time 30 https://www.debian.org/ | head -1",{timeout:40000});
   await require(internet.code===0&&/200/.test(internet.stdout.toString()),kind+': guest proxy reaches external HTTPS');
   await vm.stop();await require(!vm.running,kind+': orderly shutdown');

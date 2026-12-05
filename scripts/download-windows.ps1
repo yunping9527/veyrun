@@ -4,6 +4,7 @@ $folder = Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads\Vey
 New-Item -ItemType Directory -Path $folder -Force | Out-Null
 $manifestFile = Join-Path $folder 'windows-download.json'
 Invoke-WebRequest "$base/windows-download.json" -OutFile $manifestFile -UseBasicParsing
+if ((Get-FileHash $manifestFile -Algorithm SHA256).Hash -ne '__MANIFEST_SHA256__') { throw 'Download manifest checksum mismatch' }
 $manifest = Get-Content $manifestFile -Raw | ConvertFrom-Json
 if ($manifest.format -ne 'veyrun-windows-download-v1' -or $manifest.filename -notmatch '^Veyrun-[A-Za-z0-9._-]+\.exe$' -or $manifest.sha256 -notmatch '^[a-f0-9]{64}$') { throw 'Invalid download manifest' }
 Write-Host 'Experimental Windows x64 build. Automated CI checks only; not tested on a physical Windows PC.'
