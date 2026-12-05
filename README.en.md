@@ -14,7 +14,7 @@ Veyrun lets AI carry out tasks inside a local, customized Linux VM: operate appl
 
 Available on the web and as a macOS desktop app, currently for **Apple Silicon Macs running macOS 26+**. The workspace and VMs run locally, with no remote application server to deploy. Choose a local model, a remote API or a subscription tool.
 
-## Three core capabilities
+## Four core capabilities
 
 ### 1. Autonomous execution that keeps the task moving
 
@@ -37,6 +37,12 @@ The customization uses stock Linux kernels and focuses on system provisioning, d
 Alongside API endpoints and keys, connect an authorized subscription account through **Codex CLI or Cursor CLI**. The subscription tool supplies model access while Veyrun dispatches actions to the VM. No separate model API key is needed for these integrations. Available models, allowances and permissions depend on the tool and account.
 
 Model settings include tool detection, sign-in, connection status and model selection, plus reasoning effort where supported. Subscription CLIs require separate installation and authorization; a desktop login does not always authorize its CLI. Local Ollama and OpenAI-compatible APIs are also supported. Screenshot input is enabled by default when image support is confirmed.
+
+### 4. Install one desktop app; the environment prepares itself
+
+**No manual VM software installation, Linux setup, SSH configuration or dependency assembly.** The offline macOS app bundles Node, QEMU, firmware, OpenSSL and both custom system images. First launch verifies components, prepares images, registers the VMs and starts the default Debian machine. View the desktop, manage tasks and access files from the app.
+
+For an API, supply the service endpoint, API key and model. For a local service, enter its endpoint and model. For subscriptions, install and authorize the Codex or Cursor CLI. Veyrun handles the machine environment; you choose the model connection.
 
 See the [usage guide](docs/en/usage.md) to choose a task mode, connect a model and start working.
 

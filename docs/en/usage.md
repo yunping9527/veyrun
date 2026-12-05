@@ -4,6 +4,10 @@
 
 Choose a Linux machine prepared for AI, connect a model and give the agent a task. The workspace and VMs run locally. Remote models, subscription tools and websites accessed during tasks still require a network connection.
 
+## Desktop: install, then connect a model
+
+The offline app includes the runtime and custom Debian / Kali images. First launch verifies and prepares the environment, without manual VM setup, Linux installation, SSH configuration or Node / QEMU installation. API users configure an endpoint, key and model; local-model users configure an endpoint and model; subscription users separately install and authorize the relevant CLI. See [installation](installation.md).
+
 ## Choose a task mode
 
 | Mode | Interaction | Best suited to |
