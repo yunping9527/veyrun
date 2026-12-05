@@ -1626,7 +1626,7 @@ async function refreshSubscriptionStatus(only,force=false){
   const states={
     chatgpt:[tr("已连接 ChatGPT"),'success'],connected:[tr("CLI 已登录"),'success'],
     login:[tr("已安装 · 未登录"),'warning'],api:[tr("已安装 · API 密钥登录"),'warning'],
-    missing:[tr("未检测到 CLI"),'neutral'],unavailable:[tr("登录状态未知"),'error']
+    missing:[tr("未检测到 CLI"),'neutral'],unavailable:[tr("登录状态未知"),'error'],unsupported:[tr("Windows 预览版暂不支持订阅工具，请使用 API"),'warning']
   };
   const results=await Promise.all((only?[only]:subscriptionProviders).map(async provider=>{
     const version=++subscriptionChecks[provider];

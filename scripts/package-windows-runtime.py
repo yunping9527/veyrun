@@ -4,7 +4,7 @@ root=pathlib.Path.cwd();prefix=pathlib.Path(os.environ.get('MSYS_UCRT64','C:/msy
 out=root/'dist/runtime';out.mkdir(parents=True,exist_ok=True)
 (out/'bin').mkdir(exist_ok=True)
 sources=root/'dist/windows-sources';sources.mkdir(parents=True,exist_ok=True)
-run=lambda args:subprocess.check_output(args,text=True).strip()
+run=lambda args:subprocess.check_output(args,text=True,timeout=120).strip()
 objdump=str(prefix/'bin/objdump.exe')
 pending=['qemu-system-x86_64.exe','qemu-img.exe','openssl.exe'];copied=set();owners=set()
 pacman=str(prefix.parent/'usr/bin/pacman.exe')
@@ -21,6 +21,21 @@ while pending:
         raise RuntimeError('Missing native dependency: '+name)
     shutil.copy2(file,out/'bin'/name);copied.add(key);owner(file)
     pending.extend(re.findall(r'DLL Name:\s*(\S+)',run([objdump,'-p',str(file)])))
+modules=prefix/'lib/qemu'
+if modules.exists():
+    shutil.copytree(modules,out/'lib/qemu',dirs_exist_ok=True)
+    for module in modules.rglob('*.dll'):
+        owner(module)
+        pending.extend(re.findall(r'DLL Name:\s*(\S+)',run([objdump,'-p',str(module)])))
+    while pending:
+        name=pending.pop();key=name.lower()
+        if key in copied:continue
+        file=prefix/'bin'/name
+        if not file.exists():
+            if (pathlib.Path(os.environ['SystemRoot'])/'System32'/name).exists() or key.startswith(('api-ms-','ext-ms-')):continue
+            raise RuntimeError('Missing module dependency: '+name)
+        shutil.copy2(file,out/'bin'/name);copied.add(key);owner(file)
+        pending.extend(re.findall(r'DLL Name:\s*(\S+)',run([objdump,'-p',str(file)])))
 shutil.copytree(prefix/'share/qemu',out/'share/qemu',dirs_exist_ok=True)
 owner(prefix/'share/qemu/bios-256k.bin')
 manifest=[]
@@ -31,12 +46,18 @@ for package in sorted(owners):
             key,value=line.split(':',1);fields[key.strip()]=value.strip()
     version=fields['Version'];base=re.sub(r'^mingw-w64-ucrt-x86_64-','mingw-w64-',package)
     # Runtime package names can be split packages; read their actual pkgbase.
-    # MSYS2 qemu and runtime DLL packages use the same pkgbase name with
-    # the toolchain architecture prefix removed. Check source availability below.
+    # Read pkgbase from the signed package archive, including split packages.
+    archives=list((prefix.parent/'var/cache/pacman/pkg').glob(package+'-'+version+'-*.pkg.tar.*'))
+    archive=next((p for p in archives if not str(p).endswith('.sig')),None)
+    if not archive:raise RuntimeError('Missing signed package archive: '+package)
+    pkginfo=run(['tar.exe','-xOf',str(archive),'.PKGINFO'])
+    match=re.search(r'^pkgbase = (.+)$',pkginfo,re.M)
+    if match:base=match[1]
     filename=base+'-'+version+'.src.tar.zst'
     manifest.append(dict(package=package,version=version,source='https://mirror.msys2.org/mingw/sources/'+filename,filename=filename))
-    license_dir=prefix/'share/licenses'/package
-    if license_dir.exists():shutil.copytree(license_dir,out/'licenses'/package,dirs_exist_ok=True)
+    for license_name in [package,re.sub(r'^mingw-w64-ucrt-x86_64-','',package)]:
+        license_dir=prefix/'share/licenses'/license_name
+        if license_dir.exists():shutil.copytree(license_dir,out/'licenses'/package,dirs_exist_ok=True)
 def download(item):
     dest=sources/item['filename']
     if not dest.exists():

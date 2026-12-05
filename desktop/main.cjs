@@ -1,4 +1,4 @@
-const {app,BrowserWindow,Menu,shell,dialog}=require('electron');
+const {app,BrowserWindow,Menu,shell,dialog,powerSaveBlocker}=require('electron');
 const {spawn}=require('node:child_process');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -9,7 +9,7 @@ const root=path.resolve(__dirname,'..');
 const development=!app.isPackaged;
 const dataDirectory=path.resolve(process.env.ROBOT_DATA_DIR||(development?path.join(root,'.local/data'):path.join(app.getPath('appData'),'Veyrun/data')));
 app.setPath('userData',path.join(app.getPath('appData'),'Veyrun/desktop'));
-let window,backend,origin,dataDir=dataDirectory,quitting=false,installing=false,setupWindow,setupProcess;
+let window,backend,origin,dataDir=dataDirectory,quitting=false,installing=false,setupWindow,setupProcess,powerBlock;
 const zh=()=>/^zh/i.test(app.getPreferredSystemLanguages()[0]??app.getLocale());
 const text=(en,cn)=>zh()?cn:en;
 const nodeEnvironment=()=>{
@@ -128,6 +128,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}
 else{
   app.on('second-instance',()=>{if(window)void createWindow();else setupWindow?.show();});
   app.whenReady().then(async()=>{
+    if(process.platform==='win32')powerBlock=powerSaveBlocker.start('prevent-app-suspension');
     app.setAboutPanelOptions({applicationName:'Veyrun',applicationVersion:app.getVersion(),copyright:'Local AI workspace'});
     await connectBackend();createMenu();await createWindow();setupWindow?.destroy();setupWindow=null;
   }).catch(error=>{dialog.showErrorBox('Veyrun',error.message);app.quit();});
@@ -137,6 +138,6 @@ else{
     if(setupProcess){quitting=true;setupProcess.kill('SIGTERM');}
     if(!backend||quitting)return;
     event.preventDefault();quitting=true;backend.once('exit',()=>app.quit());if(process.platform==='win32')backend.stdin.end('shutdown\n');else backend.kill('SIGTERM');
-    setTimeout(()=>{backend?.kill('SIGKILL');app.quit();},5000).unref();
+    setTimeout(()=>{backend?.kill('SIGKILL');app.quit();},process.platform==='win32'?45000:5000).unref();
   });
 }

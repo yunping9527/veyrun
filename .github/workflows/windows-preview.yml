@@ -53,11 +53,14 @@ jobs:
           cache: npm
       - run: npm ci
       - uses: msys2/setup-msys2@v2
+        id: msys
         with:
           msystem: UCRT64
           update: true
           install: mingw-w64-ucrt-x86_64-qemu mingw-w64-ucrt-x86_64-openssl mingw-w64-ucrt-x86_64-binutils
       - name: Package native runtime and corresponding source packages
+        env:
+          MSYS_UCRT64: ${{ steps.msys.outputs.msys2-location }}/ucrt64
         run: python scripts/package-windows-runtime.py
       - uses: actions/download-artifact@v4
         with:

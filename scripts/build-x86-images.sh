@@ -9,7 +9,7 @@ mkdir -p "$work" "$project/dist/x86-images/$kind" "$project/dist/x86-sources/$ki
 raw="$work/system.raw"
 rootfs="$work/rootfs"
 test ! -e "$raw"
-truncate -s 16G "$raw"
+truncate -s 24G "$raw"
 parted -s "$raw" mklabel msdos mkpart primary ext4 1MiB 100% set 1 boot on
 loop=$(sudo losetup --find --show --partscan "$raw")
 cleanup(){
@@ -51,8 +51,14 @@ apt-get -o Acquire::Retries=4 install -y --no-install-recommends linux-image-amd
 sed -i 's/^# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/; s/^# zh_CN.UTF-8 UTF-8/zh_CN.UTF-8 UTF-8/' /etc/locale.gen
 locale-gen
 printf 'LANG=en_US.UTF-8\n' >/etc/default/locale
-printf 'virtio_blk\nvirtio_pci\nvirtio_net\nvirtio_gpu\n' >>/etc/initramfs-tools/modules
-update-initramfs -u -k all
+if command -v dracut >/dev/null; then
+  mkdir -p /etc/dracut.conf.d
+  printf 'add_drivers+=" virtio_blk virtio_pci virtio_net virtio_gpu "\nhostonly="no"\n' >/etc/dracut.conf.d/veyrun.conf
+  dracut --regenerate-all --force --no-hostonly
+else
+  printf 'virtio_blk\nvirtio_pci\nvirtio_net\nvirtio_gpu\n' >>/etc/initramfs-tools/modules
+  update-initramfs -u -k all
+fi
 CHROOT
 sudo env PATH="$PATH" node scripts/stage-x86-guest.mjs "$rootfs" "$kind"
 sudo chroot "$rootfs" /bin/bash -euxs <<'CHROOT'

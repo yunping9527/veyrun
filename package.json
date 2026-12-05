@@ -1,6 +1,6 @@
 {
   "name": "veyrun",
-  "version": "0.2.0",
+  "version": "0.3.0-preview.1",
   "description": "Local AI workspace with managed Linux desktops",
   "main": "desktop/main.cjs",
   "private": true,

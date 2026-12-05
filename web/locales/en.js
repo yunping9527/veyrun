@@ -1,4 +1,5 @@
 export default {
+  "Windows 预览版暂不支持订阅工具，请使用 API": "Subscription tools are not supported in the Windows preview. Use an API.",
   '搜索名称或模型 ID':'Search names or model IDs',
   '没有匹配的模型。':'No matching models.',
   '搜索 Cursor 模型':'Search Cursor models',
