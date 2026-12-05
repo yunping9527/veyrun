@@ -45,6 +45,7 @@ dmg:
       path: /Applications
 
 win:
+  icon: desktop/icon.png
   target:
     - target: nsis
       arch: x64
