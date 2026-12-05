@@ -60,7 +60,21 @@ for(const kind of ['debian','kali']){
   await require(desktop.code===0,kind+': desktop application inspection');
   const editor=await vm.ssh(`touch /tmp/veyrun-editor.txt; nohup env ${vm.displayEnv} mousepad /tmp/veyrun-editor.txt >/tmp/veyrun-editor.log 2>&1 </dev/null &`,{timeout:15000});
   await require(editor.code===0,kind+': third-party text editor launches');
-  const focused=await vm.ssh(`${vm.displayEnv} xdotool search --sync --onlyvisible --class Mousepad windowactivate --sync`,{timeout:45000});
+  const focused=await vm.ssh(`export ${vm.displayEnv}
+for i in $(seq 1 100); do
+ for window in $(xdotool search --onlyvisible --class '^Mousepad$' 2>/dev/null); do
+  title=$(xdotool getwindowname "$window" 2>/dev/null) || continue
+  case "$title" in *veyrun-editor.txt*)
+   if timeout 3 xdotool windowactivate --sync "$window" && test "$(xdotool getactivewindow)" = "$window"; then
+    printf '%s\\n' "$title"; exit 0
+   fi;;
+  esac
+ done
+ sleep .25
+done
+xdotool search --onlyvisible --class Mousepad getwindowname >&2
+exit 1`,{timeout:45000});
+  console.log(kind,'editor focus:',focused.code,focused.stdout.toString(),focused.stderr);
   await require(focused.code===0,kind+': third-party app can receive focus');
   const input=await vm.desktopInput({action:'type',text:'Veyrun 中文输入检查'});
   await require(input.code===0,kind+': native desktop Unicode input');
@@ -82,6 +96,13 @@ for(const kind of ['debian','kali']){
   await vm.stop();await require(!vm.running,kind+': orderly shutdown');
  }catch(error){
   report.failures.push({kind,message:error.message,phase:vm.phase,sshUp:vm.sshUp});console.error(kind,'CHECK FAILED:',error.message);
+  if(vm.sshUp){
+   const diagnostic=await vm.ssh(`export ${vm.displayEnv}; tail -40 /tmp/veyrun-editor.log; xdotool getactivewindow getwindowname; xwininfo -root -tree; journalctl --user -n 30 --no-pager`,{timeout:15000,max:18000}).catch(error=>({stderr:error.message}));
+   console.log(kind,'application diagnostic:',diagnostic.stdout?.toString(),diagnostic.stderr);
+   await fs.writeFile(path.join(vmDir,'application-check.log'),String(diagnostic.stdout??'')+'\n'+String(diagnostic.stderr??''));
+   const failureFrame=await vm.captureFrame().catch(()=>null);
+   if(failureFrame)await fs.writeFile(path.join(dir,kind+'-failure-desktop.jpg'),failureFrame.jpeg);
+  }
  }finally{
   if(vm.running)await vm.stop(true).catch(()=>{});disconnect();proxy.close();
   await fs.writeFile(path.join(dir,'report.json'),JSON.stringify(report,null,2)+'\n');
