@@ -1,5 +1,5 @@
 """Stage native runtime dependencies and mirror their exact MSYS2 source packages."""
-import hashlib,json,os,pathlib,re,shutil,subprocess,urllib.request,concurrent.futures,zipfile
+import hashlib,json,os,pathlib,re,shutil,subprocess,urllib.request,concurrent.futures,zipfile,xml.etree.ElementTree as ET
 root=pathlib.Path.cwd();prefix=pathlib.Path(os.environ.get('MSYS_UCRT64','C:/msys64/ucrt64'))
 out=root/'dist/runtime';out.mkdir(parents=True,exist_ok=True)
 (out/'bin').mkdir(exist_ok=True)
@@ -84,6 +84,28 @@ with zipfile.ZipFile(ssh_zip) as archive:
         target=out/'ssh'/pathlib.PurePosixPath(name).name;target.parent.mkdir(exist_ok=True)
         target.write_bytes(archive.read(name))
 (out/'licenses/openssh.json').write_text(json.dumps(dict(url=ssh_url,license='BSD / MIT; see included license files',source='https://github.com/PowerShell/openssh-portable/tree/v10.4.0.0'),indent=2))
+# MSYS2's QEMU uses the Win32 ANSI argv interface. Opt into UTF-8 per executable
+# so Chinese account / data-directory names do not become question marks.
+# Preserve the upstream manifest and add only the documented activeCodePage flag.
+sdk=pathlib.Path(os.environ.get('ProgramFiles(x86)','C:/Program Files (x86)'))/'Windows Kits/10/bin'
+mt=next(iter(sorted(sdk.glob('*/x64/mt.exe'),reverse=True)),None)
+if not mt:raise RuntimeError('Windows SDK manifest tool is missing')
+for name in ['qemu-system-x86_64.exe','qemu-img.exe','openssl.exe']:
+    exe=out/'bin'/name;manifest_file=root/'.local'/(name+'.manifest')
+    extract=subprocess.run([str(mt),'-nologo','-inputresource:'+str(exe)+';#1','-out:'+str(manifest_file)],capture_output=True)
+    if extract.returncode==0:tree=ET.parse(manifest_file).getroot()
+    else:tree=ET.fromstring('<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0"/>')
+    asm='urn:schemas-microsoft-com:asm.v3';setting='http://schemas.microsoft.com/SMI/2019/WindowsSettings'
+    application=tree.find('{'+asm+'}application')
+    if application is None:application=ET.SubElement(tree,'{'+asm+'}application')
+    settings=application.find('{'+asm+'}windowsSettings')
+    if settings is None:settings=ET.SubElement(application,'{'+asm+'}windowsSettings')
+    page=settings.find('{'+setting+'}activeCodePage')
+    if page is None:page=ET.SubElement(settings,'{'+setting+'}activeCodePage')
+    page.text='UTF-8'
+    ET.ElementTree(tree).write(manifest_file,encoding='utf-8',xml_declaration=True)
+    subprocess.run([str(mt),'-nologo','-manifest',str(manifest_file),'-outputresource:'+str(exe)+';#1'],check=True)
+    shutil.copyfile(manifest_file,out/'licenses'/(name+'.manifest'))
 environment={**os.environ,'PATH':str(out/'bin')+os.pathsep+os.environ['PATH']}
 qemu=run([str(out/'bin/qemu-img.exe'),'--version']).splitlines()[0]
 openssl=run([str(out/'bin/openssl.exe'),'version'])
