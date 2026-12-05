@@ -10,6 +10,7 @@ if(process.platform!=='win32')throw Error('Must run on the Windows CI host');
 process.env.ROBOT_QEMU_DIR=path.join(resources,'runtime');
 process.env.ROBOT_OPENSSL=path.join(resources,'runtime/bin/openssl.exe');
 await fs.mkdir(dir,{recursive:true});
+console.log('QEMU system executable:',(await checked(path.join(resources,'runtime/bin/qemu-system-x86_64.exe'),['--version'],{timeout:60000})).toString());
 const dataDir=path.join(dir,'data');
 await prepareDesktop({root,resources,dataDir,progress:value=>console.log(JSON.stringify(value))});
 const report={platform:process.platform,arch:process.arch,physicalWindowsTested:false,checks:[]};
