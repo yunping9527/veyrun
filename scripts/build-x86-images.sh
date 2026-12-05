@@ -76,8 +76,9 @@ touch /var/lib/local-robot-ready
 CHROOT
 sudo grub-install --target=i386-pc --boot-directory="$rootfs/boot" --modules='part_msdos ext2' --no-floppy "$loop"
 uuid=$(sudo blkid -s UUID -o value "${loop}p1")
+printf 'UUID=%s / ext4 defaults 0 1\n' "$uuid" | sudo tee "$rootfs/etc/fstab" >/dev/null
 sudo mkdir -p "$rootfs/boot/grub"
-printf 'set timeout=0\nset default=0\nmenuentry Veyrun {\n search --no-floppy --fs-uuid --set=root %s\n linux /vmlinuz root=UUID=%s ro console=tty0 console=ttyS0,115200n8\n initrd /initrd.img\n}\n' "$uuid" "$uuid" | sudo tee "$rootfs/boot/grub/grub.cfg" >/dev/null
+printf 'set timeout=0\nset default=0\nmenuentry Veyrun {\n search --no-floppy --fs-uuid --set=root %s\n linux /vmlinuz root=UUID=%s rw console=tty0 console=ttyS0,115200n8\n initrd /initrd.img\n}\n' "$uuid" "$uuid" | sudo tee "$rootfs/boot/grub/grub.cfg" >/dev/null
 # Mirror matching source packages before offering a binary download.
 sudo mkdir -p "$rootfs/var/lib/veyrun-source-mirror"
 sudo cp scripts/mirror-x86-sources.py "$rootfs/tmp/mirror-sources.py"

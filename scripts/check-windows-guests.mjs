@@ -23,8 +23,17 @@ for(const kind of ['debian','kali']){
   await fs.mkdir(vmDir,{recursive:true});
   vm.begin({...defaults,cpus:2,memory:2048,disk:32,network:true},proxy.address().port);await vm.bootPromise;
   if(vm.error)throw Error(vm.error);
-  const until=Date.now()+18*60_000;
-  while(Date.now()<until&&!vm.ready){await vm.poll();console.log(kind,vm.phase,vm.setupText);if(!vm.ready)await sleep(2500);}
+  const until=Date.now()+18*60_000;let diagnosticAt=0;
+  while(Date.now()<until&&!vm.ready){
+   await vm.poll();console.log(kind,vm.phase,vm.setupText);
+   if(!vm.ready&&Date.now()>diagnosticAt){
+    diagnosticAt=Date.now()+60_000;
+    console.log(kind,'serial:',(await fs.readFile(path.join(vmDir,'vm-serial.log'),'utf8').catch(()=>'' )).slice(-6000));
+    const probe=await vm.ssh('id; findmnt -no OPTIONS /; systemctl --failed --no-pager',{timeout:8000}).catch(error=>({stderr:error.message}));
+    console.log(kind,'SSH diagnostic:',probe.stdout?.toString(),probe.stderr);
+   }
+   if(!vm.ready)await sleep(2500);
+  }
   await require(vm.ready,kind+': graphical desktop and SSH ready');
   const identity=await vm.ssh('sudo -n id -u; uname -m; fc-match :lang=zh-cn',{timeout:15000});
   await require(identity.code===0&&/^0\r?\nx86_64/.test(identity.stdout.toString())&&/Noto|CJK/i.test(identity.stdout.toString()),kind+': root commands, x86_64 kernel and Chinese font');
@@ -58,6 +67,8 @@ for(const kind of ['debian','kali']){
   const internet=await vm.ssh("curl -fsSI --proxy http://10.0.2.100:3128 --connect-timeout 10 --max-time 30 https://www.debian.org/ | head -1",{timeout:40000});
   await require(internet.code===0&&/200/.test(internet.stdout.toString()),kind+': guest proxy reaches external HTTPS');
   await vm.stop();await require(!vm.running,kind+': orderly shutdown');
+ }catch(error){
+  report.failure={kind,message:error.message,phase:vm.phase,sshUp:vm.sshUp};throw error;
  }finally{
   if(vm.running)await vm.stop(true).catch(()=>{});disconnect();proxy.close();
   await fs.writeFile(path.join(dir,'report.json'),JSON.stringify(report,null,2)+'\n');
