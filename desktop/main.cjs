@@ -14,8 +14,9 @@ const zh=()=>/^zh/i.test(app.getPreferredSystemLanguages()[0]??app.getLocale());
 const text=(en,cn)=>zh()?cn:en;
 const nodeEnvironment=()=>{
   const runtime=path.join(process.resourcesPath,'runtime');
-  const env={...process.env,ELECTRON_RUN_AS_NODE:'1',ROBOT_DATA_DIR:dataDir,PATH:(development?'/opt/homebrew/bin:/usr/local/bin':path.join(runtime,'bin'))+':/usr/bin:/bin:/usr/sbin:/sbin:'+(process.env.PATH??'')};
-  if(!development){env.ROBOT_QEMU_DIR=runtime;env.ROBOT_OPENSSL=path.join(runtime,'bin/openssl');env.OPENSSL_CONF='/dev/null';}
+  const win=process.platform==='win32';
+  const env={...process.env,ELECTRON_RUN_AS_NODE:'1',ROBOT_DATA_DIR:dataDir,PATH:[...(development?(win?[]:['/opt/homebrew/bin','/usr/local/bin']):[path.join(runtime,'bin')]),...(win?[]:['/usr/bin','/bin','/usr/sbin','/sbin']),process.env.PATH??''].join(path.delimiter)};
+  if(!development){env.ROBOT_QEMU_DIR=runtime;env.ROBOT_OPENSSL=path.join(runtime,'bin',win?'openssl.exe':'openssl');env.OPENSSL_CONF=win?'NUL':'/dev/null';}
   for(const key of Object.keys(env))if(key.startsWith('DYLD_'))delete env[key];
   return env;
 };
@@ -27,7 +28,7 @@ async function updateSetup(phase){
 }
 async function prepareLocalWorkspace(){
   if(development)return;
-  setupWindow=new BrowserWindow({width:520,height:330,resizable:false,title:'Veyrun',titleBarStyle:'hiddenInset',backgroundColor:'#f9f9fb',webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true}});
+  setupWindow=new BrowserWindow({width:520,height:330,resizable:false,title:'Veyrun',titleBarStyle:process.platform==='darwin'?'hiddenInset':'default',backgroundColor:'#f9f9fb',webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true}});
   setupWindow.webContents.setWindowOpenHandler(()=>({action:'deny'}));
   await setupWindow.loadFile(path.join(__dirname,'setup.html'));
   await setupWindow.webContents.executeJavaScript('document.documentElement.lang='+JSON.stringify(zh()?'zh-CN':'en')+';document.getElementById("detail").textContent='+JSON.stringify(text('Everything needed to run Linux is included. First launch takes a little longer.','运行 Linux 所需组件已内置，首次启动需要一点时间。'))+';document.getElementById("note").textContent='+JSON.stringify(text('Your existing sessions and virtual machines are preserved.','已有会话和虚拟机将保留。')));
@@ -65,7 +66,7 @@ async function connectBackend(){
   const port=available?requested:await freePort();origin='http://127.0.0.1:'+port;
   fs.mkdirSync(dataDir,{recursive:true,mode:0o700});
   const log=fs.openSync(path.join(dataDir,'desktop-server.log'),'a',0o600);
-  backend=spawn(process.execPath,[path.join(root,'server.mjs')],{cwd:root,env:{...nodeEnvironment(),ROBOT_PORT:String(port)},stdio:['ignore',log,log]});
+  backend=spawn(process.execPath,[path.join(root,'server.mjs')],{cwd:root,env:{...nodeEnvironment(),ROBOT_PORT:String(port)},stdio:['pipe',log,log]});
   fs.closeSync(log);
   let failure;backend.once('error',error=>{failure=error;});
   for(let i=0;i<120;i++){
@@ -101,11 +102,11 @@ function createMenu(){
       {label:text('Settings…','设置…'),accelerator:'CmdOrCtrl+,',click:()=>window?.webContents.executeJavaScript("document.getElementById('settingsButton').click()")},
       {label:text('Install system images…','安装系统镜像…'),click:installSystemImages},
       {label:text('Open data folder','打开数据目录'),click:()=>shell.openPath(dataDir)},
-      {type:'separator'},{role:'hide'},{role:'hideOthers'},{role:'unhide'},{type:'separator'},{role:'quit',label:text('Quit Veyrun','退出 Veyrun')}]},
+      {type:'separator'},...(process.platform==='darwin'?[{role:'hide'},{role:'hideOthers'},{role:'unhide'},{type:'separator'}]:[]),{role:'quit',label:text('Quit Veyrun','退出 Veyrun')}]},
     {label:text('Edit','编辑'),submenu:[{role:'undo'},{role:'redo'},{type:'separator'},{role:'cut'},{role:'copy'},{role:'paste'},{role:'selectAll'}]},
     {label:text('View','显示'),submenu:[{label:text('Open in browser','在浏览器中打开'),click:()=>shell.openExternal(origin)},
       {role:'reload'},{role:'resetZoom'},{role:'zoomIn'},{role:'zoomOut'},{role:'togglefullscreen'}]},
-    {label:text('Window','窗口'),submenu:[{role:'minimize'},{role:'zoom'},{role:'front'}]},
+    {label:text('Window','窗口'),submenu:[{role:'minimize'},{role:'zoom'},...(process.platform==='darwin'?[{role:'front'}]:[])]},
   ];
   if(development)template[2].submenu.push({role:'toggleDevTools'});
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
@@ -113,7 +114,7 @@ function createMenu(){
 async function createWindow(){
   if(window&&!window.isDestroyed()){window.show();window.focus();return;}
   window=new BrowserWindow({width:1320,height:900,minWidth:720,minHeight:540,title:'Veyrun',show:false,
-    backgroundColor:'#fafafa',titleBarStyle:'hiddenInset',trafficLightPosition:{x:14,y:20},
+    backgroundColor:'#fafafa',...(process.platform==='darwin'?{titleBarStyle:'hiddenInset',trafficLightPosition:{x:14,y:20}}:{}),
     webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,webviewTag:false}});
   window.webContents.setWindowOpenHandler(({url})=>{external(url);return {action:'deny'};});
   window.webContents.on('will-navigate',(event,url)=>{if(new URL(url).origin!==origin){event.preventDefault();external(url);}});
@@ -135,7 +136,7 @@ else{
   app.on('before-quit',event=>{
     if(setupProcess){quitting=true;setupProcess.kill('SIGTERM');}
     if(!backend||quitting)return;
-    event.preventDefault();quitting=true;backend.once('exit',()=>app.quit());backend.kill('SIGTERM');
+    event.preventDefault();quitting=true;backend.once('exit',()=>app.quit());if(process.platform==='win32')backend.stdin.end('shutdown\n');else backend.kill('SIGTERM');
     setTimeout(()=>{backend?.kill('SIGKILL');app.quit();},5000).unref();
   });
 }

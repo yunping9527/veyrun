@@ -1,0 +1,100 @@
+name: Windows experimental desktop
+on:
+  workflow_dispatch:
+  push:
+    branches: [windows-preview]
+permissions:
+  contents: read
+concurrency:
+  group: windows-preview
+  cancel-in-progress: false
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [debian, kali]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare disposable builder
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          sudo apt-get update
+          sudo apt-get install -y debootstrap qemu-utils qemu-system-x86 grub-pc-bin grub2-common parted dosfstools mtools
+          npm ci --ignore-scripts
+      - name: Build and seal custom amd64 system with corresponding sources
+        run: bash scripts/build-x86-images.sh ${{ matrix.kind }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x86-${{ matrix.kind }}
+          path: dist/x86-images/${{ matrix.kind }}/parts/
+          compression-level: 0
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sources-${{ matrix.kind }}
+          path: dist/x86-sources/${{ matrix.kind }}/
+          compression-level: 0
+          retention-days: 3
+  desktop:
+    needs: images
+    runs-on: windows-2025
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: mingw-w64-ucrt-x86_64-qemu mingw-w64-ucrt-x86_64-openssl mingw-w64-ucrt-x86_64-binutils
+      - name: Package native runtime and corresponding source packages
+        run: python scripts/package-windows-runtime.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: x86-debian
+          path: dist/x86-images/debian/parts
+      - uses: actions/download-artifact@v4
+        with:
+          name: x86-kali
+          path: dist/x86-images/kali/parts
+      - run: node scripts/combine-x86-images.mjs
+      - name: Verify bundled runtime and images
+        run: node scripts/verify-desktop-resources.mjs
+      - name: Windows host and seed disk tests
+        run: node --test test/host-platform.test.mjs test/seed-disk.test.mjs
+      - name: Boot both guests and exercise desktop, browser and root terminal
+        run: node scripts/check-windows-guests.mjs
+      - name: Build Windows installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --win nsis --x64 --publish never
+      - name: Check installed app and prepare release artifacts
+        run: node scripts/package-windows-download.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-preview
+          path: dist/windows-release/
+          compression-level: 0
+          retention-days: 5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-native-sources
+          path: dist/windows-sources/
+          compression-level: 0
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-check-results
+          path: .local/windows-checks/
+          retention-days: 5

@@ -1,0 +1,53 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {once} from 'node:events';
+import {VM,defaults,sleep,checked} from '../lib/vm.mjs';
+import {prepareDesktop} from '../lib/desktop-setup.mjs';
+import {makeProxy} from '../lib/proxy.mjs';
+import {runBrowser,runDesktop} from '../lib/computer.mjs';
+const root=process.cwd(),resources=path.join(root,'dist'),dir=path.join(root,'.local/windows-checks');
+if(process.platform!=='win32')throw Error('Must run on the Windows CI host');
+process.env.ROBOT_QEMU_DIR=path.join(resources,'runtime');
+process.env.ROBOT_OPENSSL=path.join(resources,'runtime/bin/openssl.exe');
+await fs.mkdir(dir,{recursive:true});
+const dataDir=path.join(dir,'data');
+await prepareDesktop({root,resources,dataDir,progress:value=>console.log(JSON.stringify(value))});
+const report={platform:process.platform,arch:process.arch,physicalWindowsTested:false,checks:[]};
+async function require(condition,message){if(!condition)throw Error(message);report.checks.push(message);console.log('PASS',message);}
+for(const kind of ['debian','kali']){
+ const settings=new Map([['softwareEmulation',true]]),vmDir=path.join(dir,kind+' space 中文');
+ const vm=new VM(vmDir,root,(k,f)=>settings.has(k)?settings.get(k):f,(k,v)=>settings.set(k,v),{imageDir:dataDir,kind,customImage:true});
+ const {proxy,disconnect}=makeProxy(()=>true);proxy.listen(0,'127.0.0.1');await once(proxy,'listening');
+ try{
+  await fs.mkdir(vmDir,{recursive:true});
+  vm.begin({...defaults,cpus:2,memory:2048,disk:32,network:true},proxy.address().port);await vm.bootPromise;
+  if(vm.error)throw Error(vm.error);
+  const until=Date.now()+18*60_000;
+  while(Date.now()<until&&!vm.ready){await vm.poll();console.log(kind,vm.phase,vm.setupText);if(!vm.ready)await sleep(2500);}
+  await require(vm.ready,kind+': graphical desktop and SSH ready');
+  const identity=await vm.ssh('sudo -n id -u; uname -m; fc-match :lang=zh-cn',{timeout:15000});
+  await require(identity.code===0&&/^0\r?\nx86_64/.test(identity.stdout.toString())&&/Noto|CJK/i.test(identity.stdout.toString()),kind+': root commands, x86_64 kernel and Chinese font');
+  const frame=await vm.captureFrame();await fs.writeFile(path.join(dir,kind+'-desktop.jpg'),frame.jpeg);
+  await require(frame.frame.width===1280&&frame.frame.height===800,kind+': complete 1280x800 desktop screenshot');
+  const terminal=await vm.terminal({op:'start'},'ci-check');
+  await require(terminal.code===0,kind+': interactive root terminal opens');
+  const typed=await vm.terminal({op:'write',text:"printf 'VEYRUN_TERMINAL_OK\\n'\n",waitMs:1000},'ci-check');
+  await require(typed.stdout.toString().includes('VEYRUN_TERMINAL_OK'),kind+': interactive root terminal input/output');vm.closeTerminal();
+  const create=await vm.ssh("printf '%s' '<title>Veyrun browser check</title><button onclick=\"this.textContent=String.fromCharCode(79,75)\">Verify</button>' > /tmp/veyrun-check.html; nohup python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp >/tmp/veyrun-http.log 2>&1 </dev/null &",{timeout:15000});
+  await require(create.code===0,kind+': files and local web app');
+  const opened=await runBrowser(vm,{action:'browser',op:'open',url:'http://127.0.0.1:8765/veyrun-check.html'});
+  await require(opened.code===0,kind+': browser opens a local page');
+  const clicked=await runBrowser(vm,{action:'browser',op:'click',role:'button',name:'Verify'});
+  await require(clicked.code===0&&clicked.stdout.toString().includes('OK'),kind+': browser button click changes page');
+  const desktop=await runDesktop(vm,{action:'desktop',op:'apps'});
+  await require(desktop.code===0,kind+': desktop application inspection');
+  const internet=await vm.ssh("curl -fsSI --proxy http://10.0.2.100:3128 --connect-timeout 10 --max-time 30 https://www.debian.org/ | head -1",{timeout:40000});
+  await require(internet.code===0&&/200/.test(internet.stdout.toString()),kind+': guest proxy reaches external HTTPS');
+  await vm.stop();await require(!vm.running,kind+': orderly shutdown');
+ }finally{
+  if(vm.running)await vm.stop(true).catch(()=>{});disconnect();proxy.close();
+  await fs.writeFile(path.join(dir,'report.json'),JSON.stringify(report,null,2)+'\n');
+ }
+}
+report.passed=true;await fs.writeFile(path.join(dir,'report.json'),JSON.stringify(report,null,2)+'\n');
+console.log('Both amd64 guests passed automated Windows-host checks. No physical PC was tested.');

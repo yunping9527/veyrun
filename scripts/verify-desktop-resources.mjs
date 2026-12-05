@@ -1,12 +1,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {validateBundle,hashFile} from '../lib/image-bundles.mjs';
-import {debianProfile} from '../lib/debian-profile.mjs';
-import {kaliProfile} from '../lib/kali-profile.mjs';
+import {guestImageProfile} from '../lib/guest-image-profile.mjs';
 import {verifyRuntime} from '../lib/desktop-setup.mjs';
 const root=path.resolve(import.meta.dirname,'..'),resources=path.join(root,'dist');
 const bundle=validateBundle(JSON.parse(await fs.readFile(path.join(resources,'images/veyrun-images.json'),'utf8')));
-const versions={debian:(await debianProfile(root)).imageVersion,kali:(await kaliProfile(root)).imageVersion};
+const versions={debian:(await guestImageProfile(root,'debian')).imageVersion,kali:(await guestImageProfile(root,'kali')).imageVersion};
 if(bundle.images.length!==2||bundle.images.some(image=>image.manifest.imageVersion!==versions[image.kind]))throw Error('Prepare both matching custom images with npm run images:package before building the offline desktop app.');
 await verifyRuntime(resources);
 for(const image of bundle.images)for(const part of image.parts){

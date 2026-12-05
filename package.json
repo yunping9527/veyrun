@@ -17,10 +17,12 @@
     "release:source": "node scripts/package-source.mjs",
     "images:package": "node scripts/package-images.mjs",
     "images:install": "node scripts/install-images.mjs",
-    "runtime:package": "node scripts/package-runtime.mjs"
+    "runtime:package": "node scripts/package-runtime.mjs",
+    "desktop:dist:windows": "node scripts/verify-desktop-resources.mjs && electron-builder --win nsis --x64 --publish never"
   },
   "dependencies": {
     "@novnc/novnc": "1.7.0",
+    "jpeg-js": "0.4.4",
     "playwright-core": "1.65.2",
     "ws": "8.23.1"
   },

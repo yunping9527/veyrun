@@ -17,3 +17,6 @@ node_modules/
 *.qcow2
 *.iso
 *.dmg
+
+__pycache__/
+*.pyc
