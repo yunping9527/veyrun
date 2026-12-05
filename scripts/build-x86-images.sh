@@ -47,7 +47,7 @@ printf '#!/bin/sh\nexit 101\n' | sudo tee "$rootfs/usr/sbin/policy-rc.d" >/dev/n
 sudo chmod +x "$rootfs/usr/sbin/policy-rc.d"
 sudo chroot "$rootfs" /usr/bin/env DEBIAN_FRONTEND=noninteractive /bin/bash -euxs <<'CHROOT'
 apt-get -o Acquire::Retries=4 update
-apt-get -o Acquire::Retries=4 install -y --no-install-recommends linux-image-amd64 systemd-sysv udev dbus sudo openssh-server locales ca-certificates curl python3 iproute2 util-linux xserver-xorg xserver-xorg-input-libinput xserver-xorg-video-fbdev lightdm lightdm-gtk-greeter xfce4-session xfce4-panel xfdesktop4 xfwm4 xfce4-terminal xfce4-settings xfce4-appfinder thunar dbus-x11 dbus-user-session xdotool x11-xserver-utils xclip scrot chromium fonts-dejavu-core fonts-noto-cjk python3-pyatspi at-spi2-core mousepad python3-tk
+apt-get -o Acquire::Retries=4 install -y --no-install-recommends linux-image-amd64 systemd-sysv systemd-networkd udev dbus sudo openssh-server locales ca-certificates curl python3 iproute2 util-linux xserver-xorg xserver-xorg-input-libinput xserver-xorg-video-fbdev lightdm lightdm-gtk-greeter xfce4-session xfce4-panel xfdesktop4 xfwm4 xfce4-terminal xfce4-settings xfce4-appfinder thunar dbus-x11 dbus-user-session xdotool x11-xserver-utils xclip scrot chromium fonts-dejavu-core fonts-noto-cjk python3-pyatspi at-spi2-core mousepad python3-tk
 sed -i 's/^# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/; s/^# zh_CN.UTF-8 UTF-8/zh_CN.UTF-8 UTF-8/' /etc/locale.gen
 locale-gen
 printf 'LANG=en_US.UTF-8\n' >/etc/default/locale
@@ -69,7 +69,7 @@ usermod -p '*' "$user"
 install -d -m 0755 -o "$user" -g "$user" "/home/$user/inbox" "/home/$user/output" "/home/$user/.config"
 printf '%s ALL=(ALL) NOPASSWD:ALL\n' "$user" >"/etc/sudoers.d/90-veyrun"
 chmod 0440 /etc/sudoers.d/90-veyrun
-systemctl enable ssh.service lightdm.service veyrun-initialize.service
+systemctl enable ssh.service lightdm.service veyrun-initialize.service systemd-networkd.service
 systemctl disable ssh.socket || true
 systemctl set-default graphical.target
 touch /var/lib/local-robot-ready
@@ -97,8 +97,12 @@ find /var/log -type f -exec truncate -s 0 {} +
 rm -f /root/.bash_history
 printf 'veyrun\n' >/etc/hostname
 printf '127.0.0.1 localhost\n127.0.1.1 veyrun\n' >/etc/hosts
+printf 'nameserver 10.0.2.3\n' >/etc/resolv.conf
 CHROOT
 sync
-cleanup
+for mount in dev/pts dev proc sys ''; do sudo umount -R "$rootfs${mount:+/$mount}" 2>/dev/null || true; done
+sudo e2fsck -fy "${loop}p1" || test "$?" -eq 1
+sudo zerofree "${loop}p1"
+sudo losetup -d "$loop"
 trap - EXIT
 node scripts/seal-x86-image.mjs "$raw" "$kind"
