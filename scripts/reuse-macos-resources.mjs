@@ -5,7 +5,7 @@ import {createReadStream} from 'node:fs';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {fileURLToPath} from 'node:url';
-import {hashFile} from '../lib/image-bundles.mjs';
+import {hashFile,validateBundle} from '../lib/image-bundles.mjs';
 const exec=promisify(execFile),digest=/^[a-f0-9]{64}$/;
 
 export function validateDownload(value,base){
@@ -20,6 +20,11 @@ export function validateDownload(value,base){
   }
   if(total!==value.bytes)throw Error('Resource lengths do not match');
   return value;
+}
+export function imageIdentity(value){
+  const bundle=validateBundle(value);
+  if(bundle.images.length!==2)throw Error('Both custom images are required');
+  return JSON.stringify(bundle.images.map(image=>({kind:image.kind,filename:image.filename,bytes:image.bytes,sha256:image.sha256,imageVersion:image.manifest.imageVersion,format:image.manifest.format,virtualSize:image.manifest.virtualSize})).sort((a,b)=>a.kind.localeCompare(b.kind)));
 }
 export async function verifiedFile(file,entry){
   const stat=await fs.lstat(file).catch(()=>null);
@@ -72,7 +77,14 @@ async function main(){
   await exec('/usr/bin/hdiutil',['attach',dmg,'-mountpoint',mount,'-nobrowse','-readonly','-noverify'],{timeout:120000});
   try{
     const resources=path.join(mount,'Veyrun.app/Contents/Resources');
-    if(await hashFile(path.join(resources,'images/veyrun-images.json'))!==config.imageManifestSha256)throw Error('Pinned image manifest checksum differs');
+    const publicImages=path.join(dir,'veyrun-images.json');
+    await exec('/usr/bin/curl',['--fail','--location','--silent','--show-error','--retry','4','--max-time','120','--output',publicImages,config.assetBase+'veyrun-images.json'],{timeout:150000});
+    if(await hashFile(publicImages)!==config.imageManifestSha256)throw Error('Pinned public image manifest checksum differs');
+    const embedded=path.join(resources,'images/veyrun-images.json');
+    // Bundling timestamps and part boundaries may differ; image content and profile must be identical.
+    console.log('Embedded image manifest SHA-256:',await hashFile(embedded));
+    if(imageIdentity(JSON.parse(await fs.readFile(embedded,'utf8')))!==imageIdentity(JSON.parse(await fs.readFile(publicImages,'utf8'))))throw Error('Embedded images differ from pinned public image content');
+    console.log('Both embedded image hashes, lengths and guest profiles match the pinned public release');
     for(const name of ['runtime','images']){
       const dest=path.join(root,'dist',name);
       if(await fs.lstat(dest).catch(()=>null))throw Error('Refusing to overwrite resource directory: '+name);
