@@ -6,7 +6,7 @@
 
 [简体中文](README.md) · [English](README.en.md)
 
-**macOS v0.2.0 · Windows 实验版 · 源码公开，禁止商用** · [下载](https://github.com/yunping9527/veyrun/releases) · [测试范围](docs/zh-CN/validation.md) · [反馈问题](https://github.com/yunping9527/veyrun/issues)
+**macOS v0.3.0 预览版 · Windows 实验版 · 源码公开，禁止商用** · [下载](https://github.com/yunping9527/veyrun/releases) · [测试范围](docs/zh-CN/validation.md) · [反馈问题](https://github.com/yunping9527/veyrun/issues)
 
 **给 AI 一个任务，也给它一台真正可以操作的电脑。**
 
@@ -56,13 +56,13 @@ Veyrun 让 AI 在本地的定制 Linux 虚拟机里自主执行任务：操作�
 
 ## 桌面版下载
 
-**Apple Silicon · macOS 26+ · v0.2.0 预览版**
+**Apple Silicon · macOS 26+ · v0.3.0 预览版**
 
-**[下载 macOS 安装包下载器](https://github.com/yunping9527/veyrun/releases/download/v0.2.0/Veyrun-0.2.0-macOS-Downloader.zip)** · [所有发行文件](https://github.com/yunping9527/veyrun/releases/tag/v0.2.0)
+**[下载 macOS 安装包下载器](https://github.com/yunping9527/veyrun/releases/download/v0.3.0-macos-preview.1/Veyrun-0.3.0-preview.1-macOS-Downloader.zip)** · [所有发行文件](https://github.com/yunping9527/veyrun/releases/tag/v0.3.0-macos-preview.1)
 
 解压后运行 `Open-Veyrun-Installer.command`。下载器会下载全部分卷，校验并合并成完整 DMG，然后打开安装器。也可以在终端输入 `zsh `，把脚本拖入终端，再按回车运行。全程只使用 macOS 自带工具。
 
-完整安装包约 3.1 GB，已内置两套系统和运行环境。模型需自行配置；首次打开可能需要在 macOS「隐私与安全性」手动允许。参阅[完整安装步骤](docs/zh-CN/installation.md)和[发行文件校验清单](https://github.com/yunping9527/veyrun/releases/download/v0.2.0/SHA256SUMS)。
+完整安装包约 3.1 GB，已内置两套系统和运行环境。模型需自行配置；首次打开可能需要在 macOS「隐私与安全性」手动允许。参阅[完整安装步骤](docs/zh-CN/installation.md)和[发行文件校验清单](https://github.com/yunping9527/veyrun/releases/download/v0.3.0-macos-preview.1/SHA256SUMS)。
 
 ## 快速开始
 
@@ -96,7 +96,7 @@ npm ci
 
 内置专门构建的 x86_64 Debian / Kali Linux 与 Windows 运行环境。解压发行页的 Windows 下载器，双击其中的 CMD，即可下载并校验安装包。启用 Windows 虚拟机监控程序平台可使用 WHPX 加速；不可用时尝试较慢的软件模拟。
 
-此首版以在线 Windows 运行器的自动检查为发布门槛，尚无实体电脑验证。**当前通过 API 使用模型，Windows Codex / Cursor 订阅接入暂未支持。** 安装包未签名，建议至少 25 GiB 可用空间。Mac 稳定下载入口仍为上面的 v0.2.0。
+此首版以在线 Windows 运行器的自动检查为发布门槛，尚无实体电脑验证。**当前通过 API 使用模型，Windows Codex / Cursor 订阅接入暂未支持。** 安装包未签名，建议至少 25 GiB 可用空间。macOS 新版下载入口见上方。
 
 ## macOS 桌面版
 
@@ -106,12 +106,9 @@ npm ci
 
 菜单可打开浏览器、设置、数据目录和定制系统镜像安装器。关闭窗口后应用与任务继续运行；「退出 Veyrun」会停止桌面版启动的服务。复用的 Web 服务不受退出影响。
 
-```sh
-npm run desktop
-npm run desktop:dist
-```
+源码开发预览运行 `npm run desktop`。发行安装包由 [macOS 远程构建流程](https://github.com/yunping9527/veyrun/actions/workflows/macos-preview.yml) 生成并上传，无需从开发电脑传输大包。详见[打包说明](docs/zh-CN/releases.md)。
 
-产物在 `dist/desktop/`。本地构建为 ad-hoc 签名，尚未经过 Apple Developer ID 签名和公证；首次打开可能需要在「系统设置 → 隐私与安全性」手动允许。
+在「设置 → 通用 → 外观」选择浅色、深色或跟随系统，选择会保存并同步桌面窗口。当前采用 ad-hoc 签名，尚未经过 Apple Developer ID 签名和公证；首次打开可能需要在「系统设置 → 隐私与安全性」手动允许。
 
 ## 多语言和 H5
 

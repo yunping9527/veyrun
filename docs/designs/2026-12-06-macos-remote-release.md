@@ -11,6 +11,12 @@ Execute sequentially in this session; implementation and publication are already
 - [x] Add `scripts/reuse-macos-resources.mjs` and pinned `desktop/macos-bootstrap.json`. Reject unsafe manifests, verify cached/downloaded bytes, mount read-only and copy only runtime/images. Run tiny fixture tests in `test/macos-release.test.mjs`; no local image or installer generation.
 - [x] Add `scripts/check-macos-package.mjs`: verify installed app signature and packaged files, launch with isolated CI data, confirm both images initialize, check sandboxing, settings, Light/Dark/System, persistence, narrow layout and normal shutdown. Save sanitized report and screenshots. Guest operation is unchanged and is not re-certified by UI tests.
 - [x] Add `.github/workflows/macos-preview.yml`: tests, remote bootstrap, resource checks, app packaging, packaged smoke test, split and reassemble/hash the DMG, publish draft assets and verify every remote size/digest before opening downloads. Keep diagnostics briefly; delete intermediate large files on the runner.
-- [ ] Add bilingual release notes and update build guidance. Run `npm test`, syntax checks, `git diff --check` and privacy scans. Commit only application, tests, CI and documentation; exclude untracked articles and local data.
-- [ ] Push and dispatch remote workflow. Inspect actual logs and repair any failed stage until all checks and publication succeed.
-- [ ] Verify public release assets and remote test results without downloading large artifacts locally. Update bilingual download links and validation evidence after publication.
+- [x] Add bilingual release notes and update build guidance. Run `npm test`, syntax checks, `git diff --check` and privacy scans. Commit only application, tests, CI and documentation; exclude untracked articles and local data.
+- [x] Push and dispatch remote workflow. Inspect actual logs and repair any failed stage until all checks and publication succeed.
+- [x] Verify public release assets and remote test results without downloading large artifacts locally. Update bilingual download links and validation evidence after publication.
+
+## Verified result
+
+Remote run `47616044801` built and published `v0.3.0-macos-preview.1` from `8ef9edc73e1f65713be31bd607870df94d8a2127`. It passed 69 regression tests and 21 installed-app checks. All 34 public asset sizes and SHA-256 digests match; the 24 installer parts reconstruct the original 3,123,657,084-byte DMG. Public downloader returns HTTP 200. Only small reports, images, downloader and source archive were downloaded for final inspection; no installer or images were built or downloaded on the development workstation.
+
+The first run exposed different packaging metadata in the embedded and public image manifests. Reuse now compares image content hashes, sizes, virtual disk size and current guest profile identity, while still pinning the complete original DMG and public manifest. A regression test covers the distinction.

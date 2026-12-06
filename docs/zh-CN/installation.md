@@ -6,7 +6,7 @@
 
 当前离线版支持 macOS 26 或更新版本的 Apple Silicon Mac，虚拟机为 ARM64。Node 运行时、固定版本 QEMU 11.1.4、配套固件、OpenSSL 3.6.5、运行动态库及 Debian / Kali 定制镜像全部内置。
 
-从 [v0.2.0 下载页](https://github.com/yunping9527/veyrun/releases/tag/v0.2.0) 下载 `Veyrun-0.2.0-macOS-Downloader.zip`，解压并运行 `Open-Veyrun-Installer.command`。脚本自动下载所需分卷、校验并恢复完整 DMG。也可在终端进入脚本所在目录运行 `zsh Open-Veyrun-Installer.command`。已有正确分卷会被复用，损坏分卷会重新下载，内容不同的既有 DMG 不会被覆盖。下载需要联网；恢复完成后的环境初始化可离线运行。
+从 [v0.3.0 下载页](https://github.com/yunping9527/veyrun/releases/tag/v0.3.0-macos-preview.1) 下载 `Veyrun-0.3.0-preview.1-macOS-Downloader.zip`，解压并运行 `Open-Veyrun-Installer.command`。脚本自动下载所需分卷、校验并恢复完整 DMG。也可在终端进入脚本所在目录运行 `zsh Open-Veyrun-Installer.command`。已有正确分卷会被复用，损坏分卷会重新下载，内容不同的既有 DMG 不会被覆盖。下载需要联网；恢复完成后的环境初始化可离线运行。
 
 1. 打开 `Veyrun-版本-arm64-offline.dmg`，将 Veyrun.app 拖到 Applications。
 2. 启动应用。首次打开会显示准备进度，自动校验组件、安装两套定制镜像、登记默认虚拟机并启动 Debian。
@@ -16,7 +16,7 @@
 
 初次准备约需复制 2.79 GiB 镜像，请至少保留 16 GiB 可用空间；更多 VM、应用和任务文件会继续占用磁盘。后续启动复用已验证模板。准备被中断可重试，内容不同的既有镜像不会被覆盖，已有磁盘和设置保留。
 
-本地生成的安装包使用 ad-hoc 签名，未经过 Apple Developer ID 签名和公证。macOS 可能阻止来自互联网的安装包；可信来源的本地测试版本可按系统提示在「隐私与安全性」中允许打开。正式发行应完成 Developer ID 签名和公证。
+当前安装包由远程 CI 构建，使用 ad-hoc 签名，未经过 Apple Developer ID 签名和公证。macOS 可能阻止来自互联网的安装包；可信来源的本地测试版本可按系统提示在「隐私与安全性」中允许打开。正式发行应完成 Developer ID 签名和公证。
 
 关闭窗口后应用及任务仍在运行；菜单「退出 Veyrun」停止桌面版自己启动的服务。复用的 Web 服务不会被停止。菜单「显示 → 在浏览器中打开」可进入同一个工作台。已有 Web 服务时桌面版复用该服务与数据目录，不改变它的运行环境；要验证离线版的独立运行环境，请先退出 Web 服务。
 

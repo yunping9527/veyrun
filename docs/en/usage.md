@@ -54,3 +54,7 @@ Examples include opening a website and organizing public information, installing
 The file panel browses the guest filesystem. Sessions support search, renaming, groups, archives and batch actions; archived sessions are managed in settings. Closing the desktop window leaves tasks running, while quitting the app, shutting down or system sleep affects execution.
 
 [Installation and image restoration](installation.md) · [Validated capabilities and limits](validation.md)
+
+## Appearance
+
+Choose Light, Dark or System in Settings → General → Appearance. The preference is saved locally across launches and synchronized with native desktop window colors. System mode follows operating system appearance changes.

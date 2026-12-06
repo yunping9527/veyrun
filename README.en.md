@@ -6,7 +6,7 @@
 
 [简体中文](README.md) · [English](README.en.md)
 
-**macOS v0.2.0 · Windows experimental preview · Source available for noncommercial use** · [Downloads](https://github.com/yunping9527/veyrun/releases) · [Validation](docs/en/validation.md) · [Issues](https://github.com/yunping9527/veyrun/issues)
+**macOS v0.3.0 preview · Windows experimental preview · Source available for noncommercial use** · [Downloads](https://github.com/yunping9527/veyrun/releases) · [Validation](docs/en/validation.md) · [Issues](https://github.com/yunping9527/veyrun/issues)
 
 **Give AI a task—and a computer it can actually operate.**
 
@@ -56,13 +56,13 @@ Captured using an isolated, empty data directory and a fresh VM. The GIF edits r
 
 ## Desktop downloads
 
-**Apple Silicon · macOS 26+ · v0.2.0 preview**
+**Apple Silicon · macOS 26+ · v0.3.0 preview**
 
-**[Download the macOS installer downloader](https://github.com/yunping9527/veyrun/releases/download/v0.2.0/Veyrun-0.2.0-macOS-Downloader.zip)** · [All release files](https://github.com/yunping9527/veyrun/releases/tag/v0.2.0)
+**[Download the macOS installer downloader](https://github.com/yunping9527/veyrun/releases/download/v0.3.0-macos-preview.1/Veyrun-0.3.0-preview.1-macOS-Downloader.zip)** · [All release files](https://github.com/yunping9527/veyrun/releases/tag/v0.3.0-macos-preview.1)
 
 Unzip and run `Open-Veyrun-Installer.command`. It downloads all parts, verifies and combines them into the complete DMG, then opens the installer. Alternatively, type `zsh ` in Terminal, drag the script into Terminal and press Return. It uses only tools included with macOS.
 
-The complete installer is approximately 3.1 GB and includes both systems and the runtime. Bring your own model configuration. First launch may require manual approval in macOS Privacy & Security. See [installation steps](docs/en/installation.md) and [release checksums](https://github.com/yunping9527/veyrun/releases/download/v0.2.0/SHA256SUMS).
+The complete installer is approximately 3.1 GB and includes both systems and the runtime. Bring your own model configuration. First launch may require manual approval in macOS Privacy & Security. See [installation steps](docs/en/installation.md) and [release checksums](https://github.com/yunping9527/veyrun/releases/download/v0.3.0-macos-preview.1/SHA256SUMS).
 
 ## Quick start
 
@@ -96,7 +96,7 @@ Source archives do not contain images or runtime data. See [installation](docs/e
 
 Bundles separately built x86_64 Debian / Kali Linux guests and a native Windows runtime. Unzip the release's Windows downloader and double-click its CMD file to download and verify the installer. WHPX acceleration requires Windows Hypervisor Platform; slower software emulation is attempted when it is unavailable.
 
-Publication requires automated checks on a Windows virtual runner. No physical PC has been tested. **Use model APIs in this first build; Windows Codex / Cursor subscription adapters are not yet supported.** The installer is unsigned. Keep at least 25 GiB free. The Mac download above remains on v0.2.0.
+Publication requires automated checks on a Windows virtual runner. No physical PC has been tested. **Use model APIs in this first build; Windows Codex / Cursor subscription adapters are not yet supported.** The installer is unsigned. Keep at least 25 GiB free. The updated macOS download is linked above.
 
 ## macOS desktop app
 
@@ -106,12 +106,9 @@ First launch shows preparation progress and supports retry after errors, while p
 
 Native menus open the browser, settings, data folder and custom image installer. Closing the window leaves the app and tasks running. Quit Veyrun stops a service started by the app; a reused web service is unaffected.
 
-```sh
-npm run desktop
-npm run desktop:dist
-```
+Use `npm run desktop` for source development previews. Release installers are built and uploaded by the [remote macOS workflow](https://github.com/yunping9527/veyrun/actions/workflows/macos-preview.yml), without uploading large packages from a development workstation. See [packaging guidance](docs/en/releases.md).
 
-Builds are written to `dist/desktop/`. Local builds use ad-hoc signing and are not Developer ID signed or notarized. First launch may require manual approval under System Settings → Privacy & Security.
+Settings → General → Appearance offers Light, Dark and System themes, saved and synchronized with native windows. The app is ad-hoc signed and is not Developer ID signed or notarized. First launch may require manual approval under System Settings → Privacy & Security.
 
 ## Languages and mobile web
 

@@ -2,7 +2,13 @@
 
 [简体中文](../zh-CN/validation.md) · [Home](../../README.en.md)
 
-The macOS sections below record the v0.2.0 preview on Apple Silicon and macOS 26. The Windows experimental preview has separate automated evidence. Passing these checks does not establish that every application, website or task works without failure.
+Validation is recorded separately for each release. The original macOS guest-operation results refer to v0.2.0 on Apple Silicon and macOS 26; the Windows preview has its own evidence. Passing these checks does not establish that every application, website or task works without failure.
+
+## macOS v0.3.0 desktop appearance update
+
+[Remote build 47616044801](https://github.com/yunping9527/veyrun/actions/runs/47616044801) passed 69 regression tests and 21 installed-app checks on macOS ARM64. Checks include complete DMG verification, installed-app signature, bundled Node and resources, fresh and cached initialization of both images, renderer isolation, VM selection, Light / Dark / System synchronization, chat and subscription menus, a narrow native window, appearance persistence and normal shutdown. All 34 published assets were matched against remote sizes and SHA-256 digests; the 24 download parts reconstructed the original 3,123,657,084-byte DMG. See the release's [check report](https://github.com/yunping9527/veyrun/releases/download/v0.3.0-macos-preview.1/macos-check-report.json) and [build provenance](https://github.com/yunping9527/veyrun/releases/download/v0.3.0-macos-preview.1/build-provenance.json).
+
+The application and UI were updated; guest image content, profile versions and runtime are verified copies of v0.2.0. This run did not re-test all guest operations or model tasks, and no second fresh physical Mac was used. Release screenshots contain only an empty CI workspace. The installer remains ad-hoc signed and not Apple-notarized.
 
 ## Windows x64 experimental preview
 

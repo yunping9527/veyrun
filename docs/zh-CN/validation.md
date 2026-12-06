@@ -2,7 +2,13 @@
 
 [English](../en/validation.md) · [返回首页](../../README.md)
 
-以下 macOS 部分记录 v0.2.0 预览版在 Apple Silicon Mac、macOS 26 上的验证；Windows 实验版有单独的自动检查记录。已验证的能力不能推导为所有网站、软件或任务均无故障。
+以下按版本记录验证范围。最初的 macOS 虚拟机操作实测属于 v0.2.0 预览版，环境为 Apple Silicon Mac、macOS 26；Windows 实验版有单独记录。已验证的能力不能推导为所有网站、软件或任务均无故障。
+
+## macOS v0.3.0 桌面外观更新
+
+[远程构建 47616044801](https://github.com/yunping9527/veyrun/actions/runs/47616044801) 在 macOS ARM64 上通过 69 项回归测试与 21 项安装后检查。包括完整 DMG 校验、应用签名、内置 Node 和资源、两套镜像的首次及缓存初始化、渲染器隔离、虚拟机选择、浅色／深色／跟随系统同步、聊天与订阅菜单、窄窗口、外观重启保存及正常退出。34 个公开附件均与远端大小和 SHA-256 一致，24 个分卷重新恢复出 3,123,657,084 字节的原始 DMG。参见发行页的[检查报告](https://github.com/yunping9527/veyrun/releases/download/v0.3.0-macos-preview.1/macos-check-report.json)与[构建来源](https://github.com/yunping9527/veyrun/releases/download/v0.3.0-macos-preview.1/build-provenance.json)。
+
+本次更新应用与界面；系统镜像内容、配置版本和运行组件均为已校验的 v0.2.0 副本。本轮没有重新验证全部虚拟机操作或模型任务，也没有使用另一台全新实体 Mac。发行截图只包含空白 CI 工作台。安装包仍为 ad-hoc 签名，未经 Apple 公证。
 
 ## Windows x64 实验版
 

@@ -6,7 +6,7 @@
 
 The current offline build supports Apple Silicon Macs running macOS 26 or newer, with ARM64 guests. Node, QEMU 11.1.4, firmware, OpenSSL 3.6.5, runtime libraries and both custom Debian / Kali images are included.
 
-Download `Veyrun-0.2.0-macOS-Downloader.zip` from the [v0.2.0 release](https://github.com/yunping9527/veyrun/releases/tag/v0.2.0), unzip it and run `Open-Veyrun-Installer.command`. It downloads the required parts, verifies them and restores the complete DMG. You can also run `zsh Open-Veyrun-Installer.command` in Terminal. Correct existing parts are reused, corrupt parts are downloaded again, and a different existing DMG is never overwritten. Downloading requires internet; environment initialization after restoration works offline.
+Download `Veyrun-0.3.0-preview.1-macOS-Downloader.zip` from the [v0.3.0 release](https://github.com/yunping9527/veyrun/releases/tag/v0.3.0-macos-preview.1), unzip it and run `Open-Veyrun-Installer.command`. It downloads the required parts, verifies them and restores the complete DMG. You can also run `zsh Open-Veyrun-Installer.command` in Terminal. Correct existing parts are reused, corrupt parts are downloaded again, and a different existing DMG is never overwritten. Downloading requires internet; environment initialization after restoration works offline.
 
 1. Open `Veyrun-version-arm64-offline.dmg` and drag Veyrun.app into Applications.
 2. Start the app. First launch shows progress while verifying components, installing both images, registering the built-in VMs and starting Debian.
@@ -16,7 +16,7 @@ No Homebrew, Node, QEMU, OpenSSL installation or separate image download/import 
 
 First launch copies about 2.79 GiB of images. Keep at least 16 GiB free for installation and initial disks; additional VMs, applications and task files need more. Later launches reuse verified templates. Interrupted setup can be retried. Different existing image content is never overwritten, and existing disks and settings are preserved.
 
-Local builds use ad-hoc signing, without Apple Developer ID signing or notarization. macOS may block downloaded packages. For a trusted test build, follow macOS instructions in Privacy & Security to allow opening. Public releases should use Developer ID signing and notarization.
+The current remotely built installer uses ad-hoc signing, without Apple Developer ID signing or notarization. macOS may block downloaded packages. For a trusted test build, follow macOS instructions in Privacy & Security to allow opening. Public releases should use Developer ID signing and notarization.
 
 Closing the window leaves the app and tasks running. Quit Veyrun stops only its own backend. A reused web service stays running. View → Open in browser opens the same workspace. When an existing web service is detected, desktop uses that service and data without changing its runtime. Stop the web service first when verifying standalone offline operation.
 
