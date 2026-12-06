@@ -1,4 +1,8 @@
 export default {
+  '外观':'Appearance','浅色':'Light','深色':'Dark',
+  '选择适合你的工作界面。':'Choose how your workspace looks.',
+  '选择任务类型，开始工作…':'Choose a task type to get started…',
+  '选择一台虚拟机，开始工作…':'Choose a virtual machine to get started…',
   "当前使用软件模拟，速度较慢。可启用 Windows 虚拟机监控程序平台以使用硬件加速。": "Software emulation is slower. Enable Windows Hypervisor Platform for hardware acceleration.",
   "Windows 预览版暂不支持订阅工具，请使用 API": "Subscription tools are not supported in the Windows preview. Use an API.",
   '搜索名称或模型 ID':'Search names or model IDs',

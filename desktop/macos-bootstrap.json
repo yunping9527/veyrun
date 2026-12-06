@@ -1,0 +1,7 @@
+{
+  "release": "v0.2.0",
+  "assetBase": "https://github.com/yunping9527/veyrun/releases/download/v0.2.0/",
+  "manifestSha256": "99a635fce258a583dbb9c70b580d4b7ce25ef0461bb6966a035fd1e4934f1747",
+  "imageManifestSha256": "ad621c832f7be29d224d6d60a350864d0ae344a3c79ff70d596aa59cd64ef599",
+  "installerSha256": "426779392dc6ba91af3cdf1363a066730e7f2d8995616b05c208185ddb46fde3"
+}

@@ -1,4 +1,4 @@
-const {app,BrowserWindow,Menu,shell,dialog,powerSaveBlocker}=require('electron');
+const {app,BrowserWindow,Menu,shell,dialog,powerSaveBlocker,nativeTheme,ipcMain}=require('electron');
 const {spawn}=require('node:child_process');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -8,8 +8,30 @@ app.setName('Veyrun');
 const root=path.resolve(__dirname,'..');
 const development=!app.isPackaged;
 const dataDirectory=path.resolve(process.env.ROBOT_DATA_DIR||(development?path.join(root,'.local/data'):path.join(app.getPath('appData'),'Veyrun/data')));
-app.setPath('userData',path.join(app.getPath('appData'),'Veyrun/desktop'));
+app.setPath('userData',development&&process.env.ROBOT_DESKTOP_USER_DATA_DIR?path.resolve(process.env.ROBOT_DESKTOP_USER_DATA_DIR):path.join(app.getPath('appData'),'Veyrun/desktop'));
 let window,backend,origin,dataDir=dataDirectory,quitting=false,installing=false,setupWindow,setupProcess,powerBlock;
+const appearanceFile=path.join(app.getPath('userData'),'appearance.json');
+const validAppearance=value=>['auto','light','dark'].includes(value);
+let appearance='auto';
+try {const saved=JSON.parse(fs.readFileSync(appearanceFile,'utf8'));if(validAppearance(saved.preference))appearance=saved.preference;} catch {}
+nativeTheme.themeSource=appearance==='auto'?'system':appearance;
+const windowColor=()=>nativeTheme.shouldUseDarkColors?'#181818':'#ffffff';
+nativeTheme.on('updated',()=>{
+  for(const current of [window,setupWindow])if(current&&!current.isDestroyed())current.setBackgroundColor(windowColor());
+});
+ipcMain.on('veyrun:appearance:get',event=>{
+  event.returnValue=event.sender===window?.webContents?appearance:'auto';
+});
+ipcMain.handle('veyrun:appearance',async(event,preference)=>{
+  if(!validAppearance(preference)||event.sender!==window?.webContents||event.senderFrame!==window.webContents.mainFrame||new URL(event.senderFrame.url).origin!==origin)return false;
+  if(appearance===preference)return true;
+  appearance=preference;nativeTheme.themeSource=appearance==='auto'?'system':appearance;
+  fs.mkdirSync(path.dirname(appearanceFile),{recursive:true,mode:0o700});
+  const pending=appearanceFile+'.tmp';
+  fs.writeFileSync(pending,JSON.stringify({preference:appearance})+'\n',{mode:0o600});
+  fs.renameSync(pending,appearanceFile);
+  return true;
+});
 const zh=()=>/^zh/i.test(app.getPreferredSystemLanguages()[0]??app.getLocale());
 const text=(en,cn)=>zh()?cn:en;
 const nodeEnvironment=()=>{
@@ -28,7 +50,7 @@ async function updateSetup(phase){
 }
 async function prepareLocalWorkspace(){
   if(development)return;
-  setupWindow=new BrowserWindow({width:520,height:330,resizable:false,title:'Veyrun',titleBarStyle:process.platform==='darwin'?'hiddenInset':'default',backgroundColor:'#f9f9fb',webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true}});
+  setupWindow=new BrowserWindow({width:520,height:330,resizable:false,title:'Veyrun',titleBarStyle:process.platform==='darwin'?'hiddenInset':'default',backgroundColor:windowColor(),webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true}});
   setupWindow.webContents.setWindowOpenHandler(()=>({action:'deny'}));
   await setupWindow.loadFile(path.join(__dirname,'setup.html'));
   await setupWindow.webContents.executeJavaScript('document.documentElement.lang='+JSON.stringify(zh()?'zh-CN':'en')+';document.getElementById("detail").textContent='+JSON.stringify(text('Everything needed to run Linux is included. First launch takes a little longer.','运行 Linux 所需组件已内置，首次启动需要一点时间。'))+';document.getElementById("note").textContent='+JSON.stringify(text('Your existing sessions and virtual machines are preserved.','已有会话和虚拟机将保留。')));
@@ -114,8 +136,8 @@ function createMenu(){
 async function createWindow(){
   if(window&&!window.isDestroyed()){window.show();window.focus();return;}
   window=new BrowserWindow({width:1320,height:900,minWidth:720,minHeight:540,title:'Veyrun',show:false,
-    backgroundColor:'#fafafa',...(process.platform==='darwin'?{titleBarStyle:'hiddenInset',trafficLightPosition:{x:14,y:20}}:{}),
-    webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,webviewTag:false}});
+    backgroundColor:windowColor(),...(process.platform==='darwin'?{titleBarStyle:'hiddenInset',trafficLightPosition:{x:14,y:20}}:{}),
+    webPreferences:{preload:path.join(__dirname,'preload.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,webviewTag:false}});
   window.webContents.setWindowOpenHandler(({url})=>{external(url);return {action:'deny'};});
   window.webContents.on('will-navigate',(event,url)=>{if(new URL(url).origin!==origin){event.preventDefault();external(url);}});
   window.webContents.session.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false));

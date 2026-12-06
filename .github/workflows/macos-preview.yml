@@ -1,0 +1,63 @@
+name: macOS remote desktop preview
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: macos-preview
+  cancel-in-progress: false
+jobs:
+  desktop:
+    runs-on: macos-26
+    timeout-minutes: 55
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Run application and release safety tests
+        run: npm test
+      - name: Reuse pinned public ARM64 runtime and system images
+        run: node scripts/reuse-macos-resources.mjs
+      - name: Verify runtime hashes and current guest profiles
+        run: node scripts/verify-desktop-resources.mjs
+      - name: Package current desktop on remote runner
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npx electron-builder --mac --arm64 --publish never
+          rm -rf dist/runtime dist/images
+      - name: Check DMG installation, native app and appearances
+        timeout-minutes: 15
+        run: node scripts/check-macos-package.mjs
+      - name: Prepare and verify public download parts
+        env:
+          VEYRUN_DOWNLOAD_PART_BYTES: '134217728'
+          VEYRUN_DOWNLOAD_ASSET_BASE: https://github.com/${{ github.repository }}/releases/download/v0.3.0-macos-preview.1/
+        run: |
+          node scripts/package-desktop-download.mjs "dist/desktop/Veyrun-$(node -p 'require("./package.json").version')-arm64-offline.dmg" dist/macos-release
+          cp .local/macos-checks/report.json dist/macos-release/macos-check-report.json
+          cp .local/macos-checks/light-settings.jpg dist/macos-release/desktop-light.jpg
+          cp .local/macos-checks/dark-settings.jpg dist/macos-release/desktop-dark.jpg
+          rm dist/desktop/*.dmg
+          zsh dist/macos-release/Open-Veyrun-Installer.command --no-open
+          rm dist/macos-release/*.dmg
+      - name: Publish only verified installer and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 scripts/publish-macos-preview.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-check-results
+          include-hidden-files: true
+          path: |
+            .local/macos-checks/report.json
+            .local/macos-checks/*.log
+            .local/macos-checks/*.jpg
+          retention-days: 5

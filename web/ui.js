@@ -5,6 +5,15 @@ document.documentElement.classList.toggle('desktop-mac',new URL(location.href).s
 import {DesktopIME} from './desktop-ime.js';
 const $=id=>document.getElementById(id);
 const el=(k,s)=>{const n=document.createElement(k);if(s!=null)n.textContent=s;return n;};
+const appearanceOptions=[...document.querySelectorAll('input[name="appearance"]')];
+function syncAppearance(){
+  for(const option of appearanceOptions)option.checked=option.value===window.veyrunAppearance.preference;
+}
+for(const option of appearanceOptions)option.addEventListener('change',()=>{
+  if(option.checked)window.veyrunAppearance.set(option.value);
+});
+window.addEventListener('veyrun:appearance',syncAppearance);syncAppearance();
+
 function icon(name) {
   const ns='http://www.w3.org/2000/svg';
   const svg=document.createElementNS(ns,'svg'),use=document.createElementNS(ns,'use');
@@ -282,7 +291,7 @@ function taskTitle(goal) {
 }
 const app=$('app'), phone=matchMedia('(max-width: 660px)'), overlay=matchMedia('(max-width: 900px)');
 const sidebarResize=$('sidebarResize'),sidebarWidthKey='robot-sidebar-width';
-const sidebarMin=180,sidebarDefault=264,sidebarMax=420;
+const sidebarMin=180,sidebarDefault=300,sidebarMax=420;
 let sidebarWidth=sidebarDefault,preferredSidebarWidth=sidebarDefault,sidebarDrag=null;
 try {
   const saved=Number(localStorage.getItem(sidebarWidthKey));
@@ -360,6 +369,7 @@ function arrange() {
     if(choice.contains(active))active.focus({preventScroll:true});
   }
   $('toggleSidebar').setAttribute('aria-expanded',String(sidebarOpen));
+  if(!sidebarOpen&&document.activeElement===$('collapseSidebar'))$('toggleSidebar').focus();
   $('toggleSidebar').title=sidebarOpen?tr("收起任务栏"):tr("展开任务栏");
   $('toggleWorkspace').setAttribute('aria-expanded',String(workspaceOpen));
   $('paneScrim').hidden=!phone.matches||!sidebarOpen;
@@ -368,11 +378,13 @@ function arrange() {
   if(workspaceOpen&&tab==='files'&&!fileItems&&!fileRequest)void loadFiles();
 }
 function setSidebar(value,focus=true) {
+  const restoreFocus=!value&&$('sidebar').contains(document.activeElement);
   sidebarOpen=value;
   if(!phone.matches)sidebarPreference=value;
   if(value&&phone.matches)workspaceOpen=false;
   arrange();
-  if(focus&&phone.matches)(value?$('newTask'):$('toggleSidebar')).focus();
+  if(restoreFocus)$('toggleSidebar').focus();
+  else if(focus&&phone.matches)(value?$('newTask'):$('toggleSidebar')).focus();
 }
 function setWorkspace(value,focus=true) {
   workspaceOpen=value;
@@ -382,6 +394,7 @@ function setWorkspace(value,focus=true) {
   if(focus&&overlay.matches)(value?(tab==='desktop'?$('tabDesktop'):$('tabFiles')):$('toggleWorkspace')).focus();
 }
 $('toggleSidebar').addEventListener('click',()=>setSidebar(!sidebarOpen));
+$('collapseSidebar').addEventListener('click',()=>setSidebar(false));
 $('toggleWorkspace').addEventListener('click',()=>setWorkspace(!workspaceOpen));
 $('closeWorkspace').addEventListener('click',()=>{setWorkspace(false);$('toggleWorkspace').focus();});
 $('paneScrim').addEventListener('click',()=>setSidebar(false));
@@ -944,6 +957,7 @@ function render(){
   if(current?.id===createdTaskId)createdTaskId='';
   if(!current&&selected!==createdTaskId)selected='';
   const machine=shownVM();
+  app.classList.toggle('draft-view',!current);
   syncVMPicker(workspaceVM,workspaceVMPicker,workspaceVmId,{placeholder:true});
   const {status:vm={},config:vmConfig={},owner,activeTask}=machine??{};
   tag('hostStatus',tr("本机在线"),'good');
@@ -954,7 +968,8 @@ function render(){
   $('chatModelStatus').textContent=$('modelStatus').textContent;
   $('chatModelShortcut').title=$('modelShortcut').title;
   if(quickModelAnchor){drawQuickModels();positionQuickModelPicker();}
-  $('workspaceVMLabel').textContent=$('filesVMLabel').textContent=$('draftVMName').textContent=workspaceName(machine);
+  $('workspaceVMLabel').textContent=$('filesVMLabel').textContent=workspaceName(machine);
+  $('draftVMName').textContent=machine?workspaceName(machine):tr("选择虚拟机");
   const mine=owner===client, control=mine&&!activeTask;
   desktopIME.setTarget(control&&vm.ready&&vm.desktopProfile&&vncState==='connected'?rfb:null,machine?.id);
   if(rfb)rfb.viewOnly=!control;
@@ -2058,6 +2073,14 @@ $('modelForm').addEventListener('submit',e=>{
   });
 });
 const taskChoices=[...$('newTaskMenu').querySelectorAll('[data-task-mode]')];
+const draftModeControl=$('chooseTaskMode');
+const draftModePicker=supportsPicker?makePicker(draftModeControl,draftModeControl,'chooseTaskMode',selectDraftMode,{align:'start',maxWidth:240}):null;
+function openDraftMode(edge=0){
+  if(!requireWorkspace())return;
+  menu(null);
+  if(!draftModePicker){openTaskTypeMenu();return;}
+  draftModePicker.show(Object.entries(taskModes).map(([value,mode])=>({value,text:mode.label,icon:value==='chat'?'chat':'play'})),draftMode,edge);
+}
 function requireWorkspace(){
   if(shownVM())return true;
   toast(state?tr("请先选择虚拟机。"):tr("正在连接本机，请稍等。"));
@@ -2073,7 +2096,12 @@ $('newTask').addEventListener('click',()=>{
   if(openMenu==='newTaskMenu'){menu(null);$('newTask').focus();}
   else openTaskTypeMenu();
 });
-$('chooseTaskMode').addEventListener('click',()=>openTaskTypeMenu());
+draftModeControl.addEventListener('click',()=>draftModePicker?.visible?draftModePicker.close():openDraftMode());
+draftModeControl.addEventListener('keydown',event=>draftModePicker?.keys(event,openDraftMode));
+$('draftVMChoice').addEventListener('click',()=>{
+  if(!sidebarOpen)setSidebar(true,false);
+  workspaceVMPicker.open();
+});
 $('newTask').addEventListener('keydown',e=>{
   if(!['ArrowDown','ArrowUp'].includes(e.key))return;
   e.preventDefault();openTaskTypeMenu(e.key==='ArrowUp'?taskChoices.length-1:0);
@@ -2086,27 +2114,28 @@ $('newTaskMenu').addEventListener('keydown',e=>{
 });
 function renderDraft(){
   const machine=shownVM(),mode=machine?taskModes[draftMode]:null;
-  $('taskStart').hidden=Boolean(mode);$('draftComposer').hidden=!mode;
-  const start=$('chooseTaskMode');
-  const startChevron=icon('chevron');startChevron.classList.add('select-chevron');
-  start.replaceChildren(icon(machine?'compose':'monitor'),el('span',machine?tr("选择任务类型"):tr("选择虚拟机")),startChevron);
-  start.setAttribute('aria-controls',machine?'newTaskMenu':supportsPicker?'workspaceVM-picker-options':'workspaceVM');
+  const start=$('chooseTaskMode'),chevron=icon('chevron');chevron.classList.add('context-chevron');
+  start.replaceChildren(icon(mode?(draftMode==='chat'?'chat':'play'):'compose'),el('span',mode?.label??tr("选择任务类型")),chevron);
+  start.setAttribute('aria-haspopup','listbox');
+  start.setAttribute('aria-controls',draftModePicker?'chooseTaskMode-options':'newTaskMenu');
+  $('draftVMName').textContent=machine?workspaceName(machine):tr("选择虚拟机");
   $('draftHeadingStart').textContent=mode?.start??tr("让");$('draftHeadingEnd').textContent=mode?.end??tr("做什么？");
-  if(!mode){$('goal').value='';return;}
-  $('draftModeLabel').textContent=mode.label;
-  $('draftModeIcon').setAttribute('href',draftMode==='chat'?'#i-chat':'#i-play');
-  $('goal').placeholder=mode.placeholder;
+  $('goal').disabled=!mode;
+  $('goal').placeholder=mode?.placeholder??(machine?tr("选择任务类型，开始工作…"):tr("选择一台虚拟机，开始工作…"));
   $('goal').setAttribute('aria-label',draftMode==='chat'?tr("聊天消息"):tr("任务目标"));
-  $('submitTask').setAttribute('aria-label',mode.send);$('submitTask').title=tr("回车")+mode.send+tr(" · Shift+Enter 换行");
-  $('goal').value=sessionStorage.getItem(draftKey(workspaceVmId,draftMode))??'';
+  $('submitTask').setAttribute('aria-label',mode?.send??tr("下达任务"));$('submitTask').title=tr("回车")+(mode?.send??tr("下达任务"))+tr(" · Shift+Enter 换行");
+  $('goal').value=mode?(sessionStorage.getItem(draftKey(workspaceVmId,draftMode))??''):'';
+  for(const button of document.querySelectorAll('[data-draft-mode]'))button.setAttribute('aria-pressed',String(Boolean(mode)&&button.dataset.draftMode===draftMode));
 }
-for(const choice of taskChoices)choice.addEventListener('click',()=>{
+function selectDraftMode(mode){
   if(!requireWorkspace())return;
-  draftMode=choice.dataset.taskMode;
+  draftMode=mode;
   sessionStorage.setItem(draftModeKey(workspaceVmId),draftMode);
   if(phone.matches)setSidebar(false,false);
   renderDraft();chooseTask('');$('goal').focus();
-});
+}
+for(const choice of taskChoices)choice.addEventListener('click',()=>selectDraftMode(choice.dataset.taskMode));
+for(const choice of document.querySelectorAll('[data-draft-mode]'))choice.addEventListener('click',()=>selectDraftMode(choice.dataset.draftMode));
 $('goal').addEventListener('input',()=>{
   if(draftMode&&workspaceVmId)sessionStorage.setItem(draftKey(workspaceVmId,draftMode),$('goal').value);
   disabled('submitTask',!draftMode||!shownVM()||!state?.model.model||!$('goal').value.trim());
@@ -2370,7 +2399,7 @@ function prepareSettingsPage(){
   $(active.getAttribute('aria-controls')).inert=false;
   if(settingsPage==='model')initModelForm(settingsModelRoute);
   else if(settingsPage==='vm')initVMForm();
-  else if(settingsPage==='general'){languageSelect.value=languagePreference();languagePicker.sync();}
+  else if(settingsPage==='general'){languageSelect.value=languagePreference();languagePicker.sync();syncAppearance();}
   return true;
 }
 function selectSettingsPage(page){

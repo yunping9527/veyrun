@@ -174,7 +174,7 @@ const server=http.createServer({requestTimeout:60*60_000},async(req,res)=>{
   if(m!=='GET' && m!=='HEAD' && req.headers.origin!==origin){send(res,403,{error:'仅允许本机网页发起操作'});return;}
   try {
     if(m==='GET'&&p==='/')return await staticFile(res,path.join(root,'web','index.html'));
-    if(m==='GET'&&['/ui.js','/desktop-ime.js','/i18n.js','/locales/en.js','/style.css','/favicon.svg'].includes(p))return await staticFile(res,path.join(root,'web',p.slice(1)));
+    if(m==='GET'&&['/ui.js','/theme.js','/desktop-ime.js','/i18n.js','/locales/en.js','/style.css','/favicon.svg'].includes(p))return await staticFile(res,path.join(root,'web',p.slice(1)));
     if(m==='GET'&&p==='/api/health')return send(res,200,{app:'veyrun',protocol:1,version:'0.2.0',dataDirectory:dir});
     if(m==='GET'&&/^\/novnc\/(core|vendor)\/[a-zA-Z0-9._/-]+$/.test(p)) {
       const viewer=fs.existsSync(path.join(root,'node_modules/@novnc/novnc/core/rfb.js'))?path.join(root,'node_modules/@novnc/novnc'):path.join(dir,'novnc');

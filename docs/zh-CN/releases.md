@@ -2,6 +2,12 @@
 
 [中文](releases.md) · [English](../en/releases.md) · [返回首页](../../README.md)
 
+## 构建位置
+
+项目后续发行统一使用远程构建，本机只做开发、测试和桌面预览，不生成安装包或镜像分卷。远程流程分别为 `.github/workflows/windows-preview.yml` 与 `.github/workflows/macos-preview.yml`，不回退到本地打包。
+
+仅更新应用时复用经过校验的远端镜像与运行组件。以下打包命令用于构建机内部，产物由构建机直接上传发行页。不要为发布重新把几 GB 文件从开发电脑传到远端。
+
 ## 分开发布三类文件
 
 源码仓库只保存代码、文档、图标和测试。不要把 `.local/`、`node_modules/`、`dist/`、密钥、登录信息、数据库或用户磁盘提交进去；`.gitignore` 已排除这些目录。
@@ -55,3 +61,11 @@ npm run desktop:dist -- --config.electronDist=node_modules/electron/dist
 自有代码使用 [PolyForm Noncommercial 1.0.0](../../LICENSE)，禁止商用。第三方软件不受此限制覆盖；参见 [THIRD_PARTY.md](../../THIRD_PARTY.md)。发布说明必须明确预览版状态和[验证范围](validation.md)，不能将部分实测写成所有操作均无故障。
 
 [GitHub Releases 文件限制](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) · [Electron 签名说明](https://www.electronjs.org/docs/latest/tutorial/code-signing)
+
+## macOS 应用远程更新
+
+在 GitHub Actions 运行 **macOS remote desktop preview**。`desktop/macos-bootstrap.json` 固定上一版公开安装包的清单和完整 SHA-256；ARM64 构建机下载后只提取运行组件及镜像。打包前必须通过当前系统配置版本与所有资源文件校验。修改系统配置后，需要重新准备并验证镜像，再更新固定来源。
+
+流程构建当前源码，挂载新 DMG，把应用复制到带空格和中文的路径，验证签名，并用独立数据运行安装后检查。两套镜像初始化、设置、主题切换及保存通过后，再分卷并恢复完整安装包。全部上传文件的长度与 SHA-256 一致后才公开草稿，禁止覆盖已发布版本。
+
+Actions 中的小型报告和截图保留五天；公开发行页长期提供校验清单与构建来源。未变化的第三方对应源码继续链接 v0.2.0 归档。开发者工作目录、密钥与用户虚拟机磁盘不会进入远程构建。

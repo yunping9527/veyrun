@@ -2,6 +2,12 @@
 
 [中文](../zh-CN/releases.md) · [English](releases.md) · [Home](../../README.en.md)
 
+## Build location
+
+Use remote CI for future releases. Keep this workstation for development, tests and desktop previews; do not generate local installers or image parts. Remote workflows are `.github/workflows/windows-preview.yml` and `.github/workflows/macos-preview.yml`. Do not fall back to local packaging.
+
+Reuse verified remote image and runtime artifacts for application-only changes. The packaging commands below run inside the build runner, which uploads release artifacts directly. Do not transfer multi-GB release files from the development workstation again.
+
 ## Publish three separate artifacts
 
 Keep only code, documentation, icons and tests in the source repository. Never commit `.local/`, `node_modules/`, `dist/`, keys, login information, databases or writable user disks. These directories are excluded by `.gitignore`.
@@ -44,7 +50,7 @@ The current runtime requires macOS 26+. Supporting older macOS requires rebuildi
 
 The current Apple Silicon build uses local ad-hoc signing, with no Developer ID signing or Apple notarization. Users may manually approve a trusted copy under System Settings → Privacy & Security. Signing and notarization can simplify first launch. Keep credentials outside the repository.
 
-A local build can reuse downloaded Electron:
+On a disposable build runner, downloaded Electron can be reused:
 
 ```sh
 npm run desktop:dist -- --config.electronDist=node_modules/electron/dist
@@ -55,3 +61,11 @@ Packages retain Electron licenses and notices. Dependency versions are pinned by
 Original code uses [PolyForm Noncommercial 1.0.0](../../LICENSE), which does not permit commercial use. Third-party licenses remain separate; see [THIRD_PARTY.md](../../THIRD_PARTY.md). Mark the release as a preview and link the [validation scope](validation.md); successful examples do not imply failure-free operation of every application.
 
 [GitHub release file limits](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) · [Electron code signing](https://www.electronjs.org/docs/latest/tutorial/code-signing)
+
+## Remote macOS app updates
+
+Dispatch **macOS remote desktop preview** from GitHub Actions. It pins the previous public installer by manifest and full SHA-256 in `desktop/macos-bootstrap.json`, downloads it on the ARM64 runner and extracts only runtime/images. Current guest profile hashes and every resource file must match before packaging. Guest changes require new validated images and an updated bootstrap pin.
+
+The workflow builds the current source, mounts the new DMG, copies the app to a path with spaces and Chinese characters, validates its signature and runs installed-app checks with isolated data. It verifies both image initializations, settings, themes and persistence, then splits and reconstructs the installer. A draft becomes public only after every uploaded asset size and SHA-256 matches. Existing public releases are never overwritten.
+
+Small check reports and screenshots expire after five days in Actions; public release checksums and provenance remain with the download. The unchanged v0.2.0 third-party source archives remain linked from release notes. No developer workspace, credentials or VM user disks enter the remote build.
