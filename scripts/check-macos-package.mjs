@@ -66,14 +66,14 @@ try{
  check(await page.locator('#workspaceVM').inputValue()==='default','VM selection opens the Debian workspace');
  await page.locator('#settingsButton').click();await page.locator('#generalSettings').click();
  for(const theme of ['light','dark','auto']){
-  await page.locator(`input[name="appearance"][value="${theme}"]`).check();
+  await page.locator(`.appearance-option:has(input[value="${theme}"])`).click();
   await page.waitForFunction(value=>window.veyrunAppearance.preference===value,theme);
   await page.waitForFunction(value=>value==='auto'||document.documentElement.dataset.theme===value,theme);
   const native=await current.evaluate(({nativeTheme})=>nativeTheme.themeSource);
   check(native===(theme==='auto'?'system':theme),'Appearance '+theme+' synchronizes the renderer and native window');
   await page.screenshot({path:path.join(dir,theme+'-settings.jpg')});
  }
- await page.locator('input[name="appearance"][value="dark"]').check();
+ await page.locator('.appearance-option:has(input[value="dark"])').click();
  await page.locator('[data-close="settingsDialog"]').click();
  await page.locator('#chooseTaskMode').click();await page.locator('#chooseTaskMode-options [role="option"]').nth(1).click();
  check(await page.locator('#goal').isEnabled(),'Chat task selection enables the composer');
