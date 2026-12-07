@@ -29,7 +29,7 @@ Run `dsh --profile web` for browser chat, model and settings management, and ses
 
 Start the GUI, open your browser, and start talking to the agent. The flags fine-tune the invocation.
 
-Veyrun uses VM-bound conversations with Standard and Autonomous modes, both with full guest access. The [VM service](../../computer-use/veyrun-vm/README.md) owns execution, desktop frames, human login assistance and interrupted-task recovery. Host folder selection, host tools and team controls are disabled.
+Veyrun uses VM-bound conversations with Standard and Autonomous modes, both with full guest access. The [VM service](../../computer-use/veyrun-vm/README.md) owns execution, desktop frames, human login assistance and interrupted-task recovery. Host folder selection, host tools and team controls are disabled. Both VM presets reserve 1024 tokens for compaction headroom and allow 4096 summary output tokens, keeping pressure compaction usable with small local-model windows.
 
 ### Starting the Web GUI
 

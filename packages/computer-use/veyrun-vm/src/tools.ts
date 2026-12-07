@@ -19,18 +19,21 @@ export interface Config {
   finalThreshold: number
   retryLimit: number
   retryDelayMs: number
+  /** Automatic continuation requests allowed per human message after truncated output. */
+  outputRetryLimit: number
 }
 /** Resolve autonomous recovery policy from the preset. */
 export const Config: z<Config> = z.object({
   autonomous: z.boolean().default(false), repeatWindow: z.number().step(1).min(2).default(12),
   repeatThreshold: z.number().step(1).min(2).default(8), finalThreshold: z.number().step(1).min(2).default(5),
   retryLimit: z.number().step(1).min(0).default(5), retryDelayMs: z.number().step(1).min(1).default(3000),
+  outputRetryLimit: z.number().step(1).min(0).default(2),
 })
 /** Loader identity. */
 export const name = 'veyrun-guest-tools'
 /** All execution is routed by the managed VM service. */
 export const inject = ['veyrunVM', 'tools', 'userQuestions', 'attachments', 'llm']
-const notice = (text: string) => createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'veyrun-autonomy', form: 'notice', summary: 'Autonomous task' } })
+const notice = (text: string, summary = 'Autonomous task') => createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'veyrun-autonomy', form: 'notice', summary } })
 const output = {
   schema: { type: 'object', additionalProperties: false, properties: { text: { type: 'string', required: true }, code: { type: 'integer', required: true }, image: { type: 'object', additionalProperties: false, properties: {
     attachmentId: { type: 'string', required: true }, mediaType: { type: 'string', enum: ['image/jpeg'], required: true }, bytes: { type: 'integer', required: true }, width: { type: 'integer', required: true }, height: { type: 'integer', required: true }, name: { type: 'string' },
@@ -124,12 +127,15 @@ export function apply(ctx: Context, config: Config): void {
       return { code: 0, text: args.summary }
     },
   }))
+  const outputRetries = new WeakMap<Agent, number>()
   ctx.on('agent/pre-step', async ({ agent, messages }, next) => {
     vm.bound(agent)
-    if (config.autonomous && messages.some(message => message.source.kind === 'user')) vm.checkpoint(agent, initialState())
+    if (messages.some(message => message.source.kind === 'user')) {
+      outputRetries.delete(agent)
+      if (config.autonomous) vm.checkpoint(agent, initialState())
+    }
     return await next()
   })
-  if (!config.autonomous) return
   const truncated = new WeakMap<Agent, boolean>()
   ctx.on('agent/assistant-stream', ({ agent, frame }) => {
     if (frame.type === 'start') truncated.delete(agent)
@@ -137,12 +143,24 @@ export function apply(ctx: Context, config: Config): void {
   })
   ctx.on('agent/turn-stopping', ({ agent, signal }) => {
     signal.throwIfAborted()
-    const state = vm.state(agent) ?? initialState()
-    if (state.phase !== 'running') return
-    if (truncated.get(agent)) {
-      vm.checkpoint(agent, { ...state, phase: 'stalled', detail: 'The model exhausted its output or context capacity before completing the response. Check the local model context and output settings, then send a follow-up to resume.' })
+    if (!truncated.get(agent)) return
+    const attempt = outputRetries.get(agent) ?? 0
+    if (attempt < config.outputRetryLimit) {
+      outputRetries.set(agent, attempt + 1)
+      // A new turn preserves the truncated turn's outcome and re-enters normal compaction.
+      agent.followup(notice('The previous response was cut off by the token limit. Continue the unfinished response or task from the logged partial output without repeating it. Do not repeat completed actions; inspect the guest if an action outcome is uncertain. A truncated tool call was not executed; issue a complete tool call if still needed.', 'Continue incomplete response'))
       return
     }
+    if (!config.autonomous) return
+    const state = vm.state(agent) ?? initialState()
+    vm.checkpoint(agent, { ...state, phase: 'stalled', detail: 'The model repeatedly exhausted its output or context capacity after automatic continuation. Check the model context and output settings, then send a follow-up to resume.' })
+  })
+  if (!config.autonomous) return
+  ctx.on('agent/turn-stopping', ({ agent, signal }) => {
+    signal.throwIfAborted()
+    if (truncated.get(agent)) return
+    const state = vm.state(agent) ?? initialState()
+    if (state.phase !== 'running') return
     const continuations = state.continuations + 1
     if (continuations >= config.finalThreshold) {
       vm.checkpoint(agent, { ...state, phase: 'stalled', continuations, detail: 'The model repeatedly ended without executing or completing the task. Send a follow-up or change models to continue.' })

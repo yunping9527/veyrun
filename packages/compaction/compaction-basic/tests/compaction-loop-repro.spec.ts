@@ -211,6 +211,35 @@ async function overflowHistorySeed(ctx: Context): Promise<readonly SessionEvent[
 }
 
 describe('CBR-001: a real-loop checkpoint is a valid boundary on both sides', () => {
+  it('compacts a tool-heavy task before a 16K local window fills with an 8K output reservation', async () => {
+    const ctx = new Context()
+    try {
+      await mountAgentLoopTestDependencies(ctx)
+      await ctx.plugin(AgentLoop, { agents: [] })
+      await ctx.plugin(TokenMeter)
+      class LocalAdapter extends StepwiseToolAdapter {
+        override resolveModel(provider: string, model: string): Promise<LlmResolvedModelInfo> {
+          return Promise.resolve({ provider, id: model, name: model, context: { contextWindow: 16_384 }, defaultMaxTokens: 8192 })
+        }
+      }
+      ctx.llm.registerAdapter(['mock'], new LocalAdapter(8))
+      ctx.tools.register(defineContentToolFixture({
+        name: 'work', description: 'Inspect the guest', parameters: { i: { type: 'number' } },
+        async execute() { return [{ type: 'text', text: 'guest observation '.repeat(600) }] },
+      }))
+      await ctx.plugin(ReproCompactionEngine, { headroomTokens: 1024, maxTokens: 4096 })
+      const agent = await ctx.agentLoop.create(brandString<SessionId>('local-window-pressure'), { provider: 'mock', model: 'mock' })
+      agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Inspect the guest and report the result.' }], source: { kind: 'user' } }))
+      await agent.whenIdle()
+      const events = agent.session.snapshotEvents()
+      expect(events.filter(event => event.type === 'compaction/summary').length).toBeGreaterThan(0)
+      expect(events.at(-1)).toMatchObject({ type: 'turn/end', data: { reason: { kind: 'completed' } } })
+      expect(ctx.tokenMeter.measure(agent.session).totalTokens).toBeLessThan(8192)
+    } finally {
+      await ctx.fiber.dispose()
+    }
+  })
+
   it('uses the recorded model selection for post-step pressure', async () => {
     const { ctx } = await harness(8)
     try {

@@ -1,5 +1,37 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`automatically continues a truncated reply in a new turn: autonomous=false 1`] = `
+[
+  {
+    "text": "partial answer",
+    "type": "text",
+  },
+  {
+    "text": "remaining answer",
+    "type": "text",
+  },
+]
+`;
+
+exports[`automatically continues a truncated reply in a new turn: autonomous=true 1`] = `
+[
+  {
+    "text": "partial answer",
+    "type": "text",
+  },
+  {
+    "arguments": "{"action":"complete","summary":"Verified"}",
+    "id": "done",
+    "name": "vm_task",
+    "type": "tool-call",
+  },
+  {
+    "text": "remaining answer",
+    "type": "text",
+  },
+]
+`;
+
 exports[`autonomous mode persists continuation above a progress answer and finishes explicitly 1`] = `
 [
   {
@@ -35,32 +67,36 @@ exports[`autonomous mode persists continuation above a progress answer and finis
 ]
 `;
 
-exports[`pauses immediately on truncated output without injecting repeated continuation:  1`] = `
+exports[`bounds repeated truncation and permits a new human request:  1`] = `
 {
   "checkpoint": {
     "continuations": 0,
-    "detail": "The model exhausted its output or context capacity before completing the response. Check the local model context and output settings, then send a follow-up to resume.",
+    "detail": "The model repeatedly exhausted its output or context capacity after automatic continuation. Check the model context and output settings, then send a follow-up to resume.",
     "noProgress": 0,
     "phase": "stalled",
     "recent": [],
   },
   "messages": [
     "user",
+    "veyrun-autonomy",
+    "veyrun-autonomy",
   ],
 }
 `;
 
-exports[`pauses immediately on truncated output without injecting repeated continuation: partial answer 1`] = `
+exports[`bounds repeated truncation and permits a new human request: partial answer 1`] = `
 {
   "checkpoint": {
     "continuations": 0,
-    "detail": "The model exhausted its output or context capacity before completing the response. Check the local model context and output settings, then send a follow-up to resume.",
+    "detail": "The model repeatedly exhausted its output or context capacity after automatic continuation. Check the model context and output settings, then send a follow-up to resume.",
     "noProgress": 0,
     "phase": "stalled",
     "recent": [],
   },
   "messages": [
     "user",
+    "veyrun-autonomy",
+    "veyrun-autonomy",
   ],
 }
 `;

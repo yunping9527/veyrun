@@ -34,7 +34,7 @@ it('detects short action cycles with unchanged outcomes and retains bounded hist
   expect(observedProgress({ ...state, phase: 'running' }, 'new output', 4, 4).noProgress).toBe(0)
 })
 
-async function harness(autonomous: boolean, script: ConstructorParameters<typeof MockAdapter>[0]) {
+async function harness(autonomous: boolean, script: ConstructorParameters<typeof MockAdapter>[0], outputRetryLimit = 2) {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await mountAgentLoopTestDependencies(ctx)
@@ -51,7 +51,7 @@ async function harness(autonomous: boolean, script: ConstructorParameters<typeof
   } as Partial<VMService> as VMService)
   ctx.provide('attachments', { saveImage: vi.fn() } as Partial<AttachmentStore> as AttachmentStore)
   await ctx.plugin(Tools, Tools.Config({
-    autonomous, repeatWindow: 12, repeatThreshold: 3, finalThreshold: 3, retryLimit: 2, retryDelayMs: 1,
+    autonomous, outputRetryLimit, repeatWindow: 12, repeatThreshold: 3, finalThreshold: 3, retryLimit: 2, retryDelayMs: 1,
   }))
   const adapter = new MockAdapter(script)
   ctx.llm.registerAdapter(['mock'], adapter)
@@ -162,17 +162,64 @@ it('surfaces exhausted retries instead of looping forever', async () => {
   expect(states.get(agent.session.id)?.phase).toBe('error')
 })
 
-it.each(['partial answer', ''])('pauses immediately on truncated output without injecting repeated continuation: %s', async (text) => {
-  const { agent, adapter, states, execute, start } = await harness(true, [maxTokensResponse(text),
+it.each([false, true])('automatically continues a truncated reply in a new turn: autonomous=%s', async (autonomous) => {
+  const script = autonomous
+    ? [maxTokensResponse('partial answer'), toolCallResponse('done', 'vm_task', { action: 'complete', summary: 'Verified' }), textResponse('remaining answer')]
+    : [maxTokensResponse('partial answer'), textResponse('remaining answer')]
+  const expectedRequests = script.length
+  const { agent, adapter, states, start } = await harness(autonomous, script)
+  start(); await agent.whenIdle()
+  expect(adapter.requests).toHaveLength(expectedRequests)
+  const events = agent.session.snapshotEvents()
+  expect(events.filter(event => event.type === 'turn/end').map(event => event.data.reason)).toEqual([{ kind: 'max-tokens' }, { kind: 'completed' }])
+  expect(events.flatMap(event => event.type === 'user/message' ? [event.data.source.kind] : [])).toEqual(['user', 'veyrun-autonomy'])
+  expect(events.flatMap(event => event.type === 'assistant/message' ? event.data.message.content : [])).toMatchSnapshot()
+  if (autonomous) expect(states.get(agent.session.id)?.phase).toBe('completed')
+})
+
+it.each(['partial answer', ''])('bounds repeated truncation and permits a new human request: %s', async (text) => {
+  const { agent, adapter, states, execute, start } = await harness(true, [
+    maxTokensResponse(text), maxTokensResponse(text), maxTokensResponse(text),
     toolCallResponse('done', 'vm_task', { action: 'complete', summary: 'Verified' }), textResponse('Done'),
   ])
   start(); await agent.whenIdle()
-  expect(adapter.requests).toHaveLength(1)
+  expect(adapter.requests).toHaveLength(3)
   expect(execute).not.toHaveBeenCalled()
   expect(states.get(agent.session.id)).toMatchObject({ phase: 'stalled', continuations: 0 })
   expect({ checkpoint: states.get(agent.session.id), messages: agent.session.snapshotEvents().flatMap(event => event.type === 'user/message' ? [event.data.source.kind] : []) }).toMatchSnapshot()
-  expect(agent.session.snapshotEvents().filter(event => event.type === 'turn/end').at(-1)?.data).toEqual({ turn: 1, reason: { kind: 'max-tokens' } })
   start(); await agent.whenIdle()
   expect(states.get(agent.session.id)?.phase).toBe('completed')
+  expect(adapter.requests).toHaveLength(5)
+})
+
+it('also bounds automatic continuations in standard mode', async () => {
+  const { agent, adapter, start } = await harness(false, Array.from({ length: 4 }, () => maxTokensResponse('partial')))
+  start(); await agent.whenIdle()
   expect(adapter.requests).toHaveLength(3)
+  expect(agent.session.snapshotEvents().filter(event => event.type === 'turn/end')).toHaveLength(3)
+})
+
+it('does not execute a truncated tool call before the model reissues it', async () => {
+  const truncatedCall = toolCallResponse('partial', 'vm_shell', { command: 'id -u' })
+  truncatedCall[truncatedCall.length - 1] = { type: 'finish', reason: { kind: 'max-tokens' } }
+  const { agent, execute, start } = await harness(false, [truncatedCall,
+    toolCallResponse('complete', 'vm_shell', { command: 'id -u' }), textResponse('Verified'),
+  ])
+  start(); await agent.whenIdle()
+  expect(execute).toHaveBeenCalledOnce()
+  expect(agent.session.snapshotEvents().filter(event => event.type === 'tool/call').map(event => event.data.callId)).toEqual(['complete'])
+})
+
+it('cancels queued automatic continuation when the user stops the task', async () => {
+  const { ctx, agent, adapter, start } = await harness(false, [maxTokensResponse('partial'), textResponse('must not run')])
+  ctx.on('agent/turn-stopping', () => { agent.cancel({ kind: 'user' }) })
+  start(); await agent.whenIdle()
+  expect(adapter.requests).toHaveLength(1)
+  expect(agent.session.snapshotEvents().filter(event => event.type === 'turn/end').at(-1)?.data.reason).toMatchObject({ kind: 'aborted' })
+})
+
+it('can disable automatic continuation through preset configuration', async () => {
+  const { agent, adapter, start } = await harness(false, [maxTokensResponse('partial')], 0)
+  start(); await agent.whenIdle()
+  expect(adapter.requests).toHaveLength(1)
 })
