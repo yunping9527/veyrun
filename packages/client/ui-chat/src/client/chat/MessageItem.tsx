@@ -182,7 +182,7 @@ function TurnMaxTokensItem({ t }: {
   return (
     <div className={css.turnErrorRow} role="status">
       <StateDot state="warning" className={css.turnErrorDot} />
-      <div className={css.turnErrorCopy}>
+      <div className={css.maxTokensCopy}>
         <span className={css.maxTokensTitle}>{t('message.maxTokens')}</span>
         <span className={css.turnErrorMessage}>{t('message.maxTokens.hint')}</span>
       </div>

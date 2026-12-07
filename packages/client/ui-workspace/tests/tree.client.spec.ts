@@ -109,6 +109,16 @@ const rowState = (options: {
 })
 const noRows = rowState()
 
+it('keeps each saved task mode in both flat and grouped sidebar rows', () => {
+  const sessions = list(...['standard', 'autonomous'].map((mode, index) => ({
+    ...summary(mode, index), projectionValues: projectionValues({ agentPreset: mode }),
+  })))
+  const flat = deriveFlat(sessions, sessions.ids, noRows, noAttention)
+  expect(flat.map(row => row.agentPreset)).toEqual(['standard', 'autonomous'])
+  const groups = deriveGroups(sessions, [workspace('vm', ['standard', 'autonomous'])], noRows, noAttention, view(['vm']))
+  expect(groups.flatMap(group => group.sessions).map(row => row.agentPreset)).toEqual(['standard', 'autonomous'])
+})
+
 describe('owningGroupKey', () => {
   it('returns the owning Workspace id or the Ungrouped key', () => {
     const workspaces = [workspace('first', ['owned'])]

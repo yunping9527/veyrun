@@ -1,3 +1,11 @@
+import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
+import type {} from '@deepseek-ai/dsh-client-ui-file-drag/client'
+import type {} from '@deepseek-ai/dsh-client-ui-file-actions/client'
+import { VeyrunBrand } from './VeyrunBrand.tsx'
+import { VMClient, type VMState } from './vm-client.ts'
+import { VMSettings } from './VirtualMachines.tsx'
+import { openVMDesktop, registerVMDesktop } from './vm-sidebar.tsx'
+import { vmEn, vmZh } from './vm-locales.ts'
 import { IconEditOutlineRegular, IconTrashOutlineRegular, IconPinFillRegular, IconPinOutlineRegular, IconUnarchiveOutlineRegular, IconArchiveOutlineRegular, IconBranchOutlineRegular, IconCopyOutlineRegular, IconMailReadOutlineRegular, IconMailUnreadOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { SessionMenu } from './session-actions/SessionMenu.tsx'
 import type {} from '@deepseek-ai/dsh-client-ui-context-menu/client'
@@ -123,6 +131,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
 
   interface LocaleNamespaceMap {
     /** The workspace browsing region and pick/create flow copy. */
+    'veyrun.vm': keyof typeof vmEn
     workspace: WorkspaceKey
   }
 }
@@ -161,8 +170,53 @@ export const inject = ['contextMenus',
  * @param config - Host-synced navigation configuration.
  */
 export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConfig>): void {
+  if (config.virtualMachines.get()) {
+    ctx.inject(['remote.veyrunVM'], (scope) =>{  mountWorkspace(scope, config) })
+  } else mountWorkspace(ctx, config)
+}
+
+function mountWorkspace(ctx: Context, config: SyncedConfig<WorkspaceNavigationConfig>): void {
   const sessions = ctx.get('sessions') as ISessions
   const workspaces = ctx.get('workspaces') as IWorkspaces
+  const vm = config.virtualMachines.get() ? new VMClient(ctx) : undefined
+  const emptyVMs = createSnapshotStore<VMState>({ items: [], selected: '', busy: false, error: null })
+  if (vm !== undefined) void vm.refresh()
+  const allWorkspaces = workspaces.list
+  let lastWorkspace: WorkspaceSnapshot | undefined
+  let lastVMs: VMState | undefined
+  let projected: WorkspaceSnapshot
+  const managedWorkspaces: HostObservable<WorkspaceSnapshot> = vm === undefined ? allWorkspaces : {
+    getSnapshot: () => {
+      const source = allWorkspaces.getSnapshot(), machines = vm.store.getSnapshot()
+      if (source !== lastWorkspace || machines !== lastVMs) {
+        lastWorkspace = source; lastVMs = machines
+        const ids = new Set(machines.items.map(machine => machine.workspaceId))
+        projected = { ...source, phase: machines.busy && machines.items.length === 0 ? 'pending' : source.phase, items: source.items.filter(item => ids.has(item.workspaceId)) }
+      }
+      return projected
+    },
+    subscribe: (listener) => {
+      const left = allWorkspaces.subscribe(listener), right = vm.store.subscribe(listener)
+      return () => { left(); right() }
+    },
+  }
+  if (vm !== undefined) {
+    ctx.slots.inject('sidebar.brand.name', () => ctx.slots.register({ name: 'sidebar.brand.name', inject: () => ({ name: config.productName.get() ?? 'VMDSH' }) }, VeyrunBrand))
+    ctx.inject(['fileActions'], (scope) => {
+      vm.fileActions = scope.fileActions
+      scope.effect(() => () => { vm.fileActions = undefined })
+    })
+    ctx.inject(['fileDrag'], (scope) => {
+      vm.dragActions = scope.fileDrag.actions
+      scope.effect(() => () => { vm.dragActions = undefined })
+    })
+    ctx.effect(() => ctx.locale.register('veyrun.vm', { en: vmEn, zh: vmZh }), 'veyrun: VM copy')
+    const t = ctx.locale.bind('veyrun.vm')
+    ctx.inject(['sidebarRight', 'sidebarRightTabs'], (scope) =>{  registerVMDesktop(scope, vm) })
+    ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id: 'virtual-machines', order: 15,
+      label: () => t('title'), inject: () => ({ client: vm, hooks: { snapshot: vm.store }, t }),
+    }, VMSettings))
+  }
   // One viewing-store instance, created here as ui-layout does for its layout
   // store: the browser declares the handle, and the UiWorkspace service writes
   // view order through the same instance the renderer hands the browser.
@@ -172,11 +226,20 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
   const rowToast = createSnapshotStore<RowToastState | null>(null)
   let toastSeq = 0
   const notify = (toast: RowToast): void => { rowToast.set({ ...toast, seq: ++toastSeq }) }
+  const navigationWorkspaces = new Proxy(workspaces, { get(target, key) {
+    if (key === 'list') return managedWorkspaces
+    const value: unknown = Reflect.get(target, key, target)
+    if (typeof value === 'function') {
+      const bound: unknown = value.bind(target)
+      return bound
+    }
+    return value
+  } })
   const uiWorkspace = new UiWorkspaceService(
-    ctx, ctx.remote.directoryPicker, workspaces, sessions, viewInstance.actions, notify, config.recentViewLimit,
+    ctx, ctx.remote.directoryPicker, navigationWorkspaces, sessions, viewInstance.actions, notify, config.recentViewLimit, vm !== undefined,
   )
   ctx.slots.provideRoot({
-    hooks: { workspaces: workspaces.list },
+    hooks: { workspaces: managedWorkspaces },
     keyedHooks: {
       workspaceAccess: (workspaceId, action) => action === undefined
         ? undefined
@@ -195,7 +258,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
   // Stable per-surface occupancy sources (the renderer's hook cache keys by
   // source identity): true while the surface's directory-flow hole is filled.
   const flowSource = (hole: DirectoryFlowSlotName): HostObservable<boolean> => ({
-    getSnapshot: () => ctx.slots.entries(hole).length > 0,
+    getSnapshot: () => vm === undefined && ctx.slots.entries(hole).length > 0,
     subscribe: listener => ctx.slots.subscribe(hole, listener),
   })
   const browserFlowSource = flowSource('sidebar.workspaces.directoryFlow')
@@ -206,6 +269,9 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
   const pickerFlowSource = flowSource('conversation.hero.workspace.directoryFlow')
   const factoryFlowSource = flowSource('workspace.picker.directoryFlow')
   const openSession: WorkspaceBrowserInjected['open'] = (sessionId) => {
+    const workspace = managedWorkspaces.getSnapshot().items.find(item => item.sessionIds.includes(sessionId))
+    const machine = vm?.store.getSnapshot().items.find(item => item.workspaceId === workspace?.workspaceId)
+    if (machine !== undefined) vm?.select(machine.id)
     uiWorkspace.openSession(sessionId)
   }
   // Registry-global sets as Sets, rebuilt only when the Workspace snapshot changes.
@@ -387,6 +453,10 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
     },
   }), 'workspace: archive sessions menu action')
   const browserInjected = (): WorkspaceBrowserInjected => ({
+    ...(vm === undefined ? {} : { vm, vmT: ctx.locale.bind('veyrun.vm'), openVMDesktop: () => {
+      const sidebar = ctx.get('sidebarRight')
+      return sidebar === undefined ? false : openVMDesktop(sidebar)
+    } }),
     settleWorkspaceAction: () => { workspaceActionRequest.set(null) },
     // Explicit group actions keep their target; unscoped New Session inherits
     // the current Session Workspace before the recent-Workspace fallback.
@@ -407,11 +477,18 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
     requestAddWorkspace: shortcutControls.add,
     closeAddWorkspace: shortcutControls.closeAdd,
     setDirectoryBusy: shortcutControls.directoryBusy,
-    hooks: { workspaceActionRequest, contextMenuOpener: ctx.contextMenus.opener, directoryFlow: browserFlowSource, hostInfo,
+    hooks: {
+      virtualMachines: vm?.store ?? emptyVMs, workspaceActionRequest,
+      contextMenuOpener: ctx.contextMenus.opener, directoryFlow: browserFlowSource, hostInfo,
       workspaceShortcuts: shortcutControls.state, shortcuts: ctx.shortcuts.catalog },
   })
   const pickerInjected = (directoryFlow: HostObservable<boolean>) => (): WorkspacePickerInjected => ({
     createWorkspace: input => workspaces.create(input),
+    managedVirtualMachines: vm !== undefined,
+    selectVirtualMachine: (workspaceId) => {
+      const machine = vm?.store.getSnapshot().items.find(item => item.workspaceId === workspaceId)
+      if (machine !== undefined) vm?.select(machine.id)
+    },
     hooks: { directoryFlow },
   })
   // Each registration declares its owned children in the same call; slot

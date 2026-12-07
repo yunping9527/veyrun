@@ -100,6 +100,21 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'remoteAccess/follow': 'always-allowed', // every Peer reads its own access snapshot before any policy
 
   // ── owner-only ───────────────────────────────────────────────────────────────
+  'veyrunVM/list': 'owner-only',
+  'veyrunVM/start': 'owner-only',
+  'veyrunVM/stop': 'owner-only',
+  'veyrunVM/create': 'owner-only',
+  'veyrunVM/configure': 'owner-only',
+  'veyrunVM/frame': 'owner-only',
+  'veyrunVM/files': 'owner-only',
+  'veyrunVM/upload': 'owner-only',
+  'veyrunVM/download': 'owner-only',
+  'veyrunVM/input': 'owner-only',
+  'localModels/scan': 'owner-only',
+  'localModels/prepare': 'owner-only',
+  'subscriptionModels/status': 'owner-only',
+  'subscriptionModels/login': 'owner-only',
+  'subscriptionModels/cancelLogin': 'owner-only',
   // No reader role names these, so the conservative class is owner-only. A share's method policy
   // decides whether one installed plugin's method reaches its viewers; this table only decides what
   // the core share roles grant.

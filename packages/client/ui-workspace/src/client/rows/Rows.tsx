@@ -648,6 +648,10 @@ export function SessionNodeItem({
           ? <SessionStatusDots statuses={statuses} />
           : renderSlot('sidebar.session.row.leading', { sessionId: node.id }))}
       </span>
+      {(row.agentPreset === 'standard' || row.agentPreset === 'autonomous') && <span
+        className={clsx(css.modeBadge, row.agentPreset === 'autonomous' && css.autonomousBadge)}
+        title={t(row.agentPreset === 'autonomous' ? 'session.autonomous' : 'session.standard')}
+      >{t(row.agentPreset === 'autonomous' ? 'session.autonomous' : 'session.standard')}</span>}
       <MarqueeText
         ref={titleRef}
         className={css.title}

@@ -9,6 +9,8 @@ English | [中文](README.zh.md)
 
 Desktop product events use the optional [product analytics service](../product-analytics/README.md); ordinary Web interactions are excluded.
 
+Models settings separates **API connection** and **Subscriptions**. The API tab uses one source dropdown for API providers or local models. Opening Models detects Ollama and LM Studio and defaults to local models when available; detection does not load or download a model. Manual refresh and a local API address are available. Saving registers the selected model for the composer. [Local discovery details](../../llm/llm-local/README.md) define detected metadata and limits. API provider cards retain the existing credentials and editor behavior. The subscription panel connects installed Codex/Cursor CLIs, shows redacted readiness, offers their model lists and saves `auto` before login. Both panels stay mounted after first use, retaining unsaved drafts across tab switches. [Subscription provider details](../../llm/llm-subscription/README.md) own execution and authorization semantics.
+
 ## Summary
 
 `dsh-client-ui-settings-models` is the Models settings page of the dsh web client: users configure API keys (stored write-only under the profile's credential reference), edit each provider's model list, and hand-declare custom pi-ai routes, with provider rows and one editor card at a time. The page joins the provider directory, the settings document, and the credential descriptions into one shared snapshot, so a row's state stays consistent across all three. It also walks first-run users through two ordered dialogs — a versioned preview notice and the conditional official-DeepSeek credential step.
@@ -90,6 +92,8 @@ The Models page includes **DeepSeek Account** (`deepseek-account`, **DeepSeek �
 -----
 
 Onboarding groups its title and explanation closely, then separates credential fields and the action row with larger gaps.
+
+Local model display names are shortened independently of inference IDs. The local connection panel saves an editable display name in the provider model profile; context, image input and prepared model IDs retain their detected values.
 
 <a id="understand-the-implementation"></a>
 ## Understand the implementation

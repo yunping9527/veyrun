@@ -1,0 +1,36 @@
+# 基于 DeepSeek Harness 的 VMDSH
+
+[English](README.md) | 中文
+
+VMDSH 的实现使用 [upstream.json](upstream.json) 记录的官方 DeepSeek Harness 源码。桌面版与 Web 版保留 DSH 的界面、主题、会话展示、设置和原生 Agent 运行时。此前的 OpenCode 源码原型停止使用。
+
+VMDSH 启动后直接进入主界面，无需登录 DeepSeek 账号。侧边栏保留标准设置按钮，模型设置分为 API 接入和 Codex/Cursor 订阅接入；API 页签通过来源下拉框选择 API 或本地模型，自动检测 Ollama 和 LM Studio；订阅默认使用 `auto`，登录之前也可以保存偏好。桌面版和 Web 版均停用产品账号菜单、余额通知和账号计费模型，已有凭据和会话数据保留。
+
+## 开发启动
+
+使用根目录清单要求的 Node.js 版本和固定的 pnpm 版本：
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run veyrun:desktop
+# Or the shared Web application:
+pnpm run veyrun:web
+```
+
+启动命令编译开发产物，不生成安装包。成功构建后，可添加 `--skip-build` 复用产物。开发数据保存在 `.local/veyrun/`，不会采用已安装 DSH 的账号和会话目录；设置 `VEYRUN_HOME` 可明确指定其他数据目录。发布安装包继续使用远程 CI 构建。
+
+## 虚拟机任务
+
+在侧边栏选择虚拟机后，新建标准模式或全自主模式会话。两种模式均可在该虚拟机内使用 root 命令、持续终端、浏览器、桌面可访问性、截图和键鼠操作。设置支持硬件管理和从定制镜像创建虚拟机。界面停用本机文件夹和权限选择。虚拟机任务通过 VMDSH 桌面端或 Web 使用；上游 SDK 配置仍保留 DSH 的宿主机工具。任务恢复、运行依赖和限制见[虚拟机服务说明](../packages/computer-use/veyrun-vm/README.zh.md)。
+
+开发时可通过 `VEYRUN_VM_DATA_DIR` 或已忽略的 `.local/veyrun/vm-runtime.json` 复用已有虚拟机数据。同一数据目录只能由一个后端运行；运行时接入现有 QEMU 进程，不复制磁盘。在替换验收前保留原应用和数据，[实施计划](plan.md) 记录待完成的发布工作。
+
+上游代码保留仓库根目录的 MIT 许可证。本目录新增的自有代码采用 [Veyrun 非商业许可证](LICENSE)。
+
+## 远程控制
+
+会话行通过蓝色的 **标准** 与紫色的 **全自主** 标签区分模式。远程控制使用固定版本的官方 Agents Anywhere Bridge，按[接入说明](../integrations/agents-anywhere/README.zh.md)构建后，通过桌面版插件管理器安装。每台安装设备连接自己的账号，凭据、Connector 状态和设备历史不进入仓库。
+
+## 产品名称与安装包
+
+通过 `VEYRUN_PRODUCT_NAME` 自定义界面和桌面产品名称，`VEYRUN_ARTIFACT_NAME` 设置小写安装包文件名前缀，默认分别为 `VMDSH`、`vmdsh`。改名保持数据身份与目录不变。开发预览与正式包使用同一张 macOS Dock 图标。源码及开发预览使用 Electron，正式安装包必须在远程 CI 构建。上游 DSH 打包流程依赖其 runner 和签名设施，不能直接当作旧 Veyrun 的预览发布流水线使用。此源码分支尚未验收包含虚拟机镜像与 QEMU 的独立安装包。开发仍指向旧 `.local/data` 时必须保留该数据。

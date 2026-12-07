@@ -1,0 +1,66 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`autonomous mode persists continuation above a progress answer and finishes explicitly 1`] = `
+[
+  {
+    "source": "user",
+    "text": "Complete this guest task.",
+    "type": "user/message",
+  },
+  {
+    "source": "assistant",
+    "text": "I will inspect the guest.",
+    "type": "assistant/message",
+  },
+  {
+    "source": "veyrun-autonomy",
+    "text": "This autonomous task is still active. Continue inspecting and executing toward the original request. A progress reply does not complete the task. Call vm_task complete only after verifying completion; call wait_login only for human account assistance.",
+    "type": "user/message",
+  },
+  {
+    "source": "assistant",
+    "text": "",
+    "type": "assistant/message",
+  },
+  {
+    "source": "assistant",
+    "text": "",
+    "type": "assistant/message",
+  },
+  {
+    "source": "assistant",
+    "text": "Verified root inside the VM.",
+    "type": "assistant/message",
+  },
+]
+`;
+
+exports[`pauses immediately on truncated output without injecting repeated continuation:  1`] = `
+{
+  "checkpoint": {
+    "continuations": 0,
+    "detail": "The model exhausted its output or context capacity before completing the response. Check the local model context and output settings, then send a follow-up to resume.",
+    "noProgress": 0,
+    "phase": "stalled",
+    "recent": [],
+  },
+  "messages": [
+    "user",
+  ],
+}
+`;
+
+exports[`pauses immediately on truncated output without injecting repeated continuation: partial answer 1`] = `
+{
+  "checkpoint": {
+    "continuations": 0,
+    "detail": "The model exhausted its output or context capacity before completing the response. Check the local model context and output settings, then send a follow-up to resume.",
+    "noProgress": 0,
+    "phase": "stalled",
+    "recent": [],
+  },
+  "messages": [
+    "user",
+  ],
+}
+`;

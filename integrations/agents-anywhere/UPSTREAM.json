@@ -1,0 +1,13 @@
+{
+  "repository": "https://github.com/anywhere-labs/Agents-Anywhere",
+  "revision": "ddc35ffa7157255b8a8334c03c91b0f0bbd71d43",
+  "paths": [
+    "dsh-bridge-next",
+    "connector"
+  ],
+  "license": "Apache-2.0",
+  "localChanges": [
+    "Build configuration: npm scripts and dependency lockfile.",
+    "Normalize trailing blank lines; upstream runtime behavior unchanged."
+  ]
+}

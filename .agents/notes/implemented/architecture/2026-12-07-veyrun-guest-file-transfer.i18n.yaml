@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-12-07-veyrun-guest-file-transfer.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-12-07-veyrun-guest-file-transfer.md
+/agent-note-veyrun-guest-file-transfer:
+  en: 6ae299124171cd69
+  zh: f0146fbda3d3e9f4
+/agent-note-veyrun-guest-file-transfer/problem:
+  en: 2e5a82e761da6bf1
+  zh: ef80d9c21ccff9eb
+/agent-note-veyrun-guest-file-transfer/decision:
+  en: 0cce39867695e9e3
+  zh: 6eb34f494d7ce9d0
+/agent-note-veyrun-guest-file-transfer/alternatives-considered:
+  en: bf0d8bcade6e602d
+  zh: 8c076874401a0326
+/agent-note-veyrun-guest-file-transfer/consequences:
+  en: 51e1b0acd2676ba2
+  zh: 7a1f4f76e95826a0

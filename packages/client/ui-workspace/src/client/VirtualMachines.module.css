@@ -1,0 +1,46 @@
+.toolbar { padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.choice { display: block; flex: 1; min-width: 0; }
+.choiceButton { width: 100%; min-width: 0; justify-content: space-between; gap: 12px; }
+.choiceButton span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.settings { container-type: inline-size; display: flex; flex-direction: column; gap: 16px; color: var(--dsw-alias-label-primary); }
+.settings h2, .settings h3 { margin: 0; font-size: 14px; font-weight: 500; }
+.card { padding: 16px; display: flex; flex-direction: column; gap: 12px; border-radius: var(--dsw-radius-lg); background: var(--dsw-alias-interactive-bg-hover); }
+.inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.inline h2, .inline h3 { flex: 1; }
+.hint { color: var(--dsw-alias-label-tertiary); font-size: 12px; margin: 0; }
+.ready { color: var(--dsw-alias-state-success-primary); font-size: 12px; }
+.error { color: var(--dsw-alias-state-error-primary); font-size: 12px; overflow-wrap: anywhere; }
+.hardware { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.settings label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; min-width: 0; }
+.settings input, .inline input { min-width: 0; width: 100%; box-sizing: border-box; border: 0.5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-sm); background: var(--dsw-alias-bg-layer-2); color: inherit; padding: 8px 10px; font: inherit; }
+.inline input { flex: 1; }
+.desktopModal { width: min(1100px,calc(100vw - 32px)); max-width: calc(100vw - 32px); }
+.desktopPane { height: 100%; min-height: 0; min-width: 0; display: flex; flex-direction: column; color: var(--dsw-alias-label-primary); }
+.desktop { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: 12px; }
+.screenStage { flex: 1; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--dsw-alias-bg-layer-2); }
+.screen { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+.desktopControls { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px; }
+.desktopError { display: flex; gap: 8px; align-items: center; padding: 0 12px; }
+.desktopError .error { flex: 1; }
+.desktopEmpty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; color: var(--dsw-alias-label-tertiary); font-size: 13px; overflow-wrap: anywhere; text-align: center; }
+.desktopModal .desktop { min-height: min(500px, 65dvh); }
+.desktopModal .screenStage { flex: auto; }
+.desktopModal .screen { height: auto; max-height: 60dvh; }
+.desktopModal .desktopControls { padding: 0; }
+@container (max-width: 420px) { .hardware { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .hardware { grid-template-columns: 1fr; } .toolbar { padding: 8px; } }
+
+.desktopModal { max-height: 100%; overflow-y: auto; --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2); --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2); }
+
+.files { display: flex; flex-direction: column; min-width: 0; gap: 8px; font-size: 13px; }
+.filePath { display: flex; gap: 6px; align-items: center; }
+.filePath input { flex: 1; min-width: 0; border: 0.5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-sm); background: var(--dsw-alias-bg-layer-2); color: inherit; padding: 6px 8px; font: inherit; }
+.fileList { max-height: min(24dvh, 220px); overflow-y: auto; min-width: 0; --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2); --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2); }
+.fileRow { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.fileName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; justify-content: flex-start; }
+.fileName span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.exportRow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.exportRow p { width: 100%; }
+.download { color: var(--dsw-alias-label-secondary); overflow-wrap: anywhere; font-size: 12px; }
+.dragFile { cursor: grab; }
+.desktopControls { max-height: 50%; overflow-y: auto; flex-shrink: 0; }

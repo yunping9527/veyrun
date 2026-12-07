@@ -17,6 +17,7 @@ import { DeepSeekHarness } from '@deepseek-ai/dsh-sdk-client'
 import { expect, it, type TestContext } from 'vitest'
 import { profileEnvironment } from './fixtures/profile-environment.ts'
 import { messagesResponse } from './fixtures/messages-response.ts'
+import { parityExceptions, teamParityExceptions } from './parity-exceptions.ts'
 import { assertParity, compareEntries, compareOrder, type ParityDifference } from './parity.ts'
 
 const repo = fileURLToPath(new URL('../../../../../', import.meta.url))
@@ -56,7 +57,7 @@ function texts(messages: unknown): string[] {
  */
 function skillCatalog(messages: unknown): Map<string, string> {
   const catalog = texts(messages).map(text => /<available_skills>\n([^]*?)<\/available_skills>/.exec(text)).find(match => match !== null)
-  if (catalog === undefined) throw new Error('The first model request carries no skill catalog')
+  if (catalog === undefined) return new Map()
   return new Map([...catalog[1]!.matchAll(/^- `([^`]+)`: (.*)$/gm)].map(([, name, description]) => [name!, description!]))
 }
 
@@ -98,8 +99,8 @@ function differences(sdk: Inventory, desktop: Inventory): ParityDifference[] {
   ]
 }
 
-function assertContextParity(sdk: Inventory, desktop: Inventory): void {
-  assertParity(runtimeLayers, differences(sdk, desktop))
+function assertContextParity(sdk: Inventory, desktop: Inventory, team = false): void {
+  assertParity(runtimeLayers, differences(sdk, desktop), [...parityExceptions, ...team ? teamParityExceptions : []])
 }
 
 async function fixture(test: TestContext) {
@@ -163,7 +164,8 @@ async function fixture(test: TestContext) {
       // rows that switch on that name and reach the model read DSH_PRIMARY_RUNTIME, which both sides leave empty.
       const child = execa(process.execPath, [join(repo, 'apps/cli/lib/bin.js'), '--profile', 'web',
         '--patch', patch, '--host', '127.0.0.1', '--port', '0', '--no-open'], {
-        cwd, env: { ...env, DSH_HOME: join(cwd, 'home') }, extendEnv: false,
+        cwd, env: { ...env, DSH_HOME: join(cwd, 'home'),
+          VEYRUN_VM_DATA_DIR: join(cwd, 'vm-data'), VEYRUN_VM_WORKSPACE_DIR: join(cwd, 'vm-workspaces') }, extendEnv: false,
         ipc: true, stdin: 'ignore', reject: false, cancelSignal: test.signal, forceKillAfterDelay: 10_000,
       })
       let stdout = ''
@@ -217,7 +219,7 @@ it('compares the shipped model context and permits explicit opt-out', async (tes
   expect(names(sdk)).toContain('plugin_manager')
   const optOut = await collect('sdk', [{ id: 'tool-plugin-manager', disabled: true }])
   expect(names(optOut)).not.toContain('plugin_manager')
-  expect(() => { assertContextParity(optOut, desktop) }).toThrow('tool plugin_manager (desktop only)')
+  expect(() => { assertContextParity(optOut, desktop) }).toThrow('tool plugin_manager (sdk only)')
 })
 
 it('compares the shipped top-level Agent context with Team on', async (test) => {
@@ -225,14 +227,15 @@ it('compares the shipped top-level Agent context with Team on', async (test) => 
   const team = [{ id: 'agent-team', config: { maxTasks: 256, defaultEnabled: true } }]
   const sdk = await collect('sdk', team)
   const desktop = await collect('desktop', team)
-  for (const side of [sdk, desktop]) expect(names(side)).toEqual(expect.arrayContaining(['team_task_create', 'team_task_list']))
-  assertContextParity(sdk, desktop)
+  expect(names(sdk)).toEqual(expect.arrayContaining(['team_task_create', 'team_task_list']))
+  expect(names(desktop)).toEqual(['todo_write', 'vm_computer', 'vm_shell', 'vm_task', 'vm_terminal'])
+  assertContextParity(sdk, desktop, true)
 })
 
 it('detects missing shared tools', async (test) => {
   const collect = await fixture(test)
   const desktop = await collect('desktop')
-  for (const [id, tool] of [['present', 'present'], ['tool-ask-user', 'ask_user_question'], ['tool-schedule', 'schedule_create']]) {
+  for (const [id, tool] of [['tool-todo', 'todo_write']]) {
     const missing = await collect('sdk', [{ id, disabled: true }])
     expect(() => { assertContextParity(missing, desktop) }).toThrow(`tool ${tool} (desktop only)`)
   }

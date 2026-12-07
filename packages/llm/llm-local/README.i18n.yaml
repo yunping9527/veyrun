@@ -1,0 +1,40 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/llm/llm-local/README.md
+/:
+  en: 830e264f1486a736
+  zh: 6b5e90fededbd7d2
+/deepseek-ai-dsh-llm-local:
+  en: 8fbba3090a083adc
+  zh: 72d3f9beb807707f
+/deepseek-ai-dsh-llm-local/summary:
+  en: e7fd3e0c2c7ee4f3
+  zh: 5f6392f7788f6c2f
+/deepseek-ai-dsh-llm-local/table-of-contents:
+  en: af856ba79fe31b8e
+  zh: e89fc8a73802932c
+/deepseek-ai-dsh-llm-local/use-this-package:
+  en: b94a422ab0af2d4e
+  zh: 8d43b7f60c03cd39
+/deepseek-ai-dsh-llm-local/model-experience:
+  en: 215e7ba838619b7b
+  zh: 215e7ba838619b7b
+/deepseek-ai-dsh-llm-local/model-experience/local-inference-configuration:
+  en: 72f3319f90765b15
+  zh: 72f3319f90765b15
+/deepseek-ai-dsh-llm-local/model-experience/local-inference-configuration/what-the-model-sees:
+  en: b31f6811e0de2e46
+  zh: 056378171c70f701
+/deepseek-ai-dsh-llm-local/model-experience/local-inference-configuration/token-effect:
+  en: 73cc5af0367b57bc
+  zh: 5e9b26ff52d6e45c
+/deepseek-ai-dsh-llm-local/model-experience/local-inference-configuration/kv-cache-effect:
+  en: 2c05bd95267c1054
+  zh: 63f45b84fc62423e
+/deepseek-ai-dsh-llm-local/known-limitations-and-deferred-work:
+  en: 468f4ff7f7ae4288
+  zh: 07b7c7d7a779b2ed
+/deepseek-ai-dsh-llm-local/known-limitations-and-deferred-work/dev-note:
+  en: b7fbf1f393752f9b
+  zh: b8d69bf9b08860ee

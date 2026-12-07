@@ -43,7 +43,8 @@
     "lib/types/**/*.d.ts",
     "lib/types/**/*.d.ts.map",
     "lib/**/*.js.map",
-    "src"
+    "src",
+    "presets/autonomous.patch.yml"
   ],
   "license": "MIT",
   "dsh": {
@@ -51,9 +52,7 @@
       "patch": [
         "./cordis.patch.yml",
         "./presets/standard.patch.yml",
-        "./presets/ptc.patch.yml",
-        "./presets/minimal.patch.yml",
-        "./presets/cordis.patch.yml"
+        "./presets/autonomous.patch.yml"
       ]
     }
   },
@@ -221,7 +220,10 @@
     "@deepseek-ai/dsh-client-ui-react": "workspace:*",
     "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
     "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-dockkit": "workspace:*"
+    "@deepseek-ai/dsh-client-ui-dockkit": "workspace:*",
+    "@deepseek-ai/dsh-llm-subscription": "workspace:*",
+    "@deepseek-ai/dsh-llm-local": "workspace:*",
+    "@deepseek-ai/dsh-veyrun-vm": "workspace:*"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "workspace:~",

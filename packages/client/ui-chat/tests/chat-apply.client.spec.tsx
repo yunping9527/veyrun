@@ -67,7 +67,7 @@ async function bench() {
   runtime.ctx.provide('sidebarRight', { openResource: vi.fn(), openTab: vi.fn() } as never)
   runtime.ctx.provide('sidebarRightTabs', {
     register: vi.fn(() => () => {}),
-    get: vi.fn(() => ({})),
+    get: vi.fn(() => ({})), guide: () => [{ kind: 'browser' }],
     subscribe: vi.fn(() => () => {}),
   } as never)
   runtime.ctx.provide('resources', { register: vi.fn(() => () => {}) } as never)

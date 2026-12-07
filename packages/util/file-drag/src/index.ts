@@ -18,10 +18,38 @@ export interface DragFileName {
   readonly outputExtension?: string | undefined
 }
 
+/** Relative file bytes or an explicit empty directory, including the root path ''. */
+export interface DragDirectoryEntry { readonly path: string; readonly bytes: Uint8Array | null }
+
+/** Validate directory trees at the desktop IPC boundary before writing temporary files.
+ * @param value - untrusted renderer directory payload.
+ * @returns validated tree or throws before any file is written.
+ */
+export function dragDirectoryEntries(value: unknown): readonly DragDirectoryEntry[] {
+  if (!Array.isArray(value) || value.length === 0 || value.length > 10000) throw new Error('Invalid directory tree')
+  const seen = new Map<string, boolean>()
+  let total = 0
+  return value.map((item: unknown) => {
+    if (typeof item !== 'object' || item === null || !('path' in item) || typeof item.path !== 'string'
+      || !('bytes' in item) || (item.bytes !== null && !(item.bytes instanceof Uint8Array))) throw new Error('Invalid directory entry')
+    const parts = item.path.split('/')
+    if (item.path !== '' && parts.some(part => part === '' || part === '.' || part === '..'
+      || /[<>:"\\|?*\x00-\x1f]/u.test(part) || /[. ]$/u.test(part)
+      || /^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/iu.test(part))) throw new Error('Unsupported directory filename')
+    if (seen.has(item.path) || (item.path !== '' && seen.get(parts.slice(0, -1).join('/')) !== true)
+      || (item.path === '' && item.bytes !== null)) throw new Error('Invalid directory structure')
+    total += item.bytes?.byteLength ?? 0
+    if (total > 64 * 1024 * 1024) throw new Error('Directory exceeds the transfer size limit')
+    seen.set(item.path, item.bytes === null)
+    return { path: item.path, bytes: item.bytes }
+  })
+}
+
 /** Native preparation copies bytes or asks the Host to authorize borrowing a resource. */
 export type DesktopFileSource = DragFileName & (
   | { readonly kind: 'bytes'; readonly bytes: Uint8Array }
   | { readonly kind: 'resource'; readonly address: string; readonly sha256?: string; readonly size?: number }
+  | { readonly kind: 'directory'; readonly entries: readonly DragDirectoryEntry[] }
 )
 
 /** Native file operations; no request accepts a raw renderer filesystem path. */

@@ -97,6 +97,15 @@
     },
     {
       "path": "../../web/web"
+    },
+    {
+      "path": "../../llm/llm-subscription"
+    },
+    {
+      "path": "../../llm/llm-local"
+    },
+    {
+      "path": "../../computer-use/veyrun-vm"
     }
   ]
 }

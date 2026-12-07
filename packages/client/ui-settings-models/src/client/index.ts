@@ -18,6 +18,8 @@ import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 // Type-only: pulls the ctx.remote merge and the forwarded-event key face
 // (settings/credentials invalidations ride the allowlist) into this program.
 import type {} from '@deepseek-ai/dsh-api-remotes/client'
+import { LocalModelsPage } from './local-models.ts'
+import { SubscriptionPage } from './subscriptions.ts'
 import { ModelsSection } from './ModelsSection.tsx'
 import type { ModelsSectionInjected } from './ModelsSection.tsx'
 import { DeepSeekOnboardingDialog } from './DeepSeekOnboardingDialog.tsx'
@@ -71,7 +73,7 @@ export function refreshIfLoaded(controller: ModelsSettingsStore): void {
  */
 export const inject = [
   'slots', 'locale', 'remote', 'remote.credentials', 'remote.llm', 'remote.settings', 'remote.models',
-  'configForms', 'settingsSchema',
+  'configForms', 'settingsSchema', 'remote.subscriptionModels', 'remote.localModels',
 ]
 
 /**
@@ -94,13 +96,16 @@ export function apply(ctx: ClientContext, config: SyncedConfig<ModelsConfig>): v
   // Bound once here, where the Remote namespaces are declared in this plugin's
   // own `inject`; the cards receive callbacks and never a context.
   const operations = createModelsOperations(ctx)
+  const subscriptions = new SubscriptionPage(ctx, operations)
+  const localModels = new LocalModelsPage(ctx, operations)
   const controller = new ModelsSettingsStore(ctx, schema, ctx.configForms.describe())
   // Registration-time text (the nav label thunk) and the inject faces share
   // one bound translate; copy freshness rides the locale revision.
   const t = ctx.locale.bind(NS) as ModelsSectionInjected['t']
   const injected = (): ModelsSectionInjected => ({
     controller,
-    hooks: { snapshot: controller.store },
+    subscriptions, localModels,
+    hooks: { snapshot: controller.store, subscriptions: subscriptions.store, localModels: localModels.store },
     operations,
     schema,
     t,

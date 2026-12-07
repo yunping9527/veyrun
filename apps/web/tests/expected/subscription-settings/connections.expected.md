@@ -1,0 +1,33 @@
+- dialog "设置":
+  - text: 设置
+  - navigation:
+    - button "通用设置"
+    - button "模型"
+    - button "插件管理"
+    - button "虚拟机"
+    - button "Agent 预设"
+    - button "远程连接"
+  - button "打开配置文件"
+  - button "关闭"
+  - heading "模型" [level=2]
+  - tablist "接入方式":
+    - tab "API 接入"
+    - tab "订阅接入" [selected]
+  - tabpanel "订阅接入":
+    - paragraph: 连接本机 Codex 或 Cursor CLI，使用已有订阅额度，无需填写 API 密钥
+    - text: Codex
+    - status: 未登录
+    - button "重新检测"
+    - paragraph: Codex 使用独立的订阅登录，不需要登录 DSH 账号
+    - button "登录"
+    - text: 模型
+    - button "模型": auto（工具默认）
+    - text: 已保存
+    - button "保存"
+    - text: Cursor
+    - status: 已连接
+    - button "重新检测"
+    - paragraph: 优先使用本机 Cursor CLI 的登录态；桌面端与 CLI 可能需要分别登录
+    - text: 模型
+    - button "模型": auto（工具默认）
+    - button "保存"

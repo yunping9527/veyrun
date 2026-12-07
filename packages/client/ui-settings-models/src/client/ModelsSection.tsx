@@ -23,13 +23,17 @@
  * post-apply reload.
  */
 
-import { useCallback, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Button, IconPlusOutlineRegular, Modal, SegmentedControl } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { LlmNativeAuth, SettingsNamespaceView } from '@deepseek-ai/dsh-api-remotes/client'
 // Type-only: pulls this package's SlotMap merge (the two Models child slots).
 import type {} from './slot-contract.ts'
+import { LocalModelsPanel } from './LocalModelsPanel.tsx'
+import type { LocalModelsPage } from './local-models.ts'
+import { SubscriptionPanel } from './SubscriptionPanel.tsx'
+import type { SubscriptionPage } from './subscriptions.ts'
 import { CustomProviderCard } from './CustomProviderCard.tsx'
 import { deriveKeyRef, PI_AI_ADAPTER_NS, PI_AI_PROFILE_PATH, protocolChoices, providerUsable, reasoningLevelChoices } from './store.ts'
 import type { ModelsSettingsStore, ProviderRow } from './store.ts'
@@ -37,15 +41,21 @@ import type { ModelsOperations } from './operations.ts'
 import type { SettingsSchemaOperations } from './schema-operations.ts'
 import { ProviderEditor, type ProviderEditorProps } from './ProviderEditor.tsx'
 import type { en } from './locales.ts'
+import { ModelSelect } from './ModelSelect.tsx'
+import { savedLocalNames } from './model-name.ts'
 import styles from './ModelsSection.module.css'
 
 /** Injected dependencies of {@link ModelsSection} (slot `inject`). */
 export interface ModelsSectionInjected {
   /** The page store (loaded on mount, refreshed on pushed invalidations). */
+  subscriptions: SubscriptionPage
+  localModels: LocalModelsPage
   controller: ModelsSettingsStore
   hooks: {
     /** Page snapshot bound by the UI renderer as useSnapshot. */
     snapshot: ModelsSettingsStore['store']
+    subscriptions: SubscriptionPage['store']
+    localModels: LocalModelsPage['store']
   }
   /** The Host operations the section and its cards invoke. */
   operations: ModelsOperations
@@ -283,12 +293,69 @@ export function providerCopy(template: string, target: ProviderIdentity): string
  * @returns the section, or null while the shell has not injected yet.
  */
 export function ModelsSection(props: ModelsSectionProps): ReactNode {
-  const { controller, useSnapshot, operations, schema, t, renderSlot } = props
+  const { controller, useSnapshot, useSubscriptions, subscriptions, localModels, useLocalModels, operations, schema, t, renderSlot } = props
   if (
     controller === undefined || useSnapshot === undefined || operations === undefined
-    || schema === undefined || t === undefined
+    || schema === undefined || t === undefined || subscriptions === undefined || useSubscriptions === undefined
+    || localModels === undefined || useLocalModels === undefined
   ) return null
-  return <Loaded injected={{ controller, useSnapshot, operations, schema, t }} renderSlot={renderSlot} />
+  return <ConnectionModes
+    injected={{ controller, useSnapshot, useSubscriptions, subscriptions, localModels, useLocalModels, operations, schema, t }}
+    renderSlot={renderSlot}
+  />
+}
+
+function ConnectionModes({ injected, renderSlot }: { injected: ModelsSectionFace; renderSlot: ModelsRenderSlot }): ReactNode {
+  const [mode, setMode] = useState<'api' | 'subscription'>('api')
+  const [visited, setVisited] = useState(false)
+  const [source, setSource] = useState<'api' | 'local'>(() => {
+    const local = injected.localModels.store.getSnapshot()
+    return local.phase === 'ready' && !local.servers.some(server => server.models.length > 0) ? 'api' : 'local'
+  })
+  const [sourceChosen, setSourceChosen] = useState(false)
+  const id = useId()
+  const models = injected.useSnapshot(value => value)
+  const subscription = injected.useSubscriptions(value => value)
+  const local = injected.useLocalModels(value => value)
+  useEffect(() => { injected.localModels.load() }, [injected.localModels])
+  useEffect(() => {
+    if (sourceChosen || local.phase === 'idle' || local.phase === 'loading') return
+    setSource(local.servers.some(server => server.models.length > 0) ? 'local' : 'api')
+  }, [sourceChosen, local.servers, local.phase])
+  const localSaved = useCallback(() => { void injected.controller.load() }, [injected.controller])
+  const { t } = injected
+  const changeMode = useCallback((next: 'api' | 'subscription'): void => {
+    setMode(next)
+    if (next === 'subscription') setVisited(true)
+  }, [])
+  if (models.status === 'idle') void injected.controller.load()
+  const changeSource = useCallback((value: string) => {
+    if (value === 'api' || value === 'local') { setSource(value); setSourceChosen(true) }
+  }, [])
+  return <div className={styles['section']}>
+    <h2 className={styles['title']}>{t('title')}</h2>
+    <SegmentedControl id={id} label={t('connectionMode')} value={mode} options={[
+      { value: 'api', label: t('apiConnection') },
+      { value: 'subscription', label: t('subscriptionConnection') },
+    ]} onChange={changeMode} />
+    <div role="tabpanel" id={`${id}-api-panel`} aria-labelledby={`${id}-api`} hidden={mode !== 'api'}>
+      <div className={styles['section']}>
+        <label className={styles['field']} htmlFor={`${id}-source`}>
+          <span className={styles['fieldLabel']}>{t('modelSource')}</span>
+          <ModelSelect id={`${id}-source`} label={t('modelSource')} value={source}
+            options={[{ value: 'api', label: t('sourceApi') }, { value: 'local', label: t('localModels') }]}
+            onChange={changeSource} />
+        </label>
+        <div hidden={source !== 'local'}>
+          <LocalModelsPanel page={injected.localModels} state={local} savedNames={savedLocalNames(models.namespaces.get('llm-pi-ai')?.value)} writable={models.writable} onSaved={localSaved} t={t} />
+        </div>
+        <div hidden={source !== 'api'}><Loaded injected={injected} renderSlot={renderSlot} /></div>
+      </div>
+    </div>
+    <div role="tabpanel" id={`${id}-subscription-panel`} aria-labelledby={`${id}-subscription`} hidden={mode !== 'subscription'}>
+      {visited && <SubscriptionPanel page={injected.subscriptions} state={subscription} models={models} t={t} />}
+    </div>
+  </div>
 }
 
 function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderSlot: ModelsRenderSlot }): ReactNode {
@@ -461,7 +528,6 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
   if (!hasReadySnapshot && state.status !== 'ready') {
     return (
       <div className={styles['section']}>
-        <h2 className={styles['title']}>{t('title')}</h2>
         <p className={styles['intro']}>{t('intro')}</p>
       </div>
     )
@@ -470,7 +536,6 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
   return (
     <div className={styles['section']}>
       <div className={styles['sectionHeader']}>
-        <h2 className={styles['title']}>{t('title')}</h2>
         <p className={styles['intro']}>{t('intro')}</p>
       </div>
       {!state.writable && state.status === 'ready' ? <p className={styles['notice']}>{t('readOnly')}</p> : null}

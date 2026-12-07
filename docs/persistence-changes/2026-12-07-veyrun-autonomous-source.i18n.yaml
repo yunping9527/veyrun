@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for 2026-12-07-veyrun-autonomous-source.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-12-07-veyrun-autonomous-source.md
+/:
+  en: 3d5a424ae7d7e46b
+  zh: c22a8e4a62d8cc1a
+/2026-12-07-veyrun-autonomous-source:
+  en: 2fd6d86cc769e4a4
+  zh: 6efc6e879464b297
+/2026-12-07-veyrun-autonomous-source/summary:
+  en: 329b0ee670391c0a
+  zh: d9072792b753a307
+/2026-12-07-veyrun-autonomous-source/table-of-contents:
+  en: 6cf314a069ceb451
+  zh: 9adff678e9ecab3b
+/2026-12-07-veyrun-autonomous-source/declaration:
+  en: 6907136f28e48c90
+  zh: 02f8298485f3d8e7
+/2026-12-07-veyrun-autonomous-source/compatibility:
+  en: 93d3ef7c5747a893
+  zh: b3221c769f17391b
+/2026-12-07-veyrun-autonomous-source/verification:
+  en: 6af2df07d207a575
+  zh: 628d181f53d38c78
+/2026-12-07-veyrun-autonomous-source/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

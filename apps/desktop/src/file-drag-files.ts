@@ -1,8 +1,8 @@
 /** Application-owned temporary exports and authorized borrowed files for native dragging. */
 import { randomUUID } from 'node:crypto'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { resolveDragFileName, type DragFileName, type FileDragHandle } from '@deepseek-ai/dsh-util-file-drag'
+import { dragDirectoryEntries, resolveDragFileName, type DragDirectoryEntry, type DragFileName, type FileDragHandle } from '@deepseek-ai/dsh-util-file-drag'
 
 // Aggregate temporary bytes, including incomplete writes and failed removals.
 const MAX_TOTAL_DRAG_FILE_BYTES = 64 * 1024 * 1024
@@ -39,6 +39,38 @@ export class DragFiles {
     this.pending.add(operation)
     void operation.then(() => { this.pending.delete(operation) }, () => { this.pending.delete(operation) })
     return operation
+  }
+
+  /** Stage a real folder for native dragging, including nested and empty directories. */
+  prepareDirectory(input: readonly DragDirectoryEntry[], naming: DragFileName): Promise<FileDragHandle> {
+    const entries = dragDirectoryEntries(input)
+    const size = entries.reduce((sum, item) => sum + (item.bytes?.byteLength ?? 0), 0)
+    if (this.disposed || size > MAX_TOTAL_DRAG_FILE_BYTES - this.stagedBytes) return Promise.reject(new Error('File drag temporary storage unavailable'))
+    this.stagedBytes += size
+    const operation = this.writeDirectory(entries, resolveDragFileName({ name: naming.name, mediaType: 'inode/directory' }), size)
+    this.pending.add(operation)
+    void operation.then(() => { this.pending.delete(operation) }, () => { this.pending.delete(operation) })
+    return operation
+  }
+
+  private async writeDirectory(entries: readonly DragDirectoryEntry[], name: string, bytes: number): Promise<FileDragHandle> {
+    let directory: string
+    try { directory = await mkdtemp(join(this.temporaryDirectory, 'dsh-file-drag-')) }
+    catch (error) { this.stagedBytes -= bytes; throw error }
+    const handle = randomUUID() as FileDragHandle
+    const file: DragFile = { directory, path: join(directory, name), bytes, used: false, ready: false }
+    this.files.set(handle, file)
+    try {
+      for (const entry of entries) {
+        if (this.disposed) throw new Error('File transfer closed')
+        const target = join(file.path, entry.path)
+        if (entry.bytes === null) await mkdir(target, { mode: 0o700 })
+        else await writeFile(target, entry.bytes, { flag: 'wx', mode: 0o600 })
+      }
+      if (this.disposed) throw new Error('File transfer closed')
+      file.ready = true
+      return handle
+    } catch (error) { await this.remove(handle, file); throw error }
   }
 
   private async write(bytes: Uint8Array, name: string): Promise<FileDragHandle> {

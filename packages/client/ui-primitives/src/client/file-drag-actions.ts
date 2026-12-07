@@ -1,10 +1,11 @@
 /** Stable file preparation callbacks supplied by a transfer-owning plugin. */
-import type { DragFileName } from '@deepseek-ai/dsh-util-file-drag'
+import type { DragDirectoryEntry, DragFileName } from '@deepseek-ai/dsh-util-file-drag'
 
 /** Content source and optional Host-verifiable identity of its unmodified local original. */
 export type FileDragSource = DragFileName & { readonly resourceAddress?: string | undefined } & (
   | { readonly kind: 'blob'; readonly blob: Blob }
   | { readonly kind: 'url'; readonly url: string }
+  | { readonly kind: 'directory'; readonly entries: readonly DragDirectoryEntry[]; readonly blob: Blob }
 )
 
 /** Prepared operation; release cancels unused resources without ending an active browser transfer. */

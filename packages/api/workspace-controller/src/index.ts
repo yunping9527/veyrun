@@ -1,5 +1,6 @@
 /** Host Workspace Remote owner: explicit commands and reconnect-safe state. */
 
+import path from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
@@ -37,6 +38,8 @@ export { DirectoryPickerController } from './directory-picker.ts'
 
 /** First-use directory policy for the Host account. */
 export interface Config {
+  /** Managed workspace marker root; disables host directory adoption. */
+  managedDirectory?: string
   /** Override the system Documents directory with a fully qualified path. */
   documentsDirectory?: string
   /** Maximum duration of the operating system's Documents lookup. */
@@ -58,6 +61,7 @@ export class WorkspaceController extends TypertRemoteService {
   static inject = ['remoteAccess', 'typert', 'workspaceRegistry']
 
   static Config: z<Config, ResolvedConfig> = z.object({
+    managedDirectory: z.string(),
     documentsDirectory: z.string(),
     documentsLookupTimeoutMs: z.natural().min(1).default(10_000),
   })
@@ -91,6 +95,7 @@ export class WorkspaceController extends TypertRemoteService {
    */
   @Remote('create')
   create(request: WorkspaceCreateRequest): Promise<WorkspaceCreateValue> {
+    if (this.config.managedDirectory !== undefined) throw new Error('Create a virtual machine in Settings instead of selecting a host folder.')
     return this.commands.create(request)
   }
 
@@ -104,6 +109,11 @@ export class WorkspaceController extends TypertRemoteService {
    */
   @Remote('initializeDefault')
   async initializeDefault(signal: AbortSignal): Promise<WorkspaceValue | undefined> {
+    if (this.config.managedDirectory !== undefined) {
+      const root = path.resolve(this.config.managedDirectory)
+      const managed = this.ctx.workspaceRegistry.list().find(workspace => path.dirname(workspace.path) === root)
+      return managed === undefined ? undefined : { workspace: workspaceView(managed) }
+    }
     const workspace = await this.ctx.workspaceRegistry.initializeDefault(async () => {
       const timeout = AbortSignal.timeout(this.config.documentsLookupTimeoutMs)
       return await defaultWorkspaceDirectory(

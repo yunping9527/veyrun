@@ -277,9 +277,15 @@ export type DirectoryPickingHooks = PropsHooks<DirectoryPickingInjected['hooks']
  * browsing region drives.
  */
 export type WorkspaceBrowserInjected = {
+  /** Managed VM commands, absent in ordinary DSH deployments. */
+  vm?: import('../vm-client.ts').VMClient
+  vmT?: import('../vm-locales.ts').VMT
+  /** Open the selected conversation's bound desktop; false when no conversation is mounted. */
+  openVMDesktop?: () => boolean
   /** Dismiss the settled Workspace dialog. */
   settleWorkspaceAction: () => void
   hooks: DirectoryPickingInjected['hooks'] & {
+    virtualMachines: HostObservable<import('../vm-client.ts').VMState>
     workspaceActionRequest: HostObservable<WorkspaceActionRequest | null>
     /** Instance id of the element that opened the shared context menu. */
     contextMenuOpener: HostObservable<string | null>
@@ -557,6 +563,8 @@ export type WorkspaceBrowserProps =
  * supplies the implicit index signature required by the registry.
  */
 export type WorkspacePickerInjected = DirectoryPickingInjected & {
+  managedVirtualMachines?: boolean
+  selectVirtualMachine?: (id: WorkspaceId) => void
   /** Adopt a picked host directory as a real Workspace before targeting a Session. */
   createWorkspace: (input: { path: string }) => Promise<WorkspaceView>
 }

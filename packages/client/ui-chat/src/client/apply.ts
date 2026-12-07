@@ -169,7 +169,7 @@ export function apply(ctx: Context): void {
   ctx.inject(['sidebarRightTabs'], (scope) => {
     const tabs = scope.sidebarRightTabs
     const browserAvailable: ObservableSnapshot<boolean> = {
-      getSnapshot: () => tabs.get('browser') !== undefined,
+      getSnapshot: () => tabs.get('browser') !== undefined && tabs.guide().some(entry => entry.kind === 'browser'),
       subscribe: listener => tabs.subscribe(listener),
     }
     scope.slots.inject('settings.general.group.interaction.item', () => scope.slots.register({
@@ -299,7 +299,8 @@ export function apply(ctx: Context): void {
           },
           resolveFilePath: sessionFilePath(ctx, sessionId),
           openExternalLink: (url) => {
-            if (linkOpening.getSnapshot() === 'sidebar' && ctx.get('sidebarRightTabs')?.get('browser') !== undefined) {
+            const tabs = ctx.get('sidebarRightTabs')
+            if (linkOpening.getSnapshot() === 'sidebar' && tabs?.get('browser') !== undefined && tabs.guide().some(entry => entry.kind === 'browser')) {
               ctx.sidebarRight.openTab('browser', { params: { url } })
             } else {
               window.open(url, '_blank', 'noopener,noreferrer')

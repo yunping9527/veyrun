@@ -1,3 +1,5 @@
+import { LocalModelsPage } from '../src/client/local-models.ts'
+import { SubscriptionPage } from '../src/client/subscriptions.ts'
 // @vitest-environment jsdom
 /** Model-list editing, endpoint interrogation, and hand-declared provider creation. */
 import { act, within, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -21,6 +23,17 @@ import { settingsSchema } from './settings-schema.client.ts'
 afterEach(cleanup)
 
 const t: ModelsSectionInjected['t'] = key => en[key]
+
+function subscriptionProps() {
+  const subscriptions = new SubscriptionPage(new Context(), {} as ModelsOperations)
+  const localModels = new LocalModelsPage(new Context(), {} as ModelsOperations)
+  localModels.store.update((state) => { state.phase = 'ready' })
+  return {
+    subscriptions, useSubscriptions: bindSnapshotSelector(subscriptions.store),
+    localModels, useLocalModels: bindSnapshotSelector(localModels.store),
+  }
+}
+
 
 const PROTOCOLS = ['openai-completions', 'openai-responses', 'anthropic-messages', 'google-generative-ai']
 const LEVELS = ['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']
@@ -212,6 +225,7 @@ async function mountSection(options: Parameters<typeof scriptedFace>[0] = {}) {
     ctxWith(scripted.face), settingsSchema, new SettingsDescribeMirror(ctxWith(scripted.face)))
   await controller.load()
   const injected: ModelsSectionProps = {
+    ...subscriptionProps(),
     controller,
     useSnapshot: bindSnapshotSelector(controller.store),
     operations: operationsWith(scripted.face),
@@ -278,7 +292,7 @@ function invalidFields(): (string | null)[] {
 
 /** The labels of the fields on the page, in document order, leaving out those inside a folded section. */
 function shownFields(): (string | null)[] {
-  return [...document.querySelectorAll('input,select')]
+  return [...document.querySelectorAll('[class*="editor"] input,[class*="editor"] select')]
     .filter(el => el.closest('[hidden]') === null)
     .map(el => el.getAttribute('aria-label'))
 }
@@ -292,7 +306,7 @@ function footerOf(label: string): HTMLElement {
 
 /** The button carrying `label`, typed so its disabled/title state is readable. */
 function buttonNamed(label: string): HTMLButtonElement {
-  const found = screen.getByText(label)
+  const found = screen.getByRole('button', { name: label })
   if (!(found instanceof HTMLButtonElement)) throw new Error(`"${label}" is not a button`)
   return found
 }
@@ -341,7 +355,7 @@ describe('model list editing', () => {
     openEditor('openai')
     expandModel(1)
     fireEvent.click(within(screen.getByRole('group', { name: `${en.modelInputTypes} 1` })).getByRole('checkbox', { name: en.modelInputImage }))
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(mutate).toHaveBeenCalled() })
     expect(firstMutate(mutate).ops).toEqual([{
       op: 'set', path: ['providers', 'openai', 'models'],
@@ -363,7 +377,7 @@ describe('model list editing', () => {
     fireEvent.change(screen.getByLabelText(`${en.modelName} 1`), { target: { value: 'Acme' } })
     // Clearing an optional field must drop it rather than store an empty value.
     fireEvent.change(screen.getByLabelText(`${en.modelName} 1`), { target: { value: '' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
 
     await waitFor(() => { expect(mutate).toHaveBeenCalled() })
     expect(firstMutate(mutate)).toMatchObject({
@@ -389,7 +403,7 @@ describe('model list editing', () => {
     // The create card refuses this in place; an edited route must not have to
     // learn it from the host's refusal instead. The reason sits under the
     // field it is about, which takes the keyboard.
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     expect(markOf(`${en.modelId} 2`)).toBe(en.modelIdDuplicate)
     expect(invalidFields()).toEqual([`${en.modelId} 2`])
     expect(modelRow(2).hasAttribute('data-invalid')).toBe(true)
@@ -408,7 +422,7 @@ describe('model list editing', () => {
     fireEvent.click(models)
     expect(models.getAttribute('aria-expanded')).toBe('false')
 
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
 
     expect(models.getAttribute('aria-expanded')).toBe('true')
     expect(screen.getByLabelText(`${en.modelAdvanced} 2`).getAttribute('aria-expanded')).toBe('true')
@@ -438,7 +452,7 @@ describe('model list editing', () => {
     })
     openRow('openai')
     fireEvent.click(screen.getByRole('button', { name: en.addModel }))
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     expect(markOf(`${en.modelId} 2`)).toBe(en.modelIdRequired)
 
     // Neither a row added afterwards nor a field broken afterwards is reported yet.
@@ -452,7 +466,7 @@ describe('model list editing', () => {
     fireEvent.change(screen.getByLabelText(`${en.modelId} 2`), { target: { value: 'second' } })
     fireEvent.change(screen.getByLabelText(`${en.maxTokens} 2`), { target: { value: '' } })
     fireEvent.click(screen.getByLabelText(`${en.modelAdvanced} 2`))
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     expect(invalidFields()).toEqual([`${en.modelId} 3`])
     expect(markOf(`${en.modelId} 3`)).toBe(en.modelIdRequired)
     expect(screen.getByLabelText(`${en.modelAdvanced} 2`).getAttribute('aria-expanded')).toBe('false')
@@ -470,7 +484,7 @@ describe('model list editing', () => {
     fireEvent.change(screen.getByLabelText(`${en.contextWindow} 1`), { target: { value: '64 KiB' } })
     fireEvent.change(screen.getByLabelText(`${en.maxTokens} 1`), { target: { value: '-1' } })
 
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
 
     expect(markOf(`${en.modelId} 1`)).toBe(en.modelIdRequired)
     expect(markOf(`${en.contextWindow} 1`)).toBe(en.modelContextInvalid)
@@ -502,7 +516,7 @@ describe('model list editing', () => {
     fireEvent.change(screen.getByLabelText(`${en.maxTokens} 1`), { target: { value: '1000' } })
     expect(screen.getByLabelText<HTMLInputElement>(`${en.maxTokens} 1`).value).toBe('1000')
 
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(mutate).toHaveBeenCalled() })
     // What lands in settings is always a plain token count.
     expect(firstMutate(mutate).ops[0]?.value)
@@ -521,7 +535,7 @@ describe('model list editing', () => {
     // Silently dropping it would store a route sized differently from what the
     // field shows, so the text stays put and the write is refused instead.
     expect(buttonNamed(en.apply).disabled).toBe(false)
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     expect(screen.getByLabelText<HTMLInputElement>(`${en.maxTokens} 1`).value).toBe('abc')
     expect(markOf(`${en.maxTokens} 1`)).toBe(en.modelMaxTokensInvalid)
     expect(document.activeElement).toBe(screen.getByLabelText(`${en.maxTokens} 1`))
@@ -530,7 +544,7 @@ describe('model list editing', () => {
     // A readable count clears the mark, and the same action then writes.
     fireEvent.change(screen.getByLabelText(`${en.maxTokens} 1`), { target: { value: '8K' } })
     expect(markOf(`${en.maxTokens} 1`)).toBeUndefined()
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(mutate).toHaveBeenCalled() })
     expect(firstMutate(mutate).ops[0]?.value).toEqual([{ id: 'm', maxTokens: 8000 }])
   })
@@ -566,7 +580,7 @@ describe('model list editing', () => {
     fireEvent.change(screen.getByLabelText(`${en.contextWindow} 2`), { target: { value: '4096' } })
     // Clearing it back to empty must drop the field, not store a zero.
     fireEvent.change(screen.getByLabelText(`${en.contextWindow} 2`), { target: { value: '' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
 
     await waitFor(() => { expect(mutate).toHaveBeenCalled() })
     expect(firstMutate(mutate).ops[0]?.value).toEqual([
@@ -695,7 +709,7 @@ describe('model list editing', () => {
     // from handing the catalog back, which is what the reset affordance does.
     expect(screen.getByText(en.modelsCustomized)).toBeTruthy()
     fireEvent.click(screen.getByText(en.resetModels))
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(mutate).toHaveBeenCalled() })
     expect(firstMutate(mutate).ops)
       .toContainEqual({ op: 'unset', path: ['providers', 'openai', 'models'] })
@@ -712,7 +726,7 @@ describe('model list editing', () => {
     expect(toggle.getAttribute('aria-checked')).toBe('false')
 
     fireEvent.click(toggle)
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     expect(firstMutate(mutate).ops).toEqual([{
       op: 'set', path: ['providers', 'openai', 'models'],
@@ -772,7 +786,7 @@ describe('endpoint interrogation', () => {
     await waitFor(() => { expect(types.getByRole<HTMLInputElement>('checkbox', { name: en.modelInputImage }).disabled).toBe(false) })
     expect(types.getByRole<HTMLInputElement>('checkbox', { name: en.modelInputImage }).checked).toBe(input?.length !== 1)
     expect(discover).toHaveBeenCalledExactlyOnceWith('llm-pi-ai', { provider: 'openai' })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(screen.queryByRole('button', { name: en.apply })).toBeNull() })
     expect(mutate).not.toHaveBeenCalled()
   })
@@ -798,7 +812,7 @@ describe('endpoint interrogation', () => {
     expect(mutate).not.toHaveBeenCalled()
 
     fireEvent.click(image)
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     expect(firstMutate(mutate).ops).toEqual([{
       op: 'set', path: ['providers', 'acme-gateway', 'models'],
@@ -874,7 +888,7 @@ describe('endpoint interrogation', () => {
     expect(screen.getByLabelText<HTMLInputElement>(`${en.maxTokens} 2`).value).toBe('2048')
 
     expect(within(screen.getByRole('group', { name: `${en.modelInputTypes} 2` })).getByRole<HTMLInputElement>('checkbox', { name: en.modelInputImage }).checked).toBe(true)
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(mutate).toHaveBeenCalled() })
     expect(firstMutate(mutate).ops[0]?.value).toEqual([
       { id: 'kept', contextWindow: 111 },
@@ -900,7 +914,7 @@ describe('endpoint interrogation', () => {
 
     // The disclosure follows its row up the list.
     expect(screen.getByLabelText<HTMLInputElement>(`${en.contextWindow} 2`).value).toBe('111')
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(mutate).toHaveBeenCalled() })
     expect(firstMutate(mutate).ops[0]?.value).toEqual([
       { id: 'unlisted', maxTokens: 512 }, { id: 'stays', contextWindow: 111 },
@@ -923,7 +937,7 @@ describe('endpoint interrogation', () => {
     const boxes = [...screen.getByRole('dialog').querySelectorAll<HTMLInputElement>('input[type="checkbox"]')]
     expect(boxes.map(box => box.checked)).toEqual([true, true, false])
     fireEvent.click(screen.getByText(en.fetchAdopt))
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
 
     await waitFor(() => { expect(mutate).toHaveBeenCalled() })
     expect(firstMutate(mutate).ops[0]?.value).toEqual([{ id: 'a' }, { id: 'b' }])
@@ -1126,7 +1140,7 @@ describe('endpoint interrogation', () => {
     fireEvent.click(first)
     fireEvent.click(first)
     fireEvent.click(screen.getByText(en.fetchAdopt))
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
 
     await waitFor(() => { expect(mutate).toHaveBeenCalled() })
     // A disclosed output cap rides along with the candidate that has one.
@@ -1218,7 +1232,7 @@ describe('provider rows', () => {
     const controller = new ModelsSettingsStore(
       ctxWith(scripted.face), settingsSchema, new SettingsDescribeMirror(ctxWith(scripted.face)))
     await controller.load()
-    render(<ModelsSection
+    render(<ModelsSection {...subscriptionProps()}
       controller={controller}
       useSnapshot={bindSnapshotSelector(controller.store)}
       operations={operationsWith(scripted.face)}
@@ -1349,7 +1363,7 @@ describe('hand-declared providers', () => {
     expect(key.required).toBe(true)
     expect(key.getAttribute('aria-invalid')).toBe('false')
     expect(buttonNamed(en.apply).disabled).toBe(false)
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     expect(screen.getByText(en.keyRequired).className).toMatch(/error/)
     expect(key.getAttribute('aria-invalid')).toBe('true')
     expect(document.activeElement).toBe(key)
@@ -1359,7 +1373,7 @@ describe('hand-declared providers', () => {
     fireEvent.change(key, { target: { value: 'gemini-key' } })
     expect(screen.queryByText(en.keyRequired)).toBeNull()
     expect(key.getAttribute('aria-invalid')).toBe('false')
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(set).toHaveBeenCalledOnce() })
     expect(firstMutate(mutate).ops).toContainEqual(
       { op: 'set', path: ['providers', 'acme-gateway', 'apiKeyEnv'], value: 'ACME_GATEWAY_API_KEY' })
@@ -1392,7 +1406,7 @@ describe('hand-declared providers', () => {
     expect(screen.getByLabelText(`${en.modelAdvanced} 1`).getAttribute('aria-expanded')).toBe('false')
 
     // The refused save unfolds the inherited row, whose reasoning control says what the protocol refuses.
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     expect(screen.getByLabelText(`${en.modelAdvanced} 1`).getAttribute('aria-expanded')).toBe('true')
     expect(within(screen.getByRole('group', { name: `${en.modelReasoning} 1` })).getByText(en.modelReasoningLevelsOnly)).toBeTruthy()
     expect(mutate).not.toHaveBeenCalled()
@@ -1413,7 +1427,7 @@ describe('hand-declared providers', () => {
     // the moment the field is cleared.
     expect(name.placeholder).toBe('acme-gateway')
     fireEvent.change(name, { target: { value: 'Acme 网关' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
 
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     expect(firstMutate(mutate).ops)
@@ -1457,7 +1471,7 @@ describe('hand-declared providers', () => {
     openEditor('acme-gateway')
 
     fireEvent.change(screen.getByLabelText(en.customDisplayName), { target: { value: 'Acme 网关' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
 
     const notice = await screen.findByRole('status')
     expect(notice.textContent).toBe(providerCopy(en.savedProvider, {
@@ -1476,7 +1490,7 @@ describe('hand-declared providers', () => {
     openEditor('acme-gateway')
 
     fireEvent.change(screen.getByLabelText(en.customDisplayName), { target: { value: '   ' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
 
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     expect(firstMutate(mutate).ops)
@@ -1500,7 +1514,7 @@ describe('hand-declared providers', () => {
     const protocol = screen.getByLabelText<HTMLSelectElement>(en.customApi)
     expect(protocol.value).toBe('openai-completions')
     fireEvent.change(protocol, { target: { value: 'anthropic-messages' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
 
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     // Only the protocol travels: every other stored field is unchanged, so no
@@ -1546,7 +1560,7 @@ describe('hand-declared providers', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
     expect(buttonNamed(en.apply).disabled).toBe(false)
 
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
 
     // The row's four fields pass, so none is marked: its reasoning levels are the only fault.
     expect(toggle.getAttribute('aria-expanded')).toBe('true')
@@ -1557,7 +1571,7 @@ describe('hand-declared providers', () => {
 
     // Turning the levels off repairs the row, and the same action then writes it.
     fireEvent.click(screen.getByRole('switch', { name: `${en.modelReasoning} 1` }))
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     expect(firstMutate(mutate).ops).toEqual([{
       op: 'set', path: ['providers', 'acme-gateway', 'models'], value: [{ id: 'acme-large' }],
@@ -2078,7 +2092,7 @@ describe('hand-declared providers', () => {
     // Two cards at once would each be closable by the other: whichever one is
     // dismissed clears the shared state and discards the other's draft.
     openEditor('openai')
-    expect(screen.queryByRole('tablist')).toBeNull()
+    expect(screen.queryByRole('tablist', { name: en.addMode })).toBeNull()
     expect(screen.queryByRole('textbox', { name: en.customRoute })).toBeNull()
   })
 
@@ -2243,7 +2257,7 @@ describe('API key field', () => {
     // means "keep that one" — so editing anything else must not require it.
     fireEvent.change(screen.getByLabelText(en.baseUrl), { target: { value: 'https://moved.example/v1' } })
     expect(buttonNamed(en.apply).disabled).toBe(false)
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
 
     await waitFor(() => { expect(mutate).toHaveBeenCalled() })
     expect(set).not.toHaveBeenCalled()
@@ -2256,7 +2270,7 @@ describe('API key field', () => {
     // The field renders this as empty, so the draft must agree: storing the
     // spaces would hand both adapters a non-empty string they accept as a URL.
     fireEvent.change(screen.getByLabelText(en.baseUrl), { target: { value: '   ' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
 
     await waitFor(() => { expect(mutate).toHaveBeenCalled() })
     const ops = firstMutate(mutate).ops
@@ -2269,7 +2283,7 @@ describe('API key field', () => {
     const key = screen.getByLabelText(en.keyInput)
     expect(key.getAttribute('aria-invalid')).toBe('true')
     expect(buttonNamed(en.apply).disabled).toBe(false)
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     expect(invalidFields()).toEqual([en.keyInput])
     expect(document.activeElement).toBe(key)
     expect(wire.mutate).not.toHaveBeenCalled()
@@ -2312,7 +2326,7 @@ describe('API key field', () => {
 
     fireEvent.change(screen.getByLabelText(en.keyInput), { target: { value: '  sk-abc  ' } })
     expect(buttonNamed(en.apply).disabled).toBe(false)
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
 
     await waitFor(() => { expect(set).toHaveBeenCalled() })
     expect(set.mock.calls[0]?.[1]).toBe('sk-abc')

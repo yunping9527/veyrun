@@ -4,6 +4,7 @@
     - button "通用设置"
     - button "模型"
     - button "插件管理"
+    - button "虚拟机"
     - button "Agent 预设"
     - button "远程连接"
   - button "打开配置文件"
@@ -24,8 +25,6 @@
     - button "更多字体设置"
   - region "会话偏好":
     - heading "会话偏好" [level=3]
-    - text: 会话默认权限 选择新会话的默认权限模式
-    - button "工作区内修改"
     - text: 工作步骤展示 选择希望看到多少工具调用细节
     - button "详细"
     - text: 工作步骤收起时机 选择何时自动收起工作步骤

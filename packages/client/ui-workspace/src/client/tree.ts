@@ -58,6 +58,8 @@ export function currentRowSessionId(list: SessionListState): SessionId | undefin
 /** One top-level session row in a group or the flat list. */
 export interface SessionNode {
   id: SessionId
+  /** Saved composition from the ambient list; reading it never activates the Session. */
+  agentPreset?: string
   /** Stored title, or empty; the renderer localizes blank and unnamed row labels. */
   title: string
   /** The provisional blank session (renderer shows the localized New Session title). */
@@ -418,6 +420,7 @@ function sessionNode(
   const root = selectSessionDirectory(list, s.id)
   return {
     id: s.id,
+    ...(typeof s.projectionValues?.agentPreset === 'string' ? { agentPreset: s.projectionValues.agentPreset } : {}),
     title: sessionTitle(s),
     blank: s.blank,
     running: status?.running ?? s.running,

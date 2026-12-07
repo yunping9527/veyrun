@@ -1075,6 +1075,10 @@ select.input {
   cursor: pointer;
 }
 
+select.localModelSelect {
+  max-width: none;
+}
+
 .input:focus {
   outline: none;
   border-color: var(--dsw-alias-state-business-primary);
@@ -1285,3 +1289,60 @@ select.input {
     font-size: 16px;
   }
 }
+
+.subscriptionHeader {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.subscriptionHeader > button {
+  margin-inline-start: auto;
+}
+
+.subscriptionStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.subscriptionStatus .credentialDot {
+  background: var(--dsw-alias-label-tertiary);
+}
+
+.subscriptionStatus[data-state='ready'] {
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.subscriptionStatus[data-state='ready'] .credentialDot {
+  background: var(--dsw-alias-state-success-primary);
+}
+
+.subscriptionActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.subscriptionCommand {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.subscriptionFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modelSelectRoot { display: block; width: 100%; min-width: 0; }
+.modelSelectTrigger { width: 100%; justify-content: space-between; gap: 12px; min-height: 34px; text-align: start; }
+.modelSelectTrigger > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.modelSelectTrigger > svg { flex-shrink: 0; }

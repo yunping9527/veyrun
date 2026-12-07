@@ -76,6 +76,12 @@ describe('desktop welcome Web operations', () => {
     expect(host.send.mock.calls.every(([, init]) => !(init?.body as string | undefined)?.includes('credentials/set'))).toBe(true)
   })
 
+  it('reads startup preferences and provider keys without querying a product account', async () => {
+    const host = transport('zh')
+    expect(await connectDesktopWelcome(url, cookie, host.send).read()).toMatchObject({ loggedIn: false, localePreference: 'zh' })
+    expect(host.send.mock.calls.some(([input]) => input.includes('/api/account/'))).toBe(false)
+  })
+
   it('reads language without querying account or model providers', async () => {
     const host = transport('zh')
     const backend = connectDesktopWelcome(url, cookie, host.send)

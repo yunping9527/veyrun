@@ -24,13 +24,14 @@ export const TurnProcessNodeView = memo(function TurnProcessNodeView({
   const duration = elapsedMs === undefined || stopped || reason === 'error' ? undefined
     : formatRunDuration(elapsedMs, t)
   // Other end reasons retain elapsed time; only stops and failure replace it.
-  const label = stopped ? t('message.stopped')
-    : reason === 'error' ? t('message.turnProcess.failed')
-      : duration === undefined ? t('message.turnProcess.worked')
-        : t('message.turnProcess.took')
-  const announcement = stopped ? t('message.stopped')
-    : reason === 'error' ? t('message.turnProcess.failed')
-      : t('message.turnProcess.worked')
+  let label = t('message.turnProcess.worked')
+  let announcement = label
+  if (stopped) label = announcement = t('message.stopped')
+  else if (reason === 'error') label = announcement = t('message.turnProcess.failed')
+  else if (reason === 'max-tokens') {
+    announcement = t('message.maxTokens')
+    label = duration === undefined ? announcement : t('message.turnProcess.limited')
+  } else if (duration !== undefined) label = t('message.turnProcess.took')
   return (
     <>
       <span className={a11yCss.visuallyHidden} role="status" aria-live="polite" aria-atomic="true">{announcement}</span>

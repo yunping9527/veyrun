@@ -306,6 +306,9 @@ export interface WebScaffold {
 
 /** Options for {@link launchWebScaffold}. */
 export interface LaunchOptions {
+  /** Enable local subscription discovery only for its explicit configuration scenario. */
+  subscriptionModels?: boolean
+
   /** Override the developer-tools preference; omitted uses the shipped default. */
   developerTools?: boolean
   /** Enable the real Open In rows with deterministic launch-environment facts. */
@@ -711,6 +714,8 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
         ...options.deepSeekSearch.baseURL === undefined ? {} : { baseURL: options.deepSeekSearch.baseURL },
       },
     }],
+    { id: 'llm-local', config: { endpoints: [] } },
+    { id: 'llm-subscription', disabled: options.subscriptionModels !== true },
     { id: 'llm-deepseek', disabled: mode !== 'record' && !maskDeepSeekCredential },
   ]
 

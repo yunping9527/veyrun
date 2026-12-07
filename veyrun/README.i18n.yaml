@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write veyrun/README.md
+/vmdsh-on-deepseek-harness:
+  en: 5fcfff8731f9473c
+  zh: eab211f113f31ae9
+/vmdsh-on-deepseek-harness/development:
+  en: 35064ef9b38753f0
+  zh: 4d5f9f2407674601
+/vmdsh-on-deepseek-harness/virtual-machine-tasks:
+  en: 740220b7e4feaa88
+  zh: 3d6c707b7e3cd7cb
+/vmdsh-on-deepseek-harness/remote-control:
+  en: b00af38aee33b2ef
+  zh: d1fb9d7c774e0808
+/vmdsh-on-deepseek-harness/branding-and-installers:
+  en: 48794e5a545aff19
+  zh: 72afc0170a46128b

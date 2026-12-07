@@ -1,0 +1,40 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/llm/llm-subscription/README.md
+/:
+  en: d6599a32977db550
+  zh: dd241b592fa635e4
+/deepseek-ai-dsh-llm-subscription:
+  en: 167acfa6d40e5cf7
+  zh: 8b0e16bfb198d893
+/deepseek-ai-dsh-llm-subscription/summary:
+  en: f5058ce34177c50f
+  zh: d472197c2b595bcd
+/deepseek-ai-dsh-llm-subscription/table-of-contents:
+  en: af856ba79fe31b8e
+  zh: e89fc8a73802932c
+/deepseek-ai-dsh-llm-subscription/use-this-package:
+  en: 8b292fc1b1c65577
+  zh: f63f7c60780b23a0
+/deepseek-ai-dsh-llm-subscription/model-experience:
+  en: 215e7ba838619b7b
+  zh: 215e7ba838619b7b
+/deepseek-ai-dsh-llm-subscription/model-experience/cli-request-projection:
+  en: b464daaaa9079b45
+  zh: addebf0a06b659de
+/deepseek-ai-dsh-llm-subscription/model-experience/cli-request-projection/what-the-model-sees:
+  en: 2c952bc937ed4f91
+  zh: 8c04fc04d1ead7d8
+/deepseek-ai-dsh-llm-subscription/model-experience/cli-request-projection/token-effect:
+  en: c6c551353791841e
+  zh: a64bb98cad68806c
+/deepseek-ai-dsh-llm-subscription/model-experience/cli-request-projection/kv-cache-effect:
+  en: 80e90e94a79ee641
+  zh: 6717f3c63f1c4270
+/deepseek-ai-dsh-llm-subscription/known-limitations-and-deferred-work:
+  en: 38f5292365ee7fd2
+  zh: 13c1e1e10b6a5e40
+/deepseek-ai-dsh-llm-subscription/known-limitations-and-deferred-work/dev-note:
+  en: b7fbf1f393752f9b
+  zh: b8d69bf9b08860ee

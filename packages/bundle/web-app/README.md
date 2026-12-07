@@ -7,9 +7,7 @@ kind: "package-bundle"
 
 English | [中文](README.zh.md)
 
-Desktop analytics follows the [product collection policy](../../client/product-analytics/README.md), including its live application setting. Web usage is excluded.
-
-Desktop analytics schedules partial batches every 30 seconds, with a 15-second exporter timeout and a 20-second processor timeout. Shutdown allows 2 seconds to drain, then cancels pending requests and retry waits so telemetry does not keep the Host alive. Pending events may be lost on exit.
+Veyrun disables DeepSeek product accounts, their model routes, account menus and account-linked telemetry in this composition. Settings and API-key providers remain available in Desktop and Web; existing user data is retained.
 
 ## Summary
 
@@ -31,7 +29,7 @@ Run `dsh --profile web` for browser chat, model and settings management, and ses
 
 Start the GUI, open your browser, and start talking to the agent. The flags fine-tune the invocation.
 
-[Agent Teams UI](../../client/ui-agent-team/README.md) loads with this bundle. Enable it per Session in the model and reasoning menu; shared tasks open below the member tree from the Subagent control.
+Veyrun uses VM-bound conversations with Standard and Autonomous modes, both with full guest access. The [VM service](../../computer-use/veyrun-vm/README.md) owns execution, desktop frames, human login assistance and interrupted-task recovery. Host folder selection, host tools and team controls are disabled.
 
 ### Starting the Web GUI
 

@@ -107,6 +107,9 @@ const GROUP_ORDER = [
 ]
 
 const SERVICE_ROLES: ServiceRole[] = [
+  { key: 'localModels', pkg: 'llm-local', title: 'Local model discovery', mode: 'service', consumers: ['api-remotes'], note: 'Discovers configured loopback services and prepares local model preferences.' },
+  { key: 'subscriptionModels', pkg: 'llm-subscription', title: 'Subscription settings', mode: 'service', consumers: ['api-remotes'], note: 'Inspects Codex and Cursor readiness and starts explicit browser authorization.' },
+  { key: 'veyrunVM', pkg: 'veyrun-vm', title: 'Managed guest computers', mode: 'service', consumers: ['api-remotes'], note: 'Owns guest bindings, desktop controls, file transfers and autonomous checkpoints.' },
   {
     key: 'remoteConfig',
     pkg: 'remote-config',

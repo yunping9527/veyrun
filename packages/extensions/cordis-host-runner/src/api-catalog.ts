@@ -3110,6 +3110,25 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'localModels',
+    summary: 'Redacted local catalog for the browser configuration page.',
+    description: 'Redacted local catalog for the browser configuration page.',
+    methods: [
+      {
+        signature: '@Remote scan(address: string, refresh: boolean): Promise<LocalModelServer[]>',
+        description: 'Probe default or manually specified loopback inference services.',
+        parameters: [{ name: 'address', description: 'empty for automatic detection, otherwise the local API base.' }, { name: 'refresh', description: 'bypass cached discovery results.' }],
+        returns: 'service readiness and discovered model metadata.',
+      },
+      {
+        signature: '@Remote prepare(address: string, id: string): Promise<LocalModel>',
+        description: 'Configure an installed local model for inference; Ollama aliases reuse existing weights.',
+        parameters: [{ name: 'address', description: 'selected loopback API base.' }, { name: 'id', description: 'installed model identifier.' }],
+        returns: 'verified capacities and input capabilities to persist with the model.',
+      },
+    ],
+  },
+  {
     key: 'lsp',
     summary: 'The LSP capability seam (`ctx.lsp`).',
     description: 'The LSP capability seam (`ctx.lsp`). Owns provider registration/selection and normalized query execution; exposes exactly the four operations and no protocol escape hatch.',
@@ -5248,6 +5267,30 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'subscriptionModels',
+    summary: 'Trusted local settings operations; responses exclude tokens, emails and executable paths.',
+    description: 'Trusted local settings operations; responses exclude tokens, emails and executable paths.',
+    methods: [
+      {
+        signature: '@Remote async status(tool: SubscriptionTool, refresh: boolean): Promise<SubscriptionStatus>',
+        description: 'Inspect an installed tool without exposing account information.',
+        parameters: [{ name: 'tool', description: 'installed tool to inspect.' }, { name: 'refresh', description: 'bypass cached status.' }],
+        returns: 'redacted readiness and model list.',
+      },
+      {
+        signature: '@Remote login(tool: SubscriptionTool): Promise<SubscriptionLogin>',
+        description: 'Start official browser authorization.',
+        parameters: [{ name: 'tool', description: 'subscription to connect.' }],
+        returns: 'its authorization page, never credentials.',
+      },
+      {
+        signature: '@Remote cancelLogin(tool: SubscriptionTool): void',
+        description: 'Cancel a running authorization.',
+        parameters: [{ name: 'tool', description: 'CLI whose authorization to cancel.' }],
+      },
+    ],
+  },
+  {
     key: 'systemPrompt',
     summary: 'Registry service for the prompt inputs assembled before each model step.',
     description: 'Registry service for the prompt inputs assembled before each model step.',
@@ -5850,6 +5893,107 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         parameters: [{ name: 'request', description: 'Questions, owner agent, and abort signal.' }],
         returns: 'The answer chosen or typed by the human.',
         throws: ['{UserQuestionError} code `ASK_ABORTED` when the supplied signal is already or becomes aborted, `CALLER_NOT_LIVE` when a supplied agent is not the registry\'s exact live instance, `DELEGATED_CALLER` when that live agent has subagent origin, or `PROVIDER_ERROR`, keeping the original message, when an answerer fails with a value that is not a `HarnessError`; a coded `HarnessError` from an answerer keeps its `name` and `code`.'],
+      },
+    ],
+  },
+  {
+    key: 'veyrunVM',
+    summary: 'Host owns the VM pool; clients receive no host execution primitives.',
+    description: 'Host owns the VM pool; clients receive no host execution primitives.',
+    methods: [
+      {
+        signature: '@Remote list(): VMView[]',
+        description: 'List configured VMs and workspace bindings.',
+        parameters: [],
+        returns: 'redacted guest state.',
+      },
+      {
+        signature: '@Remote start(id: string): Promise<VMView[]>',
+        description: 'Start one VM or adopt its existing QEMU process.',
+        parameters: [{ name: 'id', description: 'VM id.' }],
+        returns: 'updated VMs.',
+      },
+      {
+        signature: '@Remote stop(id: string): Promise<VMView[]>',
+        description: 'Shut down one guest.',
+        parameters: [{ name: 'id', description: 'VM id.' }],
+        returns: 'updated VMs.',
+      },
+      {
+        signature: '@Remote configure(id: string, config: VMConfig): Promise<VMView[]>',
+        description: 'Change a powered-off VM.',
+        parameters: [{ name: 'id', description: 'VM id.' }, { name: 'config', description: 'CPU, memory, disk and display settings.' }],
+        returns: 'updated VMs.',
+      },
+      {
+        signature: '@Remote create(name: string, kind: string): Promise<VMView[]>',
+        description: 'Create from a prepared image, up to five VMs.',
+        parameters: [{ name: 'name', description: 'display name.' }, { name: 'kind', description: 'debian or kali.' }],
+        returns: 'updated VMs.',
+      },
+      {
+        signature: '@Remote files(id: string, target: string, offset: number, signal: AbortSignal): Promise<VMDirectory>',
+        description: 'Browse a guest directory, never a Host path.',
+        parameters: [{ name: 'id', description: 'VM.' }, { name: 'target', description: 'absolute guest path.' }, { name: 'offset', description: 'page.' }, { name: 'signal', description: 'caller lifetime.' }],
+        returns: 'guest entries and limits.',
+      },
+      {
+        signature: '@Remote upload(id: string, target: string, tree: VMTransfer, signal: AbortSignal): Promise<void>',
+        description: 'Import one regular file tree without overwriting.',
+        parameters: [{ name: 'id', description: 'VM.' }, { name: 'target', description: 'guest parent.' }, { name: 'tree', description: 'relative tree.' }, { name: 'signal', description: 'caller lifetime.' }],
+      },
+      {
+        signature: '@Remote download(id: string, target: string, signal: AbortSignal): Promise<VMTransfer>',
+        description: 'Export a regular guest file tree.',
+        parameters: [{ name: 'id', description: 'VM.' }, { name: 'target', description: 'guest path.' }, { name: 'signal', description: 'caller lifetime.' }],
+        returns: 'bytes and empty directories.',
+      },
+      {
+        signature: '@Remote frame(id: string, signal: AbortSignal): Promise<VMFrame>',
+        description: 'Capture the foreground desktop.',
+        parameters: [{ name: 'id', description: 'VM id.' }, { name: 'signal', description: 'caller lifetime.' }],
+        returns: 'JPEG and observed display state.',
+      },
+      {
+        signature: '@Remote input(id: string, input: string, signal: AbortSignal): Promise<VMResult>',
+        description: 'Operator keyboard and pointer events inside the VM.',
+        parameters: [{ name: 'id', description: 'VM id.' }, { name: 'input', description: 'guest desktop JSON.' }, { name: 'signal', description: 'caller lifetime.' }],
+        returns: 'guest result.',
+      },
+      {
+        signature: 'bound(agent: Agent): string',
+        description: 'Resolve an immutable Session binding.',
+        parameters: [{ name: 'agent', description: 'calling Agent.' }],
+        returns: 'its VM id, or throws for a host folder.',
+      },
+      {
+        signature: 'execute(agent: Agent, operation: string, input: Record<string, unknown>, signal: AbortSignal): Promise<VMResult>',
+        description: 'Execute only in the caller\'s VM.',
+        parameters: [{ name: 'agent', description: 'calling Agent.' }, { name: 'operation', description: 'guest capability.' }, { name: 'input', description: 'validated tool arguments.' }, { name: 'signal', description: 'cancellation.' }],
+        returns: 'guest output.',
+      },
+      {
+        signature: 'pending(): SessionId[]',
+        description: 'List interrupted tasks eligible for restart recovery.',
+        parameters: [],
+        returns: 'active task identities.',
+      },
+      {
+        signature: 'state(agent: Agent): AutonomyState | null',
+        description: 'Read a durable task checkpoint.',
+        parameters: [{ name: 'agent', description: 'owner.' }],
+        returns: 'last state if any.',
+      },
+      {
+        signature: 'checkpoint(agent: Agent, state: AutonomyState): void',
+        description: 'Save task progress independently of conversation compaction.',
+        parameters: [{ name: 'agent', description: 'owner.' }, { name: 'state', description: 'checkpoint.' }],
+      },
+      {
+        signature: 'signature(operation: string, input: Record<string, unknown>, result: VMResult): string',
+        description: 'Hash an action with its observed result.',
+        parameters: [{ name: 'operation', description: 'capability.' }, { name: 'input', description: 'action.' }, { name: 'result', description: 'observation.' }],
+        returns: 'stable digest.',
       },
     ],
   },
@@ -7612,6 +7756,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'AutoMergeRequest',
     declaration: 'export type AutoMergeRequest = {\n    readonly enabled: true;\n    readonly method: MergeMethod;\n    readonly headSha: string;\n} | {\n    readonly enabled: false;\n};',
+  },
+  {
+    name: 'AutonomyState',
+    declaration: 'export interface AutonomyState {\n    phase: \'running\' | \'completed\' | \'waiting\' | \'stalled\' | \'stopped\' | \'error\';\n    continuations: number;\n    noProgress: number;\n    recent: string[];\n    detail: string;\n}',
   },
   {
     name: 'BackendRegistry',
@@ -9896,6 +10044,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'LocalizedText',
     declaration: 'export type LocalizedText = string | {\n    readonly en: string;\n    readonly [locale: string]: string;\n};',
+  },
+  {
+    name: 'LocalModel',
+    declaration: 'export interface LocalModel {\n    id: string;\n    name: string;\n    contextWindow: number;\n    maxTokens: number;\n    input: (\'text\' | \'image\')[];\n}',
+  },
+  {
+    name: 'LocalModelServer',
+    declaration: 'export interface LocalModelServer {\n    provider: string;\n    name: string;\n    baseURL: string;\n    state: \'ready\' | \'empty\' | \'unavailable\';\n    models: LocalModel[];\n}',
   },
   {
     name: 'LogExporterOptions',
@@ -12630,6 +12786,22 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface SubprocessTerminalSpawnSpec {\n    argv: readonly string[];\n    cwd: string;\n    env?: Record<string, string> | undefined;\n    rows: number;\n    cols: number;\n    terminalType: string;\n    shellActivity?: boolean | undefined;\n    graceMs: number;\n    signal?: AbortSignal | undefined;\n}',
   },
   {
+    name: 'SubscriptionLogin',
+    declaration: 'export interface SubscriptionLogin {\n    state: \'pending\' | \'ready\';\n    url?: string;\n}',
+  },
+  {
+    name: 'SubscriptionModel',
+    declaration: 'export interface SubscriptionModel {\n    id: string;\n    name: string;\n    efforts: string[];\n    inputImage?: boolean;\n}',
+  },
+  {
+    name: 'SubscriptionStatus',
+    declaration: 'export interface SubscriptionStatus {\n    tool: SubscriptionTool;\n    state: \'missing\' | \'signed-out\' | \'ready\' | \'unavailable\' | \'unsupported\';\n    models: SubscriptionModel[];\n}',
+  },
+  {
+    name: 'SubscriptionTool',
+    declaration: 'export type SubscriptionTool = \'codex\' | \'cursor\';',
+  },
+  {
     name: 'SurfaceEvent',
     declaration: 'export type SurfaceEvent = SessionEvent<SurfaceEventType>;',
   },
@@ -13372,6 +13544,34 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ViewerPluginPolicy',
     declaration: 'export interface ViewerPluginPolicy {\n    readonly plugin: string;\n    readonly mode: \'all\' | \'none\' | \'selected\';\n    readonly endpoints?: readonly string[];\n}',
+  },
+  {
+    name: 'VMConfig',
+    declaration: 'export interface VMConfig {\n    cpus: number;\n    memory: number;\n    disk: number;\n    resolution: string;\n    network: boolean;\n    awake: boolean;\n}',
+  },
+  {
+    name: 'VMDirectory',
+    declaration: 'export interface VMDirectory {\n    path: string;\n    items: {\n        name: string;\n        kind: string;\n    }[];\n    nextOffset: number | null;\n    maxBytes: number;\n    maxEntries: number;\n}',
+  },
+  {
+    name: 'VMFrame',
+    declaration: 'export interface VMFrame {\n    dataURL: string;\n    observed: string;\n}',
+  },
+  {
+    name: 'VMResult',
+    declaration: 'export interface VMResult {\n    text: string;\n    code: number;\n    image?: string;\n    observed?: string;\n}',
+  },
+  {
+    name: 'VMTransfer',
+    declaration: 'export interface VMTransfer {\n    name: string;\n    entries: VMTransferEntry[];\n}',
+  },
+  {
+    name: 'VMTransferEntry',
+    declaration: 'export interface VMTransferEntry {\n    path: string;\n    data: string | null;\n}',
+  },
+  {
+    name: 'VMView',
+    declaration: 'export interface VMView {\n    id: string;\n    name: string;\n    kind: string;\n    workspaceId: string;\n    running: boolean;\n    ready: boolean;\n    phase: string;\n    error: string;\n    config: VMConfig;\n}',
   },
   {
     name: 'VoiceSelection',

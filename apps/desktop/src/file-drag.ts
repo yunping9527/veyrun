@@ -4,7 +4,7 @@ import { createReadStream, statSync, type Stats } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { basename } from 'node:path'
 import { app, ipcMain, type BrowserWindow, type IpcMainInvokeEvent, type NativeImage } from 'electron'
-import { resolveDragFileName, type DesktopFileSource, type FileDragHandle } from '@deepseek-ai/dsh-util-file-drag'
+import { dragDirectoryEntries, resolveDragFileName, type DesktopFileSource, type FileDragHandle } from '@deepseek-ai/dsh-util-file-drag'
 import { DESKTOP_IPC } from './ipc.ts'
 import { DragFiles } from './file-drag-files.ts'
 
@@ -20,6 +20,7 @@ function requestOf(value: unknown): DesktopFileSource {
     outputExtension: 'outputExtension' in value ? value.outputExtension as string | undefined : undefined,
   }
   if (value.kind === 'bytes' && 'bytes' in value && value.bytes instanceof Uint8Array) return { kind: 'bytes', bytes: value.bytes, ...naming }
+  if (value.kind === 'directory' && 'entries' in value) return { kind: 'directory', entries: dragDirectoryEntries(value.entries), ...naming }
   if (value.kind === 'resource' && 'address' in value && typeof value.address === 'string'
     && (!('sha256' in value) || (typeof value.sha256 === 'string' && /^[a-f0-9]{64}$/u.test(value.sha256)))
     && (!('size' in value) || (typeof value.size === 'number' && Number.isSafeInteger(value.size) && value.size >= 0))) {
@@ -84,6 +85,7 @@ export function installDesktopFileDrag(
     const source = requestOf(value)
     let handle: FileDragHandle
     if (source.kind === 'bytes') handle = await files.prepare(source.bytes, source)
+    else if (source.kind === 'directory') handle = await files.prepareDirectory(source.entries, source)
     else {
       const resource = await cancellable(resolveResource(source.address, signal), signal)
       authorize(event)

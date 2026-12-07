@@ -29,6 +29,8 @@ const VISIBLE_WORKSPACE_ROWS = 6
 
 /** Core flow props: the owner supplies popover control and pick semantics. */
 export interface WorkspacePickFlowProps {
+  /** Suppress internal marker paths for managed virtual machines. */
+  managedVirtualMachines?: boolean
   /** The standard locale seat, forwarded by whichever slot entry hosts the flow. */
   t: WorkspacePickerProps['t']
   /** Popover visibility (anchor button toggle state, owner-local). */
@@ -75,7 +77,7 @@ export function WorkspacePickFlow({
   addOnly = false,
   onBusyChange,
   side = 'bottom',
-  selectedId,
+  selectedId, managedVirtualMachines = false,
 }: WorkspacePickFlowProps) {
   // Without an owner-provided anchor, the menu remains hidden.
   const absentAnchor = useRef<HTMLElement>(null)
@@ -136,7 +138,7 @@ export function WorkspacePickFlow({
       id,
       // The title gives way first, so the suffix that tells the rows apart
       // stays visible; the native tooltip carries the full path.
-      label: suffix === undefined
+      label: managedVirtualMachines || suffix === undefined
         ? title
         : (
           <span className={css.disambiguated} title={path}>
@@ -267,15 +269,18 @@ export function WorkspacePickFlow({
  */
 type PickerSurfaceProps = Pick<
   WorkspacePickFlowProps,
-  't' | 'open' | 'anchorRef' | 'useWorkspaces' | 'createWorkspace' | 'useDirectoryFlow' | 'selectedId' | 'onPick' | 'onClose'
+  'managedVirtualMachines' | 't' | 'open' | 'anchorRef' | 'useWorkspaces' | 'createWorkspace' | 'useDirectoryFlow' | 'selectedId' | 'onPick' | 'onClose'
 >
 
 function surfaceFlow(
-  { t, open, anchorRef, useWorkspaces, createWorkspace, useDirectoryFlow, selectedId, onPick, onClose }: PickerSurfaceProps,
+  {
+    managedVirtualMachines, t, open, anchorRef, useWorkspaces, createWorkspace, useDirectoryFlow, selectedId, onPick, onClose,
+  }: PickerSurfaceProps,
   renderDirectoryFlow: WorkspacePickFlowProps['renderDirectoryFlow'],
 ): ReactElement {
   return (
     <WorkspacePickFlow
+      managedVirtualMachines={managedVirtualMachines ?? false}
       t={t}
       open={open}
       anchorRef={anchorRef}
@@ -298,7 +303,7 @@ function surfaceFlow(
  */
 export function WorkspacePicker(props: WorkspacePickerProps) {
   const { renderSlot } = props
-  return surfaceFlow(props, owner => renderSlot('conversation.hero.workspace.directoryFlow', owner))
+  return surfaceFlow({ ...props, onPick: (id) => { props.selectVirtualMachine?.(id); props.onPick(id) } }, owner => props.managedVirtualMachines ? null : renderSlot('conversation.hero.workspace.directoryFlow', owner))
 }
 
 /**

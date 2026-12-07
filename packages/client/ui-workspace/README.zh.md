@@ -47,6 +47,10 @@ kind: "package-reference"
 
 树和单列表中每个非空白、未归档的 Session 行在拖拽时还会以 `application/x-dsh-session` 携带其 Session id，无论该行能否重排。拖拽允许 `copy`，该行可重排时还允许 `move`。列表外的放置目标接受 copy 时，待定的重排会被丢弃。
 
+### 托管虚拟机
+
+Veyrun 在 Web bundle 中开启 `virtualMachines`。侧边栏只列出虚拟机工作区，并根据所选虚拟机筛选会话。新会话继承该虚拟机，已有会话保留原来的绑定，不提供本机文件夹和权限选择。设置支持电源、硬件、定制镜像创建（最多五个实例）以及前台桌面预览和输入。标准模式和全自主模式均拥有虚拟机的完全权限，参见[虚拟机服务](../../computer-use/veyrun-vm/README.zh.md)。 会话右侧栏直接打开绑定的虚拟机桌面，已保存的浏览器页签也展示该桌面；全局虚拟机选择不会改变已有会话的绑定。隐藏桌面页签后停止截图轮询。
+
 ### 工作区层级
 
 选择**添加工作区**并选取目录，即可注册工作区并打开 Session。**视图选项 → 分组方式**默认为**按工作区**，将工作区作为同级分组显示。选择**按工作区树**后，每个 Workspace 会位于最近的已注册祖先之下，之后添加的 Workspace 也会自动归入。每个 Workspace 保留自己的 Session 和行操作，子 Workspace 显示在父级自己的 Session 之前。祖先默认展开，已有的折叠偏好除外。保存的折叠状态也会隐藏当前 Session；如果后代 Workspace 包含当前 Session，祖先文件夹图标仍保持高亮。各层级的高亮和点击区域保持整行同宽，仅内容缩进。拖拽 Workspace 仅重排同级项目；落在后代行上时，由最近的兼容祖先接收，因此无需先折叠父级就能将其他工作区拖到其后。选择搜索结果会展开全部祖先。分组方式和展开状态保存在当前浏览器中；切换模式会保留各 Workspace 的展开偏好，单列表视图保持平铺。
@@ -106,6 +110,8 @@ Workspace 和 Session 的启动基线均就绪后，空安装环境调用 `works
 首次使用的目录名与其存储标题都是固定的，都不跟随读者语言：`workspaces.initializeDefault` 不携带任何名称，同一安装环境在切换语言后仍只有一个磁盘路径和一个存储标题。仍保留该自动标题的工作区，在本包展示它的所有位置——侧栏行及其悬浮卡片、搜索结果元信息、hero 选择器菜单、重命名与删除对话框——都通过控制器的 `workspaceDisplayTitle` 显示为本地化的默认名称。重命名对话框以屏幕上的标签作为初值，而判断确认是否需要保存用的是存储标题，因此对这类工作区直接确认未改动的初值即可固定该名称，该行不再跟随语言；重名检查按工作区身份而非标题排除目标自身。
 
 本包注入 Client `remoteAccess` 服务，并提供根作用域标准 Hook `useWorkspaceAccess(workspaceId, action)`，回答当前 Peer 能否在某个 Workspace 资源上调用 `action`，以及 `ctx.uiWorkspace.whenAccess(workspaceId, action, callback)`，在该答案为 true 期间保持回调的效果，语义同 `ctx.remoteAccess.whenAccess`；快照语义归 [`dsh-api-remote-access`](../../api/remote-access/README.zh.md#client-face)。
+
+Veyrun 虚拟机面板底部提供“文件与传输”和按需展开的“文字输入”。文件面板接受拖入的文件和文件夹，浏览虚拟机绝对路径，并取出选中的条目。桌面版可拖出准备好的真实文件夹；浏览器下载文件夹使用 ZIP。拖入和取出保留空目录；浏览器文件夹选择器不能选择完全为空的文件夹。传输受大小限制，不覆盖目标同名文件。
 
 <a id="understand-the-implementation"></a>
 ## 理解实现

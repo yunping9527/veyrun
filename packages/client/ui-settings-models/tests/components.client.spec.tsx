@@ -1,3 +1,5 @@
+import { LocalModelsPage } from '../src/client/local-models.ts'
+import { SubscriptionPage } from '../src/client/subscriptions.ts'
 import { es, fr, de, ru, pt } from '../src/client/locales.ts'
 // @vitest-environment jsdom
 /** Section, setup-card, and hand-written editor behavior over a scripted wire face. */
@@ -32,6 +34,17 @@ import { settingsSchema } from './settings-schema.client.ts'
 afterEach(cleanup)
 
 const t: ModelsSectionInjected['t'] = key => en[key]
+
+function subscriptionProps() {
+  const subscriptions = new SubscriptionPage(new Context(), {} as ModelsOperations)
+  const localModels = new LocalModelsPage(new Context(), {} as ModelsOperations)
+  localModels.store.update((state) => { state.phase = 'ready' })
+  return {
+    subscriptions, useSubscriptions: bindSnapshotSelector(subscriptions.store),
+    localModels, useLocalModels: bindSnapshotSelector(localModels.store),
+  }
+}
+
 const OPENAI_TARGET = { provider: 'openai', displayName: 'openai' }
 const openaiCopy = (template: string): string => providerCopy(template, OPENAI_TARGET)
 const DEEPSEEK_TARGET = { provider: 'deepseek-official', displayName: 'DeepSeek' }
@@ -55,7 +68,7 @@ function foldedModelIds(): (string | null)[] {
 
 /** The footer of the one editor card on the page, found by its commit label: its notes and its two actions. */
 function editorFooter(submitLabel: string = en.apply): HTMLElement {
-  const footer = screen.getByText(submitLabel).closest<HTMLElement>('[class*="editorFooter"]')
+  const footer = screen.getByRole('button', { name: submitLabel }).closest<HTMLElement>('[class*="editorFooter"]')
   if (footer === null) throw new Error('the editor card has no footer')
   return footer
 }
@@ -363,6 +376,7 @@ async function mountFace(scripted: ReturnType<typeof scriptedFace>) {
   await controller.load()
   const renderSlot = stubRenderSlot()
   const injected: ModelsSectionProps = {
+    ...subscriptionProps(),
     controller,
     useSnapshot: bindSnapshotSelector(controller.store),
     operations: operationsWith(face),
@@ -538,7 +552,7 @@ describe('ModelsSection', () => {
     try {
       await act(async () => { refreshing = controller.load(); await started.promise })
       expect(controller.store.getSnapshot().namespaces.get('llm-deepseek')?.revision).toBe(0)
-      render(<ModelsSection
+      render(<ModelsSection {...subscriptionProps()}
         controller={controller}
         useSnapshot={bindSnapshotSelector(controller.store)}
         operations={operationsWith(face)}
@@ -769,7 +783,7 @@ describe('ModelsSection', () => {
     fireEvent.click(screen.getByRole('button', { name: en.add }))
     // Without the pi-ai namespace nothing can be hand-declared, so the card
     // is the catalog form alone: no mode switch, no custom panel.
-    expect(screen.queryByRole('tablist')).toBeNull()
+    expect(screen.queryByRole('tablist', { name: en.addMode })).toBeNull()
     expect(screen.queryByRole('textbox', { name: en.customRoute })).toBeNull()
     expect(screen.queryByRole('option', { name: 'anthropic' })).toBeNull()
     expect(screen.getByRole('option', { name: 'plain' })).toBeTruthy()
@@ -914,7 +928,7 @@ describe('ModelsSection', () => {
     )))
     const controller = new ModelsSettingsStore(ctxWith(face), settingsSchema, new SettingsDescribeMirror(ctxWith(face)))
     await controller.load()
-    render(<ModelsSection
+    render(<ModelsSection {...subscriptionProps()}
       controller={controller}
       useSnapshot={bindSnapshotSelector(controller.store)}
       operations={operationsWith(face)}
@@ -940,7 +954,7 @@ describe('ModelsSection', () => {
     const controller = new ModelsSettingsStore(ctxWith(face), settingsSchema, new SettingsDescribeMirror(ctxWith(face)))
     await controller.load()
     cleanup()
-    render(<ModelsSection
+    render(<ModelsSection {...subscriptionProps()}
       controller={controller}
       useSnapshot={bindSnapshotSelector(controller.store)}
       operations={operationsWith(face)}
@@ -1004,7 +1018,7 @@ describe('ModelsSection', () => {
     const { set, mutate, face } = await mountFirstRun()
     const key = screen.getByLabelText<HTMLInputElement>(en.keyInput)
     fireEvent.change(key, { target: { value: '  sk-live  ' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(set).toHaveBeenCalledWith('DEEPSEEK_API_KEY', 'sk-live') })
     expect(mutate).not.toHaveBeenCalled()
     // The saved key re-loads the join; the settings answer rides the shared
@@ -1107,7 +1121,7 @@ describe('ModelsSection', () => {
     // effective value (which may reflect a launch-environment override).
     expect(baseURL.placeholder).toBe('https://api.deepseek.com/anthropic (Default to use DEEPSEEK_BASE_URL)')
     fireEvent.change(baseURL, { target: { value: 'https://next2' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     // Only the field that actually changed: reasoningEffort was already
     // 'high' in the loaded profile, so it produces no op.
@@ -1140,7 +1154,7 @@ describe('ModelsSection', () => {
     // Only row 3 is open, so its capacity is addressed by its own label.
     fireEvent.change(screen.getByLabelText(`${en.contextWindow} 3`), { target: { value: '131072' } })
     fireEvent.click(within(screen.getByRole('group', { name: `${en.modelInputTypes} 3` })).getByRole('checkbox', { name: en.modelInputImage }))
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
 
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     expect(mutate.mock.calls[0]).toEqual([
@@ -1188,7 +1202,7 @@ describe('ModelsSection', () => {
     fireEvent.change(screen.getByLabelText(en.baseUrl), { target: { value: 'https://messages.example/anthropic' } })
     expandRow(1)
     fireEvent.change(screen.getByLabelText(`${en.modelName} 1`), { target: { value: 'Messages Flash' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(set).toHaveBeenCalledWith('DEEPSEEK_API_KEY', 'sk-messages-test') })
     expect(mutate.mock.calls).toEqual([[
       'llm-deepseek',
@@ -1211,9 +1225,9 @@ describe('ModelsSection', () => {
     // Nothing is marked while the row is typed, and Apply stays available.
     expect(refusalOf(id)).toBeNull()
     expect(screen.queryByText(en.modelIdDuplicate)).toBeNull()
-    expect(screen.getByText<HTMLButtonElement>(en.apply).disabled).toBe(false)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: en.apply }).disabled).toBe(false)
 
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     // The refused field says why under its own input and takes the keyboard;
     // the footer that stays in view names no row.
     expect(refusalOf(id)).toBe(en.modelIdDuplicate)
@@ -1246,7 +1260,7 @@ describe('ModelsSection', () => {
     fireEvent.click(screen.getByRole('button', { name: en.models }))
     expect(marked()).toEqual([false, false, false, false])
 
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     expect(mutate).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: en.models }).getAttribute('aria-expanded')).toBe('true')
     // A row that passes stays folded and unmarked.
@@ -1267,7 +1281,7 @@ describe('ModelsSection', () => {
     fireEvent.change(field(en.modelId, 4), { target: { value: 'private-preview-2' } })
     expect(document.querySelector('[aria-invalid="true"]')).toBeNull()
 
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     expect(mutate.mock.calls[0]).toEqual([
       'llm-deepseek',
@@ -1384,7 +1398,7 @@ describe('ModelsSection', () => {
 
     fireEvent.change(windows[1] as HTMLInputElement, { target: { value: '256K' } })
     fireEvent.blur(windows[1] as HTMLInputElement)
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
 
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     expect(mutate.mock.calls[0]).toEqual([
@@ -1413,7 +1427,7 @@ describe('ModelsSection', () => {
     // The text the user typed is still there to correct.
     expect((windows[0] as HTMLInputElement).value).toBe('1 gazillion')
 
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     expect(mutate).not.toHaveBeenCalled()
     // The reason sits under the text it refuses, which takes the keyboard.
     expect(refusalOf(windows[0] as HTMLInputElement)).toBe(en.modelContextInvalid)
@@ -1537,8 +1551,8 @@ describe('ModelsSection', () => {
 
     // Reset put the draft back where it started, so Apply writes nothing at
     // all rather than persisting whatever the stale text had parsed to.
-    fireEvent.click(screen.getByText(en.apply))
-    await waitFor(() => { expect(screen.queryByText(en.apply)).toBeNull() })
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
+    await waitFor(() => { expect(screen.queryByRole('button', { name: en.apply })).toBeNull() })
     expect(mutate).not.toHaveBeenCalled()
   })
 
@@ -1563,7 +1577,7 @@ describe('ModelsSection', () => {
     expect(screen.queryByLabelText(`${en.maxTokens} 1`)).toBeNull()
     expect(foldedModelIds()).toEqual(['deepseek-v4-pro'])
 
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     expect(mutate.mock.calls[0]).toEqual([
       'llm-deepseek',
@@ -1637,7 +1651,7 @@ describe('ModelsSection', () => {
     const windows = capacityInputs(en.contextWindow)
     fireEvent.change(names[0] as HTMLInputElement, { target: { value: '' } })
     fireEvent.change(windows[0] as HTMLInputElement, { target: { value: '' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
 
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     expect(mutate.mock.calls[0]).toEqual([
@@ -1661,7 +1675,7 @@ describe('ModelsSection', () => {
     const url = screen.getByLabelText<HTMLInputElement>(en.baseUrl)
     expect(url.value).toBe('https://base')
     fireEvent.change(url, { target: { value: '' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     // This editor clears one field through an unset op so it cannot clobber
     // sibling overrides with a whole-section replacement.
@@ -1707,8 +1721,8 @@ describe('ModelsSection', () => {
     const { ctx, set } = await mountDeepSeekCard()
     const initialize = vi.spyOn(ctx.remote.models, 'initializeDefaultModel')
     fireEvent.change(await screen.findByLabelText(en.keyInput), { target: { value: 'test-key' } })
-    fireEvent.click(screen.getByText(en.apply))
-    await waitFor(() => { expect(screen.queryByText(en.apply)).toBeNull() })
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
+    await waitFor(() => { expect(screen.queryByRole('button', { name: en.apply })).toBeNull() })
     expect(set).toHaveBeenCalledOnce()
     expect(initialize).not.toHaveBeenCalled()
   })
@@ -1741,7 +1755,7 @@ describe('ModelsSection', () => {
     const { mutate } = await mountDeepSeekCard()
     fireEvent.click(screen.getByText(en.customized))
     fireEvent.change(screen.getByLabelText(en.baseUrl), { target: { value: 'not-a-url' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await screen.findByText(/baseURL/)
     expect(mutate).not.toHaveBeenCalled()
   })
@@ -1759,7 +1773,7 @@ describe('ModelsSection', () => {
     expect(url.value).toBe('https://proxy')
     expect(url.placeholder).toBe('https://proxy')
     fireEvent.change(url, { target: { value: 'https://proxy/v2' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     // Only the edited field travels: apiKeyEnv and headers were already stored
     // with these values, so no op restates them.
@@ -1783,7 +1797,7 @@ describe('ModelsSection', () => {
     const addKey = screen.getByLabelText<HTMLInputElement>(en.keyInput)
     expect(addKey.placeholder).toBe(en.keyPlaceholderFallback.replace('{hint}', 'ANTHROPIC_AUTH_TOKEN'))
     fireEvent.change(addKey, { target: { value: 'sk-ant' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
     expect(mutate.mock.calls[0]).toEqual([
       'llm-pi-ai',
@@ -1797,7 +1811,7 @@ describe('ModelsSection', () => {
     const { mutate, set } = await mountSection()
     fireEvent.click(screen.getByText(en.add))
     await screen.findByLabelText(en.provider)
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(mutate).toHaveBeenCalledOnce() })
     expect(mutate.mock.calls[0]).toEqual([
       'llm-pi-ai',
@@ -1829,7 +1843,7 @@ describe('ModelsSection', () => {
     fireEvent.click(screen.getByText(en.add))
     await screen.findByLabelText(en.provider)
     fireEvent.change(screen.getByLabelText<HTMLInputElement>(en.keyInput), { target: { value: 'sk-ant' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await screen.findByText('credential store unavailable')
     expect(mutate).toHaveBeenCalledOnce()
     face.settings.describe.mockResolvedValue(remoteOk({
@@ -1844,7 +1858,7 @@ describe('ModelsSection', () => {
       await controller.load()
     })
     expect(controller.store.getSnapshot().namespaces.get('llm-pi-ai')?.revision).toBe(1)
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(set).toHaveBeenCalledTimes(2) })
     expect(mutate).toHaveBeenCalledOnce()
     expect(set).toHaveBeenLastCalledWith('ANTHROPIC_API_KEY', 'sk-ant')
@@ -1861,7 +1875,7 @@ describe('ModelsSection', () => {
       expect(screen.getAllByText(content => content.includes(en.advancedHint)).length).toBeGreaterThan(0)
     })
     // The hint-only card cannot apply anything, and offers no key field.
-    expect(screen.getByText<HTMLButtonElement>(en.apply).disabled).toBe(true)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: en.apply }).disabled).toBe(true)
     expect(screen.queryAllByLabelText(en.keyInput)).toHaveLength(0)
   })
 
@@ -1872,7 +1886,7 @@ describe('ModelsSection', () => {
     fireEvent.click(screen.getByText(en.add))
     await screen.findByLabelText(en.provider)
     fireEvent.change(screen.getByLabelText<HTMLInputElement>(en.keyInput), { target: { value: 'sk-x' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await screen.findByText(/unknown pi-ai provider/)
     expect(set).not.toHaveBeenCalled()
   })
@@ -1882,7 +1896,7 @@ describe('ModelsSection', () => {
     face.credentials.describe = vi.fn(() => Promise.resolve(remoteFail('no credential provider')))
     const controller = new ModelsSettingsStore(ctxWith(face), settingsSchema, new SettingsDescribeMirror(ctxWith(face)))
     await controller.load()
-    render(<ModelsSection
+    render(<ModelsSection {...subscriptionProps()}
       controller={controller}
       useSnapshot={bindSnapshotSelector(controller.store)}
       operations={operationsWith(face)}
@@ -1902,7 +1916,7 @@ describe('ModelsSection', () => {
     })
     fireEvent.click(screen.getByText(en.customized))
     fireEvent.change(screen.getByLabelText<HTMLInputElement>(en.baseUrl), { target: { value: 'https://mine' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await screen.findByText(en.conflict)
     expect(set).not.toHaveBeenCalled()
   })
@@ -1913,10 +1927,10 @@ describe('ModelsSection', () => {
     })
     fireEvent.click(screen.getByText(en.customized))
     fireEvent.change(screen.getByLabelText<HTMLInputElement>(en.baseUrl), { target: { value: 'https://next' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await screen.findByText('the host refused')
     // Not stuck in `applying…`: the finally cleared busy, so Apply is live again.
-    expect(screen.getByText(en.apply)).toBeTruthy()
+    expect(screen.getByRole('button', { name: en.apply })).toBeTruthy()
   })
 
   it('surfaces a refused credential write on the card', async () => {
@@ -1927,7 +1941,7 @@ describe('ModelsSection', () => {
     })
     const key = screen.getByLabelText<HTMLInputElement>(en.keyInput)
     fireEvent.change(key, { target: { value: 'sk-live' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await screen.findByText(/invalid document at \/home\/user\/\.dsh\/\.credentials\.yaml/)
     expect(screen.queryByRole('status')).toBeNull()
   })
@@ -1938,7 +1952,7 @@ describe('ModelsSection', () => {
     fireEvent.click(screen.getByRole('button', { name: openaiCopy(en.editProvider) }))
     expect(await screen.findByText('••••••••')).toBeTruthy()
     fireEvent.change(replaceSavedKey(), { target: { value: 'sk-live' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(set).toHaveBeenCalledTimes(1) })
   })
 
@@ -2004,7 +2018,7 @@ describe('ModelsSection', () => {
     const controller = new ModelsSettingsStore(
       ctxWith(face.face), settingsSchema, new SettingsDescribeMirror(ctxWith(face.face)))
     await controller.load()
-    render(<ModelsSection
+    render(<ModelsSection {...subscriptionProps()}
       controller={controller}
       useSnapshot={bindSnapshotSelector(controller.store)}
       operations={operationsWith(face.face)}
@@ -2027,7 +2041,7 @@ describe('ModelsSection', () => {
     const controller = new ModelsSettingsStore(ctxWith(face), settingsSchema, new SettingsDescribeMirror(ctxWith(face)))
     await controller.load()
     cleanup()
-    render(<ModelsSection
+    render(<ModelsSection {...subscriptionProps()}
       controller={controller}
       useSnapshot={bindSnapshotSelector(controller.store)}
       operations={operationsWith(face)}
@@ -2132,7 +2146,7 @@ describe('ModelsSection', () => {
   it('seats the provider-card extension above the editor in the setup card and the add card', async () => {
     const { view, controller, face } = await mountFirstRun()
     view.unmount()
-    render(<ModelsSection
+    render(<ModelsSection {...subscriptionProps()}
       controller={controller}
       useSnapshot={bindSnapshotSelector(controller.store)}
       operations={operationsWith(face)}
@@ -2219,7 +2233,7 @@ describe('ModelsSection', () => {
     scripted.face.llm.listConfigurableProviders.mockResolvedValue(remoteOk([]))
     await mountFace(scripted)
     fireEvent.click(screen.getByRole('button', { name: en.add }))
-    expect(screen.queryByRole('tablist')).toBeNull()
+    expect(screen.queryByRole('tablist', { name: en.addMode })).toBeNull()
     expect(screen.queryByRole('combobox', { name: en.provider })).toBeNull()
     expect(screen.getByRole('textbox', { name: en.customRoute })).toBeTruthy()
   })
@@ -2249,7 +2263,7 @@ describe('ModelsSection', () => {
     // custom one, whose panel was never visited.
     face.llm.listConfigurableProviders.mockResolvedValue(remoteOk([]))
     await act(async () => { await controller.load() })
-    expect(screen.queryByRole('tablist')).toBeNull()
+    expect(screen.queryByRole('tablist', { name: en.addMode })).toBeNull()
     expect(screen.getByRole('textbox', { name: en.customRoute })).toBeTruthy()
   })
 
@@ -2293,7 +2307,7 @@ describe('ModelsSection', () => {
     // Nothing can be declared any more, so the form is gone rather than left
     // to create a route the Host would refuse; the catalog form stands alone.
     expect(screen.queryByRole('textbox', { name: en.customRoute })).toBeNull()
-    expect(screen.queryByRole('tablist')).toBeNull()
+    expect(screen.queryByRole('tablist', { name: en.addMode })).toBeNull()
     expect(screen.getByRole('combobox', { name: en.provider })).toBeTruthy()
   })
 
@@ -2303,7 +2317,7 @@ describe('ModelsSection', () => {
     expect(screen.getByRole<HTMLSelectElement>('combobox', { name: en.provider }).value).toBe('anthropic')
     fireEvent.click(screen.getByRole('tab', { name: en.addCustom }))
     fireEvent.click(within(screen.getByRole('tabpanel', { name: en.addCustom })).getByText(en.cancel))
-    expect(screen.queryByRole('tablist')).toBeNull()
+    expect(screen.queryByRole('tablist', { name: en.addMode })).toBeNull()
     // The draft's provider gets configured elsewhere: its row must arrive closed.
     const withAnthropic = (layer: unknown): JsonValue => ({
       providers: { ...(layer as { providers: object }).providers, anthropic: { apiKeyEnv: 'ANTHROPIC_API_KEY' } },
@@ -2330,12 +2344,12 @@ describe('ModelsSection', () => {
     await mountSection({ mutate })
     fireEvent.click(screen.getByRole('button', { name: en.add }))
     fireEvent.change(screen.getByLabelText(en.keyInput), { target: { value: 'sk-slow' } })
-    fireEvent.click(screen.getByText(en.apply))
+    fireEvent.click(screen.getByRole('button', { name: en.apply }))
     await waitFor(() => { expect(screen.getByRole<HTMLButtonElement>('tab', { name: en.addCustom }).disabled).toBe(true) })
     expect(screen.getByRole<HTMLButtonElement>('tab', { name: en.addCatalog }).disabled).toBe(true)
     await act(async () => { settle!(); await pending })
     // The apply closes the card once it lands; nothing was switched underneath it.
-    await waitFor(() => { expect(screen.queryByRole('tablist')).toBeNull() })
+    await waitFor(() => { expect(screen.queryByRole('tablist', { name: en.addMode })).toBeNull() })
     expect(mutate).toHaveBeenCalledOnce()
   })
 
@@ -2374,8 +2388,8 @@ describe('ModelsSection', () => {
     scripted.face.llm.listConfigurableProviders.mockResolvedValue(remoteOk([]))
     await mountFace(scripted)
     fireEvent.click(screen.getByRole('button', { name: en.add }))
-    expect(screen.queryByRole('tablist')).toBeNull()
-    expect(screen.queryByRole('tabpanel')).toBeNull()
+    expect(screen.queryByRole('tablist', { name: en.addMode })).toBeNull()
+    expect(screen.queryByRole('tabpanel', { name: en.addCustom })).toBeNull()
     expect(screen.getByText(en.addCustom)).toBeTruthy()
     expect(screen.getByRole('textbox', { name: en.customRoute })).toBeTruthy()
   })
@@ -2411,7 +2425,7 @@ describe('ModelsSection', () => {
     fireEvent.click(screen.getByRole('button', { name: en.add }))
     fireEvent.click(screen.getByRole('tab', { name: en.addCustom }))
     fireEvent.click(within(screen.getByRole('tabpanel', { name: en.addCustom })).getByText(en.cancel))
-    expect(screen.queryByRole('tablist')).toBeNull()
+    expect(screen.queryByRole('tablist', { name: en.addMode })).toBeNull()
     expect(screen.getByRole('button', { name: en.add })).toBeTruthy()
   })
 
@@ -2450,7 +2464,7 @@ describe('ModelsSection', () => {
   it('loads on first render of an idle controller', async () => {
     const { face } = scriptedFace()
     const controller = new ModelsSettingsStore(ctxWith(face), settingsSchema, new SettingsDescribeMirror(ctxWith(face)))
-    render(<ModelsSection
+    render(<ModelsSection {...subscriptionProps()}
       controller={controller}
       useSnapshot={bindSnapshotSelector(controller.store)}
       operations={operationsWith(face)}

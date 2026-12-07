@@ -1,0 +1,30 @@
+- dialog "设置":
+  - text: 设置
+  - navigation:
+    - button "通用设置"
+    - button "模型"
+    - button "插件管理"
+    - button "虚拟机"
+    - button "Agent 预设"
+    - button "远程连接"
+  - button "打开配置文件"
+  - button "关闭"
+  - heading "模型" [level=2]
+  - tablist "接入方式":
+    - tab "API 接入" [selected]
+    - tab "订阅接入"
+  - tabpanel "API 接入":
+    - text: 模型来源
+    - button "模型来源": 本地模型
+    - text: 本地模型
+    - button "重新检测"
+    - paragraph: 自动检测 Ollama 和 LM Studio，无需 API 密钥
+    - text: 模型
+    - button "模型": Ollama · Vision model with a long descriptive name
+    - text: 显示名称
+    - textbox "显示名称": Local Vision
+    - text: 用于模型选择框，不影响实际调用的模型 ID
+    - paragraph: vision:4b http://127.0.0.1:11434/v1 · 支持图片
+    - group: 手动连接
+    - status: 已保存
+    - button "保存"

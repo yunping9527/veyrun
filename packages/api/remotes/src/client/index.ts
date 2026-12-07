@@ -14,6 +14,15 @@ import officeKitRemote from '@deepseek-ai/dsh-office-kit/remote'
 import goalsRemote from '@deepseek-ai/dsh-goal/remote'
 import scheduleRemote from '@deepseek-ai/dsh-schedule/remote'
 import llmRemote from '@deepseek-ai/dsh-llm/remote'
+import veyrunVMRemote from '@deepseek-ai/dsh-veyrun-vm/remote'
+export type {} from '@deepseek-ai/dsh-veyrun-vm/remote'
+export type { VMTransfer, VMTransferEntry, VMDirectory, VMView, VMConfig, VMFrame } from '@deepseek-ai/dsh-veyrun-vm/types'
+import localModelsRemote from '@deepseek-ai/dsh-llm-local/remote'
+export type {} from '@deepseek-ai/dsh-llm-local/remote'
+export type { LocalModel, LocalModelServer } from '@deepseek-ai/dsh-llm-local/types'
+import subscriptionsRemote from '@deepseek-ai/dsh-llm-subscription/remote'
+export type {} from '@deepseek-ai/dsh-llm-subscription/remote'
+export type { SubscriptionStatus, SubscriptionModel, SubscriptionTool, SubscriptionLogin } from '@deepseek-ai/dsh-llm-subscription/types'
 import dynamicRemote from '@deepseek-ai/dsh-cordis-host-runner/remote'
 import pluginManagerRemote from '@deepseek-ai/dsh-plugin-manager/remote'
 import mcpManagerRemote from '@deepseek-ai/dsh-mcp-manager/remote'
@@ -208,7 +217,7 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
   try {
     for (const contribution of [
       productAnalyticsRemote, agentPresetsRemote, commandsRemote, agentTeamsRemote, settingsControllerRemote, accountRemote,
-      goalsRemote, llmRemote, dynamicRemote, scheduleRemote,
+      goalsRemote, llmRemote, localModelsRemote, veyrunVMRemote, subscriptionsRemote, dynamicRemote, scheduleRemote,
       pluginInventoryRemote, pluginManagerRemote, mcpManagerRemote, pluginMarketRemote, pluginRegistryProbeRemote,
       connectorAccountsRemote,
       toolResultsRemote,

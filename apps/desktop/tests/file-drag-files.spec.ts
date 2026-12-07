@@ -65,3 +65,21 @@ it('bounds all retained bytes, including pending writes, and frees unused capaci
   await store.release(handle)
   await expect(store.prepare(new Uint8Array([1]), { name: 'extra.png', mediaType: 'image/png' })).resolves.toEqual(expect.any(String))
 })
+
+it('stages real nested folders, Unicode names and empty directories, then cleans all staging', async () => {
+  const { root, store } = await files()
+  const handle = await store.prepareDirectory([
+    { path: '', bytes: null }, { path: '空文件夹', bytes: null },
+    { path: '子目录', bytes: null }, { path: '子目录/报告.txt', bytes: new TextEncoder().encode('中文内容') },
+  ], { name: '文件夹', mediaType: 'inode/directory' })
+  const output = store.take(handle, false)!
+  expect(await readFile(join(output, '子目录/报告.txt'), 'utf8')).toBe('中文内容')
+  expect(await readdir(join(output, '空文件夹'))).toEqual([])
+  await store.release(handle)
+  expect(await readdir(root)).toEqual([])
+})
+
+it.each(['../escape', '/absolute', 'folder/../../escape', 'a\\b', 'CON.txt'])('refuses unsafe native folder paths: %s', async (path) => {
+  const { store } = await files()
+  expect(() => store.prepareDirectory([{ path: '', bytes: null }, { path, bytes: new Uint8Array([1]) }], { name: 'folder', mediaType: 'inode/directory' })).toThrow()
+})

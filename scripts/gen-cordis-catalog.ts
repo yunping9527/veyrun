@@ -50,6 +50,9 @@ export { REGION_BEGIN, REGION_END }
  * errors, so the partition can never silently drift from the service API.
  */
 export const SERVICE_PAGE: Record<string, string> = {
+  localModels: 'llm-streaming.md',
+  subscriptionModels: 'llm-streaming.md',
+  veyrunVM: 'computer-use.md',
   headlessStartup: 'boot.md',
   translator: 'translation.md',
   cotTranslation: 'translation.md',
@@ -1246,6 +1249,19 @@ export const FOUNDATION_TYPE_NAMES: ReadonlySet<string> = new Set([
 
 /** Project types deliberately documented outside the subsystems catalog. */
 export const TYPE_LINK_EXEMPTIONS: Readonly<Record<string, string>> = {
+  VMConfig: 'managed guest payload contract is owned by packages/computer-use/veyrun-vm/src/types.ts',
+  VMView: 'managed guest payload contract is owned by packages/computer-use/veyrun-vm/src/types.ts',
+  VMDirectory: 'managed guest payload contract is owned by packages/computer-use/veyrun-vm/src/types.ts',
+  VMTransfer: 'managed guest payload contract is owned by packages/computer-use/veyrun-vm/src/types.ts',
+  VMFrame: 'managed guest payload contract is owned by packages/computer-use/veyrun-vm/src/types.ts',
+  VMResult: 'managed guest payload contract is owned by packages/computer-use/veyrun-vm/src/types.ts',
+  AutonomyState: 'managed guest payload contract is owned by packages/computer-use/veyrun-vm/src/types.ts',
+  LocalModel: 'local discovery payload contract is owned by packages/llm/llm-local/src/types.ts',
+  LocalModelServer: 'local discovery payload contract is owned by packages/llm/llm-local/src/types.ts',
+  SubscriptionStatus: 'subscription settings payload contract is owned by packages/llm/llm-subscription/src/types.ts',
+  SubscriptionTool: 'subscription settings payload contract is owned by packages/llm/llm-subscription/src/types.ts',
+  SubscriptionLogin: 'subscription settings payload contract is owned by packages/llm/llm-subscription/src/types.ts',
+
   RemoteConfigSnapshot: 'packages/boot/remote-config/README.md',
   AnyConnectorAccountView: 'generic connector account view is owned by packages/client/ui-connector-account/README.md',
   ConnectorAccountRegistration: 'Plugins page account registration is owned by packages/client/ui-connector-account/README.md',

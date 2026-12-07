@@ -362,11 +362,13 @@ export interface Config {
 ## `@deepseek-ai/dsh-api-workspace-controller`
 
 - `inject`: `remoteAccess` · `typert` · `workspaceRegistry`
-- `source`: [`packages/api/workspace-controller/src/index.ts:39`](../packages/api/workspace-controller/src/index.ts)
+- `source`: [`packages/api/workspace-controller/src/index.ts:40`](../packages/api/workspace-controller/src/index.ts)
 
 ```ts config-catalog
 /** First-use directory policy for the Host account. */
 export interface Config {
+  /** Managed workspace marker root; disables host directory adoption. */
+  managedDirectory?: string
   /** Override the system Documents directory with a fully qualified path. */
   documentsDirectory?: string
   /** Maximum duration of the operating system's Documents lookup. */
@@ -2722,6 +2724,46 @@ export interface Config extends ProtocolConfig, ModelListingConfig {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-llm-deepseek-api-key -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-llm-local -->
+<a id="deepseek-aidsh-llm-local"></a>
+
+## `@deepseek-ai/dsh-llm-local`
+
+- `source`: [`packages/llm/llm-local/src/index.ts:11`](../packages/llm/llm-local/src/index.ts)
+
+```ts config-catalog
+/** Configurable local endpoints, probe limits and fallback model capacities. */
+export interface Config extends DiscoveryConfig {}
+
+/** Deployment settings for local discovery and conservative missing metadata. */
+export interface DiscoveryConfig {
+  /** Default loopback services probed when no manual address is supplied. */
+  endpoints: {
+    /** Display name of the local inference service. */
+    name: string
+    /** Loopback API base including the service path. */
+    baseURL: string
+    /** Discovery protocol accepted by the service. */
+    kind: 'ollama' | 'openai'
+  }[]
+  /** Deadline for each discovery request, in milliseconds. */
+  probeTimeoutMs: number
+  /** Lifetime of a completed discovery result, in milliseconds. */
+  cacheMs: number
+  /** Maximum response bytes read from a discovery endpoint. */
+  maxResponseBytes: number
+  /** Maximum models retained from one service listing. */
+  maxModels: number
+  /** Context capacity used when service metadata omits a usable limit. */
+  defaultContextWindow: number
+  /** Output allowance used when service metadata omits a usable limit. */
+  defaultMaxTokens: number
+  /** Minimum Ollama context configured on an application-owned alias when saving. */
+  ollamaContextWindow?: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-llm-local -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-llm-mock -->
 <a id="deepseek-aidsh-llm-mock"></a>
 
@@ -3183,6 +3225,50 @@ export interface ReplayModelConfig {
 export type Config = Readonly<Record<string, never>>
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-llm-retry -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-llm-subscription -->
+<a id="deepseek-aidsh-llm-subscription"></a>
+
+## `@deepseek-ai/dsh-llm-subscription`
+
+- `inject`: `llm` · `subprocess` · `attachments`
+- `refs`: `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/llm/llm-subscription/src/index.ts:15`](../packages/llm/llm-subscription/src/index.ts)
+
+```ts config-catalog
+/** Deployment limits and live model preferences. */
+export interface Config extends CliLimits {
+  /** Live model and reasoning preferences for the Codex CLI. */
+  codex: Volatile<SubscriptionPreferences>
+  /** Live model and reasoning preferences for the Cursor CLI. */
+  cursor: Volatile<SubscriptionPreferences>
+}
+
+/** Explicit deployment limits for CLI operations. */
+export interface CliLimits {
+  /** Deadline for CLI availability and model probes, in milliseconds. */
+  probeTimeoutMs: number
+  /** Deadline for one CLI inference request, in milliseconds. */
+  requestTimeoutMs: number
+  /** Deadline for a browser authorization attempt, in milliseconds. */
+  loginTimeoutMs: number
+  /** Lifetime of a completed readiness check, in milliseconds. */
+  statusCacheMs: number
+  /** Maximum captured output bytes from a CLI subprocess. */
+  maxOutputBytes: number
+  /** Delay before force-stopping a cancelled subprocess, in milliseconds. */
+  graceMs: number
+}
+
+/** One subscription's saved model preferences; auto delegates to the CLI. */
+export interface SubscriptionPreferences {
+  /** CLI model identifier, or auto to delegate model selection. */
+  model: string
+  /** Advertised reasoning level, or empty for the tool default. */
+  reasoningEffort: string
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-llm-subscription -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-lsp-stdio -->
 <a id="deepseek-aidsh-lsp-stdio"></a>
@@ -6038,6 +6124,31 @@ export interface Config {
 export type ApprovalPolicy = 'ask' | 'never'
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-user-approval -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-veyrun-vm -->
+<a id="deepseek-aidsh-veyrun-vm"></a>
+
+## `@deepseek-ai/dsh-veyrun-vm`
+
+- `inject`: `typert` · `workspaceRegistry`
+- `source`: [`packages/computer-use/veyrun-vm/src/index.ts:12`](../packages/computer-use/veyrun-vm/src/index.ts)
+
+```ts config-catalog
+/** Project-owned data locations and cooperative command deadline. */
+export interface Config {
+  /** Host directory containing managed guest disks, images and private credentials. */
+  dataDirectory: string
+  /** Host directory containing immutable guest workspace bindings. */
+  workspaceDirectory: string
+  /** Cooperative deadline for one guest command, in milliseconds. */
+  commandTimeoutMs: number
+  /** Maximum unencoded bytes accepted in one file transfer tree. */
+  fileTransferMaxBytes: number
+  /** Maximum files and directories accepted in one transfer tree. */
+  fileTransferMaxEntries: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-veyrun-vm -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-web -->
 <a id="deepseek-aidsh-web"></a>

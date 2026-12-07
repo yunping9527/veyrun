@@ -1,6 +1,10 @@
-# DeepSeek Harness
+# VMDSH
 
 [English](README.md) | 中文
+
+VMDSH 是基于 DeepSeek Harness 定制的本地桌面和 Web 应用。它为 AI 提供受管理的 Linux 虚拟机，支持标准会话和全自主任务、API 与本地模型、Codex/Cursor 订阅接入。会话标签区分两种任务模式，支持本机与虚拟机之间的文件和文件夹传输，并可通过 [Agents Anywhere](integrations/agents-anywhere/README.zh.md) 远程访问。
+
+请先阅读 [VMDSH 使用说明和当前限制](veyrun/README.zh.md)。本分支是基于 DSH 的新实现；已有 Veyrun 安装包仍来自旧实现，不包含这些改动。下方保留上游框架文档。
 
 DeepSeek Harness（`dsh`）是由 [DeepSeek AI](https://deepseek.com) 开发的开源 agent harness（智能体框架）。
 

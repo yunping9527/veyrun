@@ -267,6 +267,13 @@ describe('native row drag previews', () => {
 })
 
 describe('workspace browser rows', () => {
+  it.each([['standard', '标准'], ['autonomous', '全自主']])('keeps the %s badge visible while running and on a blank row', (agentPreset, label) => {
+    render(<SessionNodeItem node={{
+      id: sid(agentPreset), agentPreset, title: 'Task', blank: true, running: true,
+      runningSubagentCount: 0, completed: false, failed: false, updatedAt: 0, pinned: false, archived: false,
+    }} currentId={undefined} now={0} onOpen={vi.fn()} t={t} />)
+    expect(screen.getByText(label).className).toContain('modeBadge')
+  })
   it('keeps the leading status cell in the hierarchy-free flat list', () => {
     const idle: SessionNode = {
       id: sid('flat'), title: 'Flat Session', blank: false, running: false,

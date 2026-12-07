@@ -2799,7 +2799,7 @@ describe('ChatView', () => {
     const view = render(<h.ChatView {...h.props} />)
     const statuses = view.getAllByRole('status')
     expect(statuses.map(status => status.textContent)).toEqual([
-      '已达到输出 token 上限回答被截断，已有输出保留在对话中。发送“继续”可让模型接着输出。',
+      '已达到输出 token 上限本轮输出未完成。请在模型设置中检查上下文与输出额度，或发送“继续”重试。',
     ])
     expect(view.queryByText('本轮运行失败')).toBeNull()
   })
@@ -5136,4 +5136,15 @@ it('does not infer menu targets from links or data attributes inside a plugin fl
   fireEvent.contextMenu(view.getByRole('button', { name: 'Custom target' }))
   expect(custom).toHaveBeenCalledOnce()
   expect(h.props.resolveFilePath).not.toHaveBeenCalled()
+})
+
+it('labels a reasoning-only truncated turn as incomplete, preserving the process disclosure', () => {
+  const h = makeHarness({ chat: chatSnapshotFixture({
+    nodes: [user(1, 'hello'), reasoningAssistant(2, 'unfinished thought', 1, 1), turnMaxTokens(3)],
+    turnEnds: new Map([[1, 4]]), turnEndReasons: new Map([[1, { kind: 'max-tokens' }]]),
+    turnTimings: new Map([[1, { startTime: 0, endTime: 57000 }]]),
+  }) })
+  const view = render(<h.ChatView {...h.props} />)
+  expect(turnProcessControl(view.container)?.textContent).toBe('输出已截断，用时 57秒')
+  expect(view.queryByText('已完成，用时')).toBeNull()
 })

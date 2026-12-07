@@ -4,17 +4,24 @@
     - button "通用设置"
     - button "模型"
     - button "插件管理"
+    - button "虚拟机"
     - button "Agent 预设"
     - button "远程连接"
   - button "打开配置文件"
   - button "关闭"
   - heading "模型" [level=2]
-  - paragraph: 填入各提供商的 API 密钥即可使用其模型。
-  - status: 已保存 minimax-cn。
-  - list:
-    - listitem:
-      - text: minimax-cn
-      - img "API 密钥已配置"
-      - button "编辑 minimax-cn": 编辑
-      - button "删除 minimax-cn": 删除
-  - button "添加模型提供商"
+  - tablist "接入方式":
+    - tab "API 接入" [selected]
+    - tab "订阅接入"
+  - tabpanel "API 接入":
+    - text: 模型来源
+    - button "模型来源": API
+    - paragraph: 填入各提供商的 API 密钥即可使用其模型。
+    - status: 已保存 minimax-cn。
+    - list:
+      - listitem:
+        - text: minimax-cn
+        - img "API 密钥已配置"
+        - button "编辑 minimax-cn": 编辑
+        - button "删除 minimax-cn": 删除
+    - button "添加模型提供商"

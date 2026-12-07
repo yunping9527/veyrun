@@ -13,6 +13,8 @@ export type AgentPresetSettingsKey =
   | 'sectionIntro'
   | 'setDefault'
   | 'view'
+  | 'presetAutonomousName'
+  | 'presetAutonomousDescription'
   | 'presetStandardName'
   | 'presetStandardDescription'
   | 'presetPtcName'
@@ -47,9 +49,10 @@ export const en: Record<AgentPresetSettingsKey, string> = {
   setDefault: 'Set as new task default',
   view: 'View configuration',
 
+  presetAutonomousName: 'Autonomous mode',
+  presetAutonomousDescription: 'Keep exploring and executing until the task is verified complete.',
   presetStandardName: 'Standard mode',
-  presetStandardDescription:
-    'Work with code, files, and information. Suitable for most tasks, with search, editing, terminal commands, and other tools available as needed.',
+  presetStandardDescription: 'Operate the virtual machine through conversation, with full guest access.',
   presetPtcName: 'PTC mode',
   presetPtcDescription:
     'Includes all Standard mode capabilities. Better suited to tasks that call tools in batches and then filter, organize, deduplicate, count, or summarize the results.',
@@ -92,8 +95,10 @@ export const zh: Record<AgentPresetSettingsKey, string> = {
   setDefault: '设为新任务默认',
   view: '查看配置',
 
+  presetAutonomousName: '全自主模式',
+  presetAutonomousDescription: '持续探索并执行，直到任务完成；需要账号登录时等待你协助。',
   presetStandardName: '标准模式',
-  presetStandardDescription: '处理代码、文件和资料，适合大多数任务。Agent 会按需使用检索、编辑和终端等工具。',
+  presetStandardDescription: '通过连续对话操作虚拟机，拥有完整的终端、文件、浏览器和桌面权限。',
   presetPtcName: 'PTC 模式',
   presetPtcDescription: '包含标准模式的所有能力，更适合批量调用工具，并对结果进行筛选、整理、去重、统计或汇总的任务。',
   presetMinimalName: '极简模式',
@@ -137,8 +142,10 @@ export const ja = {
   'nav': 'エージェントプリセット',
   'setDefault': '新しいタスクの既定に設定',
   'view': '設定を表示',
+  presetAutonomousName: '全自律モード',
+  presetAutonomousDescription: '完了を確認するまで実行を続けます。',
   'presetStandardName': '標準モード',
-  'presetStandardDescription': 'コード、ファイル、情報を扱います。検索、編集、ターミナルコマンドなどのツールを必要に応じて利用でき、ほとんどのタスクに適しています。',
+  'presetStandardDescription': '会話で仮想マシンを操作します。',
   'presetPtcName': 'PTC モード',
   'presetPtcDescription': '標準モードのすべての機能を含みます。ツールを一括で呼び出し、その結果を絞り込み、整理、重複排除、集計、要約するタスクに適しています。',
   'presetMinimalName': '最小モード',
@@ -172,9 +179,10 @@ export const es = {
   setDefault: 'Establecer como nueva tarea predeterminada',
   view: 'Ver configuración',
 
+  presetAutonomousName: 'Modo autónomo',
+  presetAutonomousDescription: 'Continúa hasta verificar que la tarea está completa.',
   presetStandardName: 'Modo estándar',
-  presetStandardDescription:
-    'Trabaje con código, archivos e información. Adecuado para la mayoría de las tareas, con búsqueda, edición, comandos de terminal y otras herramientas disponibles según sea necesario.',
+  presetStandardDescription: 'Opera la máquina virtual mediante conversación.',
   presetPtcName: 'Modo PTC',
   presetPtcDescription:
     'Incluye todas las capacidades del modo Estándar. Más adecuado para tareas que llaman a herramientas en lotes y luego filtran, organizan, deduplican, cuentan o resumen los resultados.',
@@ -217,9 +225,10 @@ export const fr = {
   setDefault: 'Définir comme nouvelle tâche par défaut',
   view: 'Afficher la configuration',
 
+  presetAutonomousName: 'Mode autonome',
+  presetAutonomousDescription: 'Continue jusqu’à la fin vérifiée de la tâche.',
   presetStandardName: 'Mode standard',
-  presetStandardDescription:
-    'Travaillez avec du code, des fichiers et des informations. Convient à la plupart des tâches, avec recherche, édition, commandes de terminal et autres outils disponibles selon les besoins.',
+  presetStandardDescription: 'Pilote la machine virtuelle par conversation.',
   presetPtcName: 'Mode PTC',
   presetPtcDescription:
     'Inclut toutes les fonctionnalités du mode Standard. Mieux adapté aux tâches qui appellent des outils par lots, puis filtrent, organisent, dédupliquent, comptent ou résument les résultats.',
@@ -262,9 +271,10 @@ export const de = {
   setDefault: 'Als Standard für neue Aufgabe festlegen',
   view: 'Konfiguration anzeigen',
 
+  presetAutonomousName: 'Autonomer Modus',
+  presetAutonomousDescription: 'Arbeitet bis zum überprüften Abschluss der Aufgabe.',
   presetStandardName: 'Standardmodus',
-  presetStandardDescription:
-    'Arbeiten Sie mit Code, Dateien und Informationen. Geeignet für die meisten Aufgaben, da bei Bedarf Suche, Bearbeitung, Terminalbefehle und andere Tools verfügbar sind.',
+  presetStandardDescription: 'Bedient die virtuelle Maschine im Gespräch.',
   presetPtcName: 'PTC-Modus',
   presetPtcDescription:
     'Beinhaltet alle Funktionen des Standardmodus. Besser geeignet für Aufgaben, bei denen Tools stapelweise aufgerufen und die Ergebnisse dann gefiltert, organisiert, dedupliziert, gezählt oder zusammengefasst werden.',
@@ -307,9 +317,10 @@ export const ru = {
   setDefault: 'Установить в качестве новой задачи по умолчанию',
   view: 'Посмотреть конфигурацию',
 
+  presetAutonomousName: 'Автономный режим',
+  presetAutonomousDescription: 'Работает до подтверждённого завершения задачи.',
   presetStandardName: 'Стандартный режим',
-  presetStandardDescription:
-    'Работайте с кодом, файлами и информацией. Подходит для большинства задач, с поиском, редактированием, командами терминала и другими инструментами, доступными по мере необходимости.',
+  presetStandardDescription: 'Управляет виртуальной машиной через диалог.',
   presetPtcName: 'Режим PTC',
   presetPtcDescription:
     'Включает все возможности стандартного режима. Лучше подходит для задач, которые вызывают инструменты в пакетном режиме, а затем фильтруют, организуют, дедуплицируют, подсчитывают или суммируют результаты.',
@@ -352,9 +363,10 @@ export const pt = {
   setDefault: 'Definir como nova tarefa padrão',
   view: 'Ver configuração',
 
+  presetAutonomousName: 'Modo autônomo',
+  presetAutonomousDescription: 'Continua até verificar a conclusão da tarefa.',
   presetStandardName: 'Modo padrão',
-  presetStandardDescription:
-    'Trabalhe com código, arquivos e informações. Adequado para a maioria das tarefas, com pesquisa, edição, comandos de terminal e outras ferramentas disponíveis conforme necessário.',
+  presetStandardDescription: 'Opera a máquina virtual por conversa.',
   presetPtcName: 'modo PTC',
   presetPtcDescription:
     'Inclui todos os recursos do modo Padrão. Mais adequado para tarefas que chamam ferramentas em lotes e depois filtram, organizam, desduplicam, contam ou resumem os resultados.',

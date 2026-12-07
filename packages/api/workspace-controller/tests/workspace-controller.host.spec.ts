@@ -56,7 +56,7 @@ function deferred<T>(): Deferred<T> {
   return { promise, resolve }
 }
 
-async function harness(options: { systemDocuments?: boolean } = {}) {
+async function harness(options: { systemDocuments?: boolean; managedVMs?: boolean } = {}) {
   const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'dsh-workspace-controller-')))
   tempDirs.push(root)
   const ctx = new Context()
@@ -77,7 +77,8 @@ async function harness(options: { systemDocuments?: boolean } = {}) {
     resources: { register: vi.fn(() => dispose) },
   } as never)
   new RemoteAccessService(ctx)
-  const controller = new WorkspaceController(ctx, options.systemDocuments === true ? {} : { documentsDirectory: root })
+  const config = options.systemDocuments === true ? {} : { documentsDirectory: root }
+  const controller = new WorkspaceController(ctx, { ...config, ...(options.managedVMs ? { managedDirectory: join(root, 'managed-vms') } : {}) })
   return { controller, ctx, root, storageDomain }
 }
 
@@ -651,4 +652,15 @@ describe('first-use Remote', () => {
     await expect(controller.initializeDefault(new AbortController().signal))
       .rejects.toThrow('permission denied')
   })
+})
+
+
+it('managed VM workspaces reject host directory adoption and initialize without creating a host default', async () => {
+  const { ctx, root, controller } = await harness({ managedVMs: true })
+  const managedRoot = stageDir(root, 'managed-vms')
+  await expect(controller.initializeDefault(new AbortController().signal)).resolves.toBeUndefined()
+  expect(() => controller.create({ path: root })).toThrow('Create a virtual machine')
+  const machine = await ctx.workspaceRegistry.create(stageDir(managedRoot, 'kali'), 'Kali Linux')
+  const initialized = await controller.initializeDefault(new AbortController().signal)
+  expect(initialized?.workspace.workspaceId).toBe(machine.id)
 })

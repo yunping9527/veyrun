@@ -95,6 +95,18 @@
     },
     {
       "path": "../ui-context-menu"
+    },
+    {
+      "path": "../../computer-use/veyrun-vm"
+    },
+    {
+      "path": "../ui-sidebar-right"
+    },
+    {
+      "path": "../ui-file-drag"
+    },
+    {
+      "path": "../ui-file-actions"
     }
   ],
   "exclude": [

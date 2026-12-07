@@ -59,7 +59,7 @@ async function bench() {
   runtime.ctx.provide('layout', { openRightbar: () => {}, closeRightbar: () => {} } as never)
   runtime.ctx.provide('sidebarRight', { openResource: () => {}, openTab: () => {} } as never)
   runtime.ctx.provide('sidebarRightTabs', {
-    register: () => () => {}, get: () => ({}), subscribe: () => () => {},
+    register: () => () => {}, get: () => ({}), guide: () => [{ kind: 'browser' }], subscribe: () => () => {},
   } as never)
   runtime.ctx.provide('resources', { register: () => () => {} } as never)
   runtime.ctx.provide('uiWorkspace', {

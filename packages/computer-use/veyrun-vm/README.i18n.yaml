@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/computer-use/veyrun-vm/README.md
+/:
+  en: 88ce749c9e5ba0fd
+  zh: 389813523c32d5ff
+/deepseek-ai-dsh-veyrun-vm:
+  en: 8f3e573b8c891b8e
+  zh: fb6d8c81e1d7a0e5
+/deepseek-ai-dsh-veyrun-vm/summary:
+  en: 50f868614cba6c4a
+  zh: 4eabbe9e63b02b58
+/deepseek-ai-dsh-veyrun-vm/table-of-contents:
+  en: 915fd82850e37f7d
+  zh: e89fc8a73802932c
+/deepseek-ai-dsh-veyrun-vm/use-this-package:
+  en: d549a03defc72b2f
+  zh: 56b9b4f38df3b7b9
+/deepseek-ai-dsh-veyrun-vm/understand-the-implementation:
+  en: a546b36602dbb074
+  zh: 67b2e68db900e676
+/deepseek-ai-dsh-veyrun-vm/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-veyrun-vm/model-experience/guest-tools:
+  en: 7ef5f0b7ff791e71
+  zh: b936e7a794a22ead
+/deepseek-ai-dsh-veyrun-vm/model-experience/guest-tools/what-the-model-sees:
+  en: be99c8a00b3df1f4
+  zh: 76be150228af7c0b
+/deepseek-ai-dsh-veyrun-vm/model-experience/guest-tools/token-effect:
+  en: 07b719eebcc35014
+  zh: 6e5a644a3a65a5ab
+/deepseek-ai-dsh-veyrun-vm/model-experience/guest-tools/kv-cache-effect:
+  en: a5cb1e5b665d3157
+  zh: 443c089849f2e90a
+/deepseek-ai-dsh-veyrun-vm/known-limitations-and-deferred-work:
+  en: 8d692ad4a7d8bec0
+  zh: 39d5c694899d8046
+/deepseek-ai-dsh-veyrun-vm/known-limitations-and-deferred-work/dev-note:
+  en: b7fbf1f393752f9b
+  zh: b8d69bf9b08860ee

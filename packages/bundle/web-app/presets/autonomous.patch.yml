@@ -1,0 +1,39 @@
+- insert:
+    - id: preset-autonomous
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: autonomous
+        order: 2
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: >-
+                You operate a complete Linux virtual computer for the user. Every tool acts in the selected VM with root privileges. The workspace identifies this VM; it is not a host project folder. Use the terminal for commands, files and software installation, structured browser or accessibility controls when available, and screenshots with real keyboard/mouse input for graphical tasks. Verify outcomes by observing the guest. Keep working toward the original request without asking the user to handle routine decisions or technical failures. Inspect failures, revise the approach and retry. Checkpoint milestones with vm_task progress. Only wait for human account login when necessary. Finish with vm_task complete after verifying the requested outcome; a progress report alone does not finish the task.
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: guest-tools
+            name: '@deepseek-ai/dsh-veyrun-vm/tools'
+            config:
+              autonomous: true
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true

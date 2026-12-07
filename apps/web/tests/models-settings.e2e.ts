@@ -232,7 +232,7 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
     expect(await dialog.textContent()).not.toContain('API 密钥来源：')
     expect(await dialog.textContent()).not.toMatch(/oauth/i)
     await dialog.getByRole('button', { name: '高级设置', exact: true }).click()
-    const url = dialog.getByLabel('API 地址')
+    const url = dialog.getByLabel('API 地址', { exact: true })
     await url.waitFor({ timeout: 10_000 })
     await url.fill('https://gateway.minimax.example/v1')
     await dialog.getByRole('combobox', { name: '重试策略', exact: true }).selectOption('normal')
@@ -240,7 +240,7 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
     await dialog.getByRole('button', { name: '保存', exact: true }).click()
     // The editor closes back to the row; the fold's write merged into the
     // stored profile beside the reference.
-    await expect.poll(async () => dialog.getByLabel('API 地址').count(), { timeout: 10_000 }).toBe(0)
+    await expect.poll(async () => dialog.getByLabel('API 地址', { exact: true }).count(), { timeout: 10_000 }).toBe(0)
     await dialog.getByText('已保存 minimax-cn。', { exact: true }).waitFor({ timeout: 10_000 })
     const document = await readFile(join(scaffold.harnessHome, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')
     expect(document).toContain('baseURL: https://gateway.minimax.example/v1')
@@ -320,7 +320,7 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
     await routeId.fill('acme-gateway')
     expect(await routeId.getAttribute('aria-invalid')).toBe('false')
     await custom.getByLabel('显示名称').fill('Acme Gateway')
-    await custom.getByLabel('API 地址').fill('https://gateway.acme.example/v1')
+    await custom.getByLabel('API 地址', { exact: true }).fill('https://gateway.acme.example/v1')
     // No provider-scoped reasoning control: effort is a per-model capability
     // and the models under one provider disagree about it, so each model row
     // declares its own levels instead.

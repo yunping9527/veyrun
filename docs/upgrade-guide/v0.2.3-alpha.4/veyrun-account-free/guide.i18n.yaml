@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.4/veyrun-account-free/guide.md
+/:
+  en: 83fbd6fab795d6ed
+  zh: 51e751ad298b130d
+/veyrun-starts-without-a-product-account:
+  en: 878326f70f6bbb52
+  zh: 87d5268de597c74f
+/veyrun-starts-without-a-product-account/change:
+  en: a2d6c808d332f26c
+  zh: 75d6367b27c7adfc
+/veyrun-starts-without-a-product-account/migration:
+  en: 575d6a349118d2a3
+  zh: 2f25b4b3c0df037f

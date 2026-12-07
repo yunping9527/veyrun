@@ -289,6 +289,14 @@
   font: var(--dsw-font-markdown-code-block-small);
 }
 
+.maxTokensCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .maxTokensTitle {
   margin-right: 6px;
   color: var(--dsw-alias-state-warn-primary);

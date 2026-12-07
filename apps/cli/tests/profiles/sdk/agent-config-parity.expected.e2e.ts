@@ -142,12 +142,12 @@ it('reads the members of a disabled preset group as disabled', async (test) => {
   const differences = await fixture(test)
   const changed = await differences([], (rows) => {
     const preset = structuredClone(standardPreset(rows))
-    const planning = preset.config.plugins.find(row => row.id === 'planning')
-    if (planning === undefined) throw new Error('Desktop standard preset has no planning group')
+    const planning = preset.config.plugins.find(row => row.id === 'compaction')
+    if (planning === undefined) throw new Error('Desktop standard preset has no compaction group')
     planning.disabled = true
     return [preset]
   })
-  expect(() => { assertParity(['config'], changed) }).toThrow('config plan-mode:/disabled (differs)')
+  expect(() => { assertParity(['config'], changed) }).toThrow('config compaction-basic:/disabled (differs)')
 })
 
 it('detects SDK rows outside the preset: a host row change and an SDK-only row', async (test) => {

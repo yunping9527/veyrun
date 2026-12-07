@@ -7,6 +7,13 @@ A service can be a core spine service, a swappable capability seam, a bundle/com
 
 ```mermaid
 flowchart LR
+  pkg_llm_local["llm-local"]
+  svc_localModels["ctx.localModels<br/>Local model discovery"]
+  pkg_api_remotes["api-remotes"]
+  pkg_llm_subscription["llm-subscription"]
+  svc_subscriptionModels["ctx.subscriptionModels<br/>Subscription settings"]
+  pkg_veyrun_vm["veyrun-vm"]
+  svc_veyrunVM["ctx.veyrunVM<br/>Managed guest computers"]
   pkg_remote_config["remote-config"]
   svc_remoteConfig["ctx.remoteConfig<br/>Remote configuration"]
   pkg_client_remote_connection["client-remote-connection"]
@@ -484,9 +491,11 @@ flowchart LR
   pkg_jobs_local --> svc_jobs
   pkg_llm --> svc_llm
   pkg_llm_deepseek --> svc_llm
+  pkg_llm_local --> svc_localModels
   pkg_llm_pi_ai --> svc_llm
   pkg_llm_pi_ai --> svc_piAiProviders
   pkg_llm_replay --> svc_llm
+  pkg_llm_subscription --> svc_subscriptionModels
   pkg_lsp --> svc_lsp
   pkg_lsp_stdio --> svc_lsp
   pkg_mcp_account --> svc_mcpAccounts
@@ -571,6 +580,7 @@ flowchart LR
   pkg_upstream_skills --> svc_upstreamSkills
   pkg_user_approval --> svc_approval
   pkg_user_questions --> svc_userQuestions
+  pkg_veyrun_vm --> svc_veyrunVM
   pkg_web --> svc_web
   pkg_web_app --> svc_webApp
   pkg_web_deepseek_api --> svc_web
@@ -648,6 +658,7 @@ flowchart LR
   svc_jobs --> pkg_tool_terminal
   svc_llm --> pkg_agent_loop
   svc_llm --> pkg_compaction_basic
+  svc_localModels --> pkg_api_remotes
   svc_lsp --> pkg_tool_lsp
   svc_mcpClientHost --> pkg_mcp_manager
   svc_mcpResources --> pkg_mcp_resources
@@ -727,6 +738,7 @@ flowchart LR
   svc_subprocess --> pkg_subagent_claude_code
   svc_subprocess --> pkg_subagent_codex
   svc_subprocess --> pkg_terminal_bash
+  svc_subscriptionModels --> pkg_api_remotes
   svc_systemPrompt --> pkg_agent_loop
   svc_systemPrompt --> pkg_tool_fs
   svc_systemPrompt --> pkg_tool_terminal
@@ -753,6 +765,7 @@ flowchart LR
   svc_typert --> pkg_api_gateway
   svc_typert --> pkg_typert_loader
   svc_userQuestions --> pkg_tool_ask_user
+  svc_veyrunVM --> pkg_api_remotes
   svc_web --> pkg_tool_web
   svc_webApp --> pkg_harness_dev_context
   svc_webServer --> pkg_client_connection
@@ -782,6 +795,9 @@ flowchart LR
 
 | ctx key | Role | Owner | Implementations | Direct consumers | Companion plugins | Note |
 | --- | --- | --- | --- | --- | --- | --- |
+| `ctx.localModels` | `service` | [`llm-local`](../packages/llm/llm-local) | - | [`api-remotes`](../packages/api/remotes) | - | Discovers configured loopback services and prepares local model preferences. |
+| `ctx.subscriptionModels` | `service` | [`llm-subscription`](../packages/llm/llm-subscription) | - | [`api-remotes`](../packages/api/remotes) | - | Inspects Codex and Cursor readiness and starts explicit browser authorization. |
+| `ctx.veyrunVM` | `service` | [`veyrun-vm`](../packages/computer-use/veyrun-vm) | - | [`api-remotes`](../packages/api/remotes) | - | Owns guest bindings, desktop controls, file transfers and autonomous checkpoints. |
 | `ctx.remoteConfig` | `core` | [`remote-config`](../packages/boot/remote-config) | - | - | - | Retrieves and persists validated configuration by default on Desktop; consumers own the resulting product behavior. |
 | `ctx.remoteConnection` | `service` | [`client-remote-connection`](../packages/client/remote-connection) | - | - | - | Owns QR invitations, approved pairing requests, Remote browser credentials and the anonymous login document; its Client provides approval controls and an independent Token-link shortcut. |
 | `ctx.actionCards` | `service` | [`action-cards`](../packages/interaction/action-cards) | - | [`creation-recommendations`](../packages/extensions/creation-recommendations), [`client-ui-action-cards`](../packages/client/ui-action-cards) | - | Owns card state, user actions and status notices; card kinds register their actions and handlers. |

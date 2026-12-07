@@ -487,3 +487,19 @@
     transition: none;
   }
 }
+
+.modeBadge {
+  flex: none;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  color: light-dark(#315ca8, #a7c7ff);
+  background: light-dark(#e7effc, #26374f);
+}
+.autonomousBadge {
+  color: light-dark(#7951a5, #d6b5ff);
+  background: light-dark(#f0e8fa, #3d2e50);
+}

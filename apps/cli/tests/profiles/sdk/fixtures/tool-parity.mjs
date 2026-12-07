@@ -1,5 +1,6 @@
 /** Observe the model context a step declares without changing either shipped root tool registry. */
 import { realpathSync } from 'node:fs'
+import { join } from 'node:path'
 import { writeFile } from 'node:fs/promises'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { projectToolSchema } from '@deepseek-ai/dsh-tools'
@@ -26,6 +27,11 @@ function placeholders(directories) {
 export function apply(ctx, config) {
   const normalize = placeholders(config.directories)
   let observed
+  let failure
+  ctx.on('session/event', (_session, event) => {
+    if (event.type === 'turn/end' && event.data.reason.kind === 'error') failure = event.data.reason.error
+  })
+  ctx.on('agent/request-error', async (payload, next) => { failure = payload.failure; return await next() })
   // Prepended so the observation includes every other listener's contribution.
   ctx.on('system-prompt/assemble', async (_assembly, context, next) => {
     const assembly = await next()
@@ -62,14 +68,17 @@ export function apply(ctx, config) {
     await ctx.loader.await()
     const presets = ctx.get('agentPresets')
     if (presets === undefined) throw new Error('Desktop context parity requires the shipped presets')
+    const vm = ctx.get('veyrunVM')
     const handle = await ctx.agents.create({
-      sessionId: 'tool-parity', cwd: config.cwd,
+      sessionId: 'tool-parity-desktop',
+      meta: { cwd: vm === undefined ? config.cwd : realpathSync(join(process.env.VEYRUN_VM_WORKSPACE_DIR, vm.list()[0].id)) },
       agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-pro' },
       setup: scope => presets.mount(scope, config.preset).then(() => undefined),
     })
     try {
       handle.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Inspect tools' }], source: { kind: 'user', ...config.clientTimeZone === undefined ? {} : { clientTimeZone: config.clientTimeZone } } }))
       await handle.agent.whenIdle()
+      if (failure !== undefined) throw new Error(JSON.stringify(failure))
       if (observed === undefined) throw new Error('Desktop did not assemble a model step')
       return observed
     } finally {

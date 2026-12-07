@@ -57,6 +57,10 @@ export class FileTransfers {
     }
     let handle: FileDragHandle | undefined
     try {
+      if (source.kind === 'directory') {
+        handle = await this.prepareNative(desktop, { kind: 'directory', entries: source.entries, name: source.name, mediaType: 'inode/directory' }, signal)
+        if (handle === undefined) throw new Error('Directory preparation unavailable')
+      }
       if (source.resourceAddress !== undefined) {
         const bytes = source.kind === 'blob' ? await source.blob.arrayBuffer() : undefined
         const hash = bytes === undefined ? undefined
@@ -96,7 +100,9 @@ export class FileTransfers {
     } else content = source.blob
     this.assertOpen(signal)
     const mediaType = source.mediaType || content.type
-    return new File([content], resolveDragFileName({ ...source, mediaType }), { type: mediaType })
+    return new File([content], resolveDragFileName(source.kind === 'directory'
+      ? { name: `${source.name ?? 'folder'}.zip`, mediaType: 'application/zip', outputExtension: 'zip' }
+      : { ...source, mediaType }), { type: mediaType })
   }
 
   private native(desktop: DesktopFileDrag, nativeHandle: FileDragHandle): PreparedFileDrag {

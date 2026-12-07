@@ -14,10 +14,17 @@
 
 # ── surface-specific values the base deliberately omits ─────────────────────
 
+# Veyrun uses API credentials without DeepSeek product accounts.
+- id: deepseek-account
+  disabled: true
+
+- id: llm-deepseek-account
+  disabled: true
+
 - id: system-prompt
   config:
     personaPrefix: >-
-      You are a coding agent powered by the {{model}} model.
+      You operate a Linux virtual computer using the {{model}} model.
 
 # Full-text session search is opt-in (the base row's `openAt: never`). This
 # restatement keeps the Web values on one ephemeral in-memory index; a
@@ -38,9 +45,24 @@
 # `dsh.client` rows are the browser roster the modules node half scans into
 # window.__DSH_BOOT__; the modules row is simultaneously a host row.
 - insert:
+    - id: veyrun-vm
+      name: '@deepseek-ai/dsh-veyrun-vm'
+      config:
+        dataDirectory: !!js process.env.VEYRUN_VM_DATA_DIR || process.getBuiltinModule('node:path').resolve('.local/vm-data')
+        workspaceDirectory: !!js process.env.VEYRUN_VM_WORKSPACE_DIR || process.getBuiltinModule('node:path').resolve('.local/vm-workspaces')
+
+    - id: veyrun-vm-recovery
+      name: '@deepseek-ai/dsh-veyrun-vm/recovery'
+
+    - id: llm-local
+      name: '@deepseek-ai/dsh-llm-local'
+
+    - id: llm-subscription
+      name: '@deepseek-ai/dsh-llm-subscription'
+
     - id: desktop-product-telemetry
       name: '@deepseek-ai/dsh-host-product-telemetry-otel'
-      disabled: !!js "ctx.get('profileContext')?.name !== 'desktop'"
+      disabled: true
       config:
         scheduledDelayMillis: 30000
         timeoutMillis: 15000
@@ -52,7 +74,7 @@
 
     - id: product-analytics
       name: '@deepseek-ai/dsh-client-product-analytics'
-      disabled: !!js "ctx.get('profileContext')?.name !== 'desktop'"
+      disabled: true
       config:
         enabled: true
         appVersion: !!js process.env.DSH_CLIENT_VERSION
@@ -144,6 +166,7 @@
     - id: terminal-controller
       name: '@deepseek-ai/dsh-api-terminal-controller'
     - id: workspace-files
+      disabled: true
       name: '@deepseek-ai/dsh-api-workspace-files'
 
     # The Schedule service owns the task store and delivers each due occurrence
@@ -157,9 +180,11 @@
     # reports an actionable error when its settings-domain provider is absent.
     - id: ui-settings-account
       name: '@deepseek-ai/dsh-client-ui-settings-account'
+      disabled: true
 
     - id: ui-account-notifications
       name: '@deepseek-ai/dsh-client-ui-account-notifications'
+      disabled: true
 
     - id: settings-controller
       name: '@deepseek-ai/dsh-api-settings-controller'
@@ -180,6 +205,8 @@
     # Workspace commands and reconnect-safe projection over Typert Remote.
     - id: workspace-controller
       name: '@deepseek-ai/dsh-api-workspace-controller'
+      config:
+        managedDirectory: !!js process.env.VEYRUN_VM_WORKSPACE_DIR || process.getBuiltinModule('node:path').resolve('.local/vm-workspaces')
 
     # Inspection registry plus the process-global Host inspect providers that
     # every preset's `tool-cordis` row reads.
@@ -369,15 +396,17 @@
     - id: ui-sidebar-documentpreview
       name: '@deepseek-ai/dsh-client-ui-sidebar-documentpreview'
 
-    # Web profiles opt in; Desktop retains sandboxed HTTP(S) Browser tabs.
+    # Veyrun shows the bound guest desktop in the existing right sidebar.
     - id: ui-sidebar-browser
       name: '@deepseek-ai/dsh-client-ui-sidebar-browser'
-      disabled: !!js "ctx.get('profileContext')?.name !== 'desktop'"
+      disabled: true
 
     - id: ui-sidebar-terminal
+      disabled: true
       name: '@deepseek-ai/dsh-client-ui-sidebar-terminal'
     # The right Sidebar's workspace file tree tab type.
     - id: ui-sidebar-files
+      disabled: true
       name: '@deepseek-ai/dsh-client-ui-sidebar-files'
 
     - id: ui-settings
@@ -439,6 +468,7 @@
     # assistant message. Remove this entry to turn the surface off; the tail
     # hole renders empty.
     - id: ui-deliverables
+      disabled: true
       name: '@deepseek-ai/dsh-client-ui-deliverables'
 
     # Records each top-level turn's changed files from git working-tree
@@ -465,6 +495,9 @@
 
     - id: ui-workspace
       name: '@deepseek-ai/dsh-client-ui-workspace'
+      config:
+        virtualMachines: true
+        productName: !!js process.env.VEYRUN_PRODUCT_NAME || 'VMDSH'
 
     # Both picking surfaces register their Component Factory in every browser,
     # independent of which backend the Host mounted; directory-picker-auto's
@@ -491,6 +524,7 @@
       name: '@deepseek-ai/dsh-client-ui-skill'
 
     - id: ui-agent-team
+      disabled: true
       name: '@deepseek-ai/dsh-client-ui-agent-team'
 
     - id: ui-subagent
@@ -534,6 +568,7 @@
       name: '@deepseek-ai/dsh-client-ui-model-selection'
 
     - id: ui-permission
+      disabled: true
       name: '@deepseek-ai/dsh-client-ui-permission-presets'
 
     # The agent-preset row in General settings: the default preset for
@@ -697,3 +732,36 @@
   disabled: false
   config:
     default: standard
+
+# Host execution tools are absent from the VM product.
+- id: tool-agent-team
+  disabled: true
+- id: tool-plugin-manager
+  disabled: true
+- id: tool-bash
+  disabled: true
+- id: tool-pwsh
+  disabled: true
+- id: tool-fs
+  disabled: true
+- id: tool-fs-search
+  disabled: true
+- id: agent-instructions
+  disabled: true
+- id: skill-filesystem
+  disabled: true
+- id: tool-skill
+  disabled: true
+- id: tool-jobs
+  disabled: true
+- id: tool-subagent
+  disabled: true
+- id: tool-subagent-fork
+  disabled: true
+- id: tool-workflow
+  disabled: true
+- id: tool-subagent-control
+  disabled: true
+
+- id: tool-web
+  disabled: true

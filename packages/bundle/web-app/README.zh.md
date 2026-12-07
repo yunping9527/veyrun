@@ -7,9 +7,7 @@ kind: "package-bundle"
 
 [English](README.md) | 中文
 
-桌面埋点遵循[产品采集策略](../../client/product-analytics/README.zh.md)及其动态应用配置，不包含 Web 使用情况。
-
-桌面埋点每 30 秒调度未满批次，exporter 超时为 15 秒，processor 超时为 20 秒。退出时允许 2 秒排空，随后取消待完成的请求和重试等待，避免埋点阻止 Host 退出。尚未发送完成的事件可能丢失。
+Veyrun 在此组合中停用 DeepSeek 产品账号、对应模型路由、账号菜单及关联埋点。桌面版和 Web 版继续提供设置与 API Key 模型配置，已有用户数据保留。
 
 ## 概述
 
@@ -31,7 +29,7 @@ kind: "package-bundle"
 
 启动 GUI、打开浏览器，然后开始与 agent（智能体）对话。flag 用于微调本次调用。
 
-[Agent Teams UI](../../client/ui-agent-team/README.zh.md) 随本 bundle 加载。在模型与推理等级菜单中按 Session 开启；通过 Subagent 控件打开成员树，下方显示共享任务。
+Veyrun 使用绑定虚拟机的会话，提供标准模式和全自主模式，两者均拥有虚拟机完全权限。[虚拟机服务](../../computer-use/veyrun-vm/README.zh.md)负责操作、桌面画面、登录协助和中断任务恢复。界面停用本机文件夹选择、本机工具和团队控件。
 
 ### 启动 Web GUI
 

@@ -9,6 +9,13 @@
 
 ```mermaid
 flowchart LR
+  pkg_llm_local["llm-local"]
+  svc_localModels["ctx.localModels<br/>Local model discovery"]
+  pkg_api_remotes["api-remotes"]
+  pkg_llm_subscription["llm-subscription"]
+  svc_subscriptionModels["ctx.subscriptionModels<br/>Subscription settings"]
+  pkg_veyrun_vm["veyrun-vm"]
+  svc_veyrunVM["ctx.veyrunVM<br/>Managed guest computers"]
   pkg_remote_config["remote-config"]
   svc_remoteConfig["ctx.remoteConfig<br/>Remote configuration"]
   pkg_client_remote_connection["client-remote-connection"]
@@ -486,9 +493,11 @@ flowchart LR
   pkg_jobs_local --> svc_jobs
   pkg_llm --> svc_llm
   pkg_llm_deepseek --> svc_llm
+  pkg_llm_local --> svc_localModels
   pkg_llm_pi_ai --> svc_llm
   pkg_llm_pi_ai --> svc_piAiProviders
   pkg_llm_replay --> svc_llm
+  pkg_llm_subscription --> svc_subscriptionModels
   pkg_lsp --> svc_lsp
   pkg_lsp_stdio --> svc_lsp
   pkg_mcp_account --> svc_mcpAccounts
@@ -573,6 +582,7 @@ flowchart LR
   pkg_upstream_skills --> svc_upstreamSkills
   pkg_user_approval --> svc_approval
   pkg_user_questions --> svc_userQuestions
+  pkg_veyrun_vm --> svc_veyrunVM
   pkg_web --> svc_web
   pkg_web_app --> svc_webApp
   pkg_web_deepseek_api --> svc_web
@@ -650,6 +660,7 @@ flowchart LR
   svc_jobs --> pkg_tool_terminal
   svc_llm --> pkg_agent_loop
   svc_llm --> pkg_compaction_basic
+  svc_localModels --> pkg_api_remotes
   svc_lsp --> pkg_tool_lsp
   svc_mcpClientHost --> pkg_mcp_manager
   svc_mcpResources --> pkg_mcp_resources
@@ -729,6 +740,7 @@ flowchart LR
   svc_subprocess --> pkg_subagent_claude_code
   svc_subprocess --> pkg_subagent_codex
   svc_subprocess --> pkg_terminal_bash
+  svc_subscriptionModels --> pkg_api_remotes
   svc_systemPrompt --> pkg_agent_loop
   svc_systemPrompt --> pkg_tool_fs
   svc_systemPrompt --> pkg_tool_terminal
@@ -755,6 +767,7 @@ flowchart LR
   svc_typert --> pkg_api_gateway
   svc_typert --> pkg_typert_loader
   svc_userQuestions --> pkg_tool_ask_user
+  svc_veyrunVM --> pkg_api_remotes
   svc_web --> pkg_tool_web
   svc_webApp --> pkg_harness_dev_context
   svc_webServer --> pkg_client_connection
@@ -784,6 +797,9 @@ flowchart LR
 
 | ctx 键 | 角色 | 所属包 | 实现 | 直接消费方 | 配套插件 | 说明 |
 | --- | --- | --- | --- | --- | --- | --- |
+| `ctx.localModels` | `service` | [`llm-local`](../packages/llm/llm-local) | - | [`api-remotes`](../packages/api/remotes) | - | 发现已配置的本机回环服务，并准备本地模型偏好。 |
+| `ctx.subscriptionModels` | `service` | [`llm-subscription`](../packages/llm/llm-subscription) | - | [`api-remotes`](../packages/api/remotes) | - | 检查 Codex 和 Cursor 的就绪状态，并按用户操作启动浏览器授权。 |
+| `ctx.veyrunVM` | `service` | [`veyrun-vm`](../packages/computer-use/veyrun-vm) | - | [`api-remotes`](../packages/api/remotes) | - | 管理虚拟机绑定、桌面控制、文件传输和自主任务检查点。 |
 | `ctx.remoteConfig` | `core` | [`remote-config`](../packages/boot/remote-config) | - | - | - | 在 Desktop 上默认获取并持久保存已校验的配置；消费者负责由此产生的产品行为。 |
 | `ctx.remoteConnection` | `service` | [`client-remote-connection`](../packages/client/remote-connection) | - | - | - | 管理二维码邀请、获批的配对申请、Remote 浏览器凭据和匿名登录文档；Client 提供审批控件及独立的 Token 链接入口。 |
 | `ctx.actionCards` | `service` | [`action-cards`](../packages/interaction/action-cards) | - | [`creation-recommendations`](../packages/extensions/creation-recommendations), [`client-ui-action-cards`](../packages/client/ui-action-cards) | - | 负责卡片状态、用户操作和状态通知；各卡片种类注册自己的动作和处理器。 |

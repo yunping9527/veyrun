@@ -195,4 +195,127 @@ screenshotRequestTarget(image: ImageAttachmentRef): ImageRequestTarget | undefin
 Types: [Agent](core.zh.md) · [ImageAttachmentRef](attachment.zh.md) · [ImageRequestTarget](attachment.zh.md)
 
 Source: [`packages/experimental/cua/src/tool-registration.ts`](../../packages/experimental/cua/src/tool-registration.ts)
+
+<a id="ctxveyrunvm--vmservice"></a>
+
+### `ctx.veyrunVM` — `VMService`
+
+Host owns the VM pool; clients receive no host execution primitives.
+
+```ts cordis-catalog
+/** List configured VMs and workspace bindings.
+ * @returns redacted guest state.
+ */
+@Remote list(): VMView[]
+
+/** Start one VM or adopt its existing QEMU process.
+ * @param id - VM id.
+ * @returns updated VMs.
+ */
+@Remote start(id: string): Promise<VMView[]>
+
+/** Shut down one guest.
+ * @param id - VM id.
+ * @returns updated VMs.
+ */
+@Remote stop(id: string): Promise<VMView[]>
+
+/** Change a powered-off VM.
+ * @param id - VM id.
+ * @param config - CPU, memory, disk and display settings.
+ * @returns updated VMs.
+ */
+@Remote configure(id: string, config: VMConfig): Promise<VMView[]>
+
+/** Create from a prepared image, up to five VMs.
+ * @param name - display name.
+ * @param kind - debian or kali.
+ * @returns updated VMs.
+ */
+@Remote create(name: string, kind: string): Promise<VMView[]>
+
+/** Browse a guest directory, never a Host path.
+ * @param id - VM.
+ * @param target - absolute guest path.
+ * @param offset - page.
+ * @param signal - caller lifetime.
+ * @returns guest entries and limits.
+ */
+@Remote files(id: string, target: string, offset: number, signal: AbortSignal): Promise<VMDirectory>
+
+/** Import one regular file tree without overwriting.
+ * @param id - VM.
+ * @param target - guest parent.
+ * @param tree - relative tree.
+ * @param signal - caller lifetime.
+ */
+@Remote upload(id: string, target: string, tree: VMTransfer, signal: AbortSignal): Promise<void>
+
+/** Export a regular guest file tree.
+ * @param id - VM.
+ * @param target - guest path.
+ * @param signal - caller lifetime.
+ * @returns bytes and empty directories.
+ */
+@Remote download(id: string, target: string, signal: AbortSignal): Promise<VMTransfer>
+
+/** Capture the foreground desktop.
+ * @param id - VM id.
+ * @param signal - caller lifetime.
+ * @returns JPEG and observed display state.
+ */
+@Remote frame(id: string, signal: AbortSignal): Promise<VMFrame>
+
+/** Operator keyboard and pointer events inside the VM.
+ * @param id - VM id.
+ * @param input - guest desktop JSON.
+ * @param signal - caller lifetime.
+ * @returns guest result.
+ */
+@Remote input(id: string, input: string, signal: AbortSignal): Promise<VMResult>
+
+/** Resolve an immutable Session binding.
+ * @param agent - calling Agent.
+ * @returns its VM id, or throws for a host folder.
+ */
+bound(agent: Agent): string
+
+/** Execute only in the caller's VM.
+ * @param agent - calling Agent.
+ * @param operation - guest capability.
+ * @param input - validated tool arguments.
+ * @param signal - cancellation.
+ * @returns guest output.
+ */
+execute(agent: Agent, operation: string, input: Record<string, unknown>, signal: AbortSignal): Promise<VMResult>
+
+/** List interrupted tasks eligible for restart recovery.
+ * @returns active task identities.
+ */
+pending(): SessionId[]
+
+/** Read a durable task checkpoint.
+ * @param agent - owner.
+ * @returns last state if any.
+ */
+state(agent: Agent): AutonomyState | null
+
+/** Save task progress independently of conversation compaction.
+ * @param agent - owner.
+ * @param state - checkpoint.
+ */
+checkpoint(agent: Agent, state: AutonomyState): void
+
+/** Hash an action with its observed result.
+ * @param operation - capability.
+ * @param input - action.
+ * @param result - observation.
+ * @returns stable digest.
+ */
+signature(operation: string, input: Record<string, unknown>, result: VMResult): string
+```
+
+Types: [Agent](core.zh.md) · [SessionId](core.zh.md)
+
+Source: [`packages/computer-use/veyrun-vm/src/index.ts`](../../packages/computer-use/veyrun-vm/src/index.ts)
 <!-- END GENERATED cordis-surface -->

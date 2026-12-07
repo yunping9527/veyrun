@@ -82,6 +82,7 @@ async function bench(initialSettings?: ChatSettings, withBrowserRegistry = true,
   const browserAvailable = createSnapshotStore(true)
   const sidebarRightTabs = {
     get: vi.fn<(kind: string) => object | undefined>(() => browserAvailable.getSnapshot() ? {} : undefined),
+    guide: vi.fn(() => [{ kind: 'browser' }]),
     subscribe: (listener: () => void) => browserAvailable.subscribe(listener),
     register: vi.fn(() => () => {}),
   }
@@ -385,6 +386,22 @@ describe('Chat inject API', () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null)
     try {
       b.sidebarRightTabs.get.mockReturnValue(undefined)
+      const { injected } = b.chatViewApi(b.rootReference)
+      injected.openExternalLink('https://example.test/path')
+      expect(b.sidebarRight.openTab).not.toHaveBeenCalled()
+      expect(open).toHaveBeenCalledWith('https://example.test/path', '_blank', 'noopener,noreferrer')
+    } finally {
+      open.mockRestore()
+      await b.runtime.dispose()
+    }
+  })
+
+  it('opens links externally when browser records are supported only for saved layouts', async () => {
+    const b = await bench()
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    try {
+      b.sidebarRightTabs.guide.mockReturnValue([])
+      expect(b.linkPreference.hooks.browserAvailable.getSnapshot()).toBe(false)
       const { injected } = b.chatViewApi(b.rootReference)
       injected.openExternalLink('https://example.test/path')
       expect(b.sidebarRight.openTab).not.toHaveBeenCalled()

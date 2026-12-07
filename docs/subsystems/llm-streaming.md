@@ -1234,6 +1234,30 @@ Types: [FileAttachmentRef](attachment.md) · [ImageAttachmentRef](attachment.md)
 
 Source: [`packages/llm/llm/src/index.ts`](../../packages/llm/llm/src/index.ts)
 
+<a id="ctxlocalmodels--localmodelsservice"></a>
+
+### `ctx.localModels` — `LocalModelsService`
+
+Redacted local catalog for the browser configuration page.
+
+```ts cordis-catalog
+/** Probe default or manually specified loopback inference services.
+ * @param address - empty for automatic detection, otherwise the local API base.
+ * @param refresh - bypass cached discovery results.
+ * @returns service readiness and discovered model metadata.
+ */
+@Remote scan(address: string, refresh: boolean): Promise<LocalModelServer[]>
+
+/** Configure an installed local model for inference; Ollama aliases reuse existing weights.
+ * @param address - selected loopback API base.
+ * @param id - installed model identifier.
+ * @returns verified capacities and input capabilities to persist with the model.
+ */
+@Remote prepare(address: string, id: string): Promise<LocalModel>
+```
+
+Source: [`packages/llm/llm-local/src/index.ts`](../../packages/llm/llm-local/src/index.ts)
+
 <a id="ctxpiaiproviders--piaiproviders"></a>
 
 ### `ctx.piAiProviders` — `PiAiProviders`
@@ -1252,6 +1276,34 @@ register(provider: string, profile: PiAiProviderProfile): PiAiProviderRegistrati
 ```
 
 Source: [`packages/llm/llm-pi-ai/src/registry.ts`](../../packages/llm/llm-pi-ai/src/registry.ts)
+
+<a id="ctxsubscriptionmodels--subscriptionservice"></a>
+
+### `ctx.subscriptionModels` — `SubscriptionService`
+
+Trusted local settings operations; responses exclude tokens, emails and executable paths.
+
+```ts cordis-catalog
+/** Inspect an installed tool without exposing account information.
+ * @param tool - installed tool to inspect.
+ * @param refresh - bypass cached status.
+ * @returns redacted readiness and model list.
+ */
+@Remote async status(tool: SubscriptionTool, refresh: boolean): Promise<SubscriptionStatus>
+
+/** Start official browser authorization.
+ * @param tool - subscription to connect.
+ * @returns its authorization page, never credentials.
+ */
+@Remote login(tool: SubscriptionTool): Promise<SubscriptionLogin>
+
+/** Cancel a running authorization.
+ * @param tool - CLI whose authorization to cancel.
+ */
+@Remote cancelLogin(tool: SubscriptionTool): void
+```
+
+Source: [`packages/llm/llm-subscription/src/index.ts`](../../packages/llm/llm-subscription/src/index.ts)
 
 <a id="llm-events"></a>
 

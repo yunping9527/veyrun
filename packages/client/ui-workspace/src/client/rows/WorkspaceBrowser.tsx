@@ -18,6 +18,7 @@ import {
   type ComponentProps, type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState,
 } from 'react'
 import clsx from 'clsx'
+import { VMToolbar } from '../VirtualMachines.tsx'
 import { WorkspaceDialogs } from './WorkspaceDialogs.tsx'
 import {
   AnimatedRows, HoverCardGroup, IconArchiveCheckOutlineRegular, IconArchiveOffOutlineRegular, IconArchiveOutlineRegular,
@@ -930,6 +931,7 @@ function SearchResults({
  * @returns the region element tree.
  */
 export function WorkspaceBrowser({
+  vm, vmT, openVMDesktop, useVirtualMachines,
   wide,
   usePanelInfo,
   expandSidebar,
@@ -969,8 +971,19 @@ export function WorkspaceBrowser({
   const addShortcut = shortcuts.find(row => row.id === 'workspace.add')
   const shortcutState = useWorkspaceShortcuts(state => state)
   // Ordering remains live while the rail or search replaces the list body.
-  const list = useSessions(state => state)
-  const storedWorkspaces = useWorkspaces(state => state.items)
+  const originalList = useSessions(state => state)
+  const vmState = useVirtualMachines(state => state)
+  const selectedVM = vmState.items.find(item => item.id === vmState.selected)
+  const allWorkspaces = useWorkspaces(state => state.items)
+  const storedWorkspaces = useMemo(
+    () => vm === undefined ? allWorkspaces : allWorkspaces.filter(item => item.workspaceId === selectedVM?.workspaceId),
+    [allWorkspaces, vm, selectedVM?.workspaceId],
+  )
+  const list = useMemo(() => {
+    if (vm === undefined) return originalList
+    const ids = new Set(storedWorkspaces.flatMap(item => item.sessionIds))
+    return { ...originalList, ids: originalList.ids.filter(id => ids.has(id)) }
+  }, [originalList, storedWorkspaces, vm])
   // The resolved name, not `t`, is the memo dependency: the bound seat keeps
   // its identity across a language switch.
   const defaultWorkspaceName = t('workspace.defaultName')
@@ -1265,6 +1278,8 @@ export function WorkspaceBrowser({
   const closePicker = useCallback((): void => { closeAddWorkspace() }, [closeAddWorkspace])
   return (
     <div className={clsx(css.root, !wide && css.rail)}>
+      {wide && vm !== undefined && vmT !== undefined && <VMToolbar client={vm} useSnapshot={useVirtualMachines}
+        startSession={startSession} openDesktop={openVMDesktop} t={vmT} />}
       <div className={clsx(css.sectionHeader, wide && searchSpacingMotionEnabled && css.searchSpacingMotion)} data-sidebar-workspace-header="">
         {wide && (
           <span className={clsx(css.sectionLabel, css.wide, searchExpanded && css.sectionLabelHidden)}>
@@ -1363,6 +1378,7 @@ export function WorkspaceBrowser({
         {/* Add flow + its error dialog (same package — direct composition). */}
         <WorkspacePickFlow
           t={t}
+          managedVirtualMachines={vm !== undefined}
           open={wsPickerOpen}
           anchorRef={wsPlusRef}
           useWorkspaces={useWorkspaces}
