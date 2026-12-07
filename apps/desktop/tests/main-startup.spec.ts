@@ -19,6 +19,12 @@ import { runOperationReportJob } from '../src/operation-report-job.ts'
 type InvokeEvent = { sender?: unknown; senderFrame: { url: string } }
 type InvokeHandler = (event: InvokeEvent, ...args: unknown[]) => unknown
 
+vi.mock('../src/vmdsh-environment.ts', () => ({
+  vmdshDesktopEnvironment: (_root: string, environment: NodeJS.ProcessEnv) => ({
+    ...environment, DSH_DESKTOP_USER_DATA_DIR: harness.app.getPath('userData'), DSH_CLIENT_TITLE: 'VMDSH',
+  }),
+}))
+
 const fileDrag = vi.hoisted(() => ({ dispose: vi.fn<() => Promise<void>>(), install: vi.fn() }))
 vi.mock('../src/file-drag.ts', () => ({ installDesktopFileDrag: () => { fileDrag.install(); return fileDrag.dispose } }))
 
@@ -195,6 +201,8 @@ const harness = await vi.hoisted(async () => {
     getVersion: () => '1.0.0',
     getAppPath: (): string => 'desktop-test-app',
     setAppLogsPath: vi.fn(),
+    setPath: vi.fn(),
+    setName: vi.fn(),
     getPath: vi.fn<(name: string) => string>(),
     setAboutPanelOptions: vi.fn<(options: Electron.AboutPanelOptionsOptions) => void>(),
     requestSingleInstanceLock: () => true,

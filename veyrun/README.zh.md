@@ -17,7 +17,7 @@ pnpm run veyrun:desktop
 pnpm run veyrun:web
 ```
 
-启动命令编译开发产物，不生成安装包。成功构建后，可添加 `--skip-build` 复用产物。开发数据保存在 `.local/veyrun/`，不会采用已安装 DSH 的账号和会话目录；设置 `VEYRUN_HOME` 可明确指定其他数据目录。发布安装包继续使用远程 CI 构建。
+启动命令编译开发产物，不生成安装包。成功构建后，可添加 `--skip-build` 复用产物。开发数据保存在 `.local/veyrun/`，不会采用已安装 DSH 的账号和会话目录；设置 `VEYRUN_HOME` 可明确指定其他数据目录。发布安装包使用远程 CI 构建，本机使用开发预览。
 
 ## 虚拟机任务
 
@@ -33,4 +33,6 @@ pnpm run veyrun:web
 
 ## 产品名称与安装包
 
-通过 `VEYRUN_PRODUCT_NAME` 自定义界面和桌面产品名称，`VEYRUN_ARTIFACT_NAME` 设置小写安装包文件名前缀，默认分别为 `VMDSH`、`vmdsh`。改名保持数据身份与目录不变。开发预览与正式包使用同一张 macOS Dock 图标。源码及开发预览使用 Electron，正式安装包必须在远程 CI 构建。上游 DSH 打包流程依赖其 runner 和签名设施，不能直接当作旧 Veyrun 的预览发布流水线使用。此源码分支尚未验收包含虚拟机镜像与 QEMU 的独立安装包。开发仍指向旧 `.local/data` 时必须保留该数据。
+通过 `VEYRUN_PRODUCT_NAME` 自定义界面和桌面产品名称，`VEYRUN_ARTIFACT_NAME` 设置小写安装包文件名前缀，默认分别为 `VMDSH`、`vmdsh`。改名保持数据身份与目录不变。开发预览与正式包使用同一张 macOS Dock 图标。源码及开发预览使用 Electron，发布安装包使用远程 CI 构建。上游 DSH 打包流程依赖其 runner 和签名设施，不能直接当作旧 Veyrun 的预览发布流水线使用。此源码分支尚未验收包含虚拟机镜像与 QEMU 的独立安装包。开发仍指向旧 `.local/data` 时必须保留该数据。
+
+安装后的 VMDSH 使用独立的 `VMDSH` 应用数据目录，不使用上游 DSH 的数据目录。可在其中的 `runtime.json` 通过 `homeDirectory`、`desktopDirectory`、`vmDataDirectory` 和 `vmWorkspaceDirectory` 指向已有绝对路径，显式启动环境变量优先。该文件保存在安装包和仓库之外。安装版运行时可复用已有的 QEMU 和虚拟机数据，尚未验收为新电脑可独立使用的完整分发包。

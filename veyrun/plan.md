@@ -1,6 +1,6 @@
 # DSH-based Veyrun implementation plan
 
-> **For agentic workers:** implement one user-testable change at a time, verify it, and let the user test before starting the next change. Execute inline. Preserve the old application's VM disks, credentials and sessions. Build installers on remote CI only.
+> **For agentic workers:** implement one user-testable change at a time, verify it, and let the user test before starting the next change. Execute inline. Preserve the old application's VM disks, credentials and sessions. Use development previews on this Mac and build release installers on remote CI.
 
 **Goal:** Replace the discarded OpenCode prototype with the real DSH Desktop/Web application and migrate Veyrun's VM workflows through its extension points.
 

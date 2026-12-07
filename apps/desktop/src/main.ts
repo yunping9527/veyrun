@@ -10,6 +10,8 @@ import { WINDOWS_TITLEBAR_HEIGHT } from './windows-layout.ts'
 import { access, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { mkdirSync } from 'node:fs'
+import { vmdshDesktopEnvironment } from './vmdsh-environment.ts'
 import {
   app,
   BrowserWindow,
@@ -69,6 +71,15 @@ import { DesktopUpdateOverlays } from './update-overlay.ts'
 import { DesktopQuitConfirmation } from './quit-confirmation.ts'
 import { DesktopTray } from './tray.ts'
 import { DesktopBackgroundNotice } from './background-notice.ts'
+
+if (app.isPackaged) {
+  const environment = vmdshDesktopEnvironment(app.getPath('appData'), process.env)
+  Object.assign(process.env, environment)
+  const userData = environment.DSH_DESKTOP_USER_DATA_DIR
+  mkdirSync(userData, { recursive: true })
+  app.setPath('userData', userData)
+  app.setName(environment.DSH_CLIENT_TITLE)
+}
 
 let focusPrimaryWindow = (): void => {}
 let stopForRecovery = async (): Promise<void> => { await stopOperationReports() }
@@ -1175,7 +1186,7 @@ async function main(): Promise<void> {
   const applicationIconPath = development ? join(app.getAppPath(), 'resources', 'icon-windows.png')
     : join(process.resourcesPath, 'icon.png')
   app.setAboutPanelOptions({
-    applicationName: 'DeepSeek Harness',
+    applicationName: process.env.DSH_CLIENT_TITLE || 'VMDSH',
     applicationVersion: app.getVersion(),
     // The release has no separate build number; omit Electron's bundle version.
     version: '',

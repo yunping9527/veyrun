@@ -64,3 +64,7 @@ native/system/test/bin/
 *.vmdk
 *.vdi
 *.pem
+
+# Guest runtime sources are hand-maintained, not compiler output.
+!packages/computer-use/veyrun-vm/runtime/lib/
+!packages/computer-use/veyrun-vm/runtime/lib/**

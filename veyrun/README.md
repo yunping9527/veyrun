@@ -17,7 +17,7 @@ pnpm run veyrun:desktop
 pnpm run veyrun:web
 ```
 
-The launchers build development artifacts without creating an installer. After a successful build, add `--skip-build` to reuse artifacts. VMDSH stores development data under `.local/veyrun/`; it does not adopt the installed DSH application's profile. `VEYRUN_HOME` explicitly selects another data directory. Release installers are built on remote CI.
+The launchers build development artifacts without creating an installer. After a successful build, add `--skip-build` to reuse artifacts. VMDSH stores development data under `.local/veyrun/`; it does not adopt the installed DSH application's profile. `VEYRUN_HOME` explicitly selects another data directory. Release installers are built on remote CI; use the development preview on this Mac.
 
 ## Virtual machine tasks
 
@@ -33,4 +33,6 @@ Conversation rows show blue **Standard** and purple **Autonomous** labels. Remot
 
 ## Branding and installers
 
-Set `VEYRUN_PRODUCT_NAME` to customize the interface and desktop product name; `VEYRUN_ARTIFACT_NAME` controls the lowercase installer filename prefix. Defaults are `VMDSH` and `vmdsh`. Renaming leaves profile identity and data locations unchanged. Development previews use the same macOS Dock artwork as release packaging. Source and development previews use Electron; release installers must be built on remote CI. The upstream DSH packaging workflows require their own runner/signing infrastructure and are not the former Veyrun preview release pipeline. This source fork does not yet have an accepted standalone installer with bundled guest images and QEMU. Preserve the previous `.local/data` while development points at it.
+Set `VEYRUN_PRODUCT_NAME` to customize the interface and desktop product name; `VEYRUN_ARTIFACT_NAME` controls the lowercase installer filename prefix. Defaults are `VMDSH` and `vmdsh`. Renaming leaves profile identity and data locations unchanged. Development previews use the same macOS Dock artwork as release packaging. Source and development previews use Electron; release installers use remote CI. The upstream DSH packaging workflows require their own runner/signing infrastructure and are not the former Veyrun preview release pipeline. This source fork does not yet have an accepted standalone installer with bundled guest images and QEMU. Preserve the previous `.local/data` while development points at it.
+
+Installed VMDSH uses its own `VMDSH` application-data directory rather than the upstream DSH home. An optional `runtime.json` there can point `homeDirectory`, `desktopDirectory`, `vmDataDirectory` and `vmWorkspaceDirectory` at existing absolute paths; explicit launcher environment variables take precedence. This file stays outside the installer and repository. The installer runtime can reuse existing QEMU and VM data; it is not yet an accepted self-contained distribution for a fresh machine.
