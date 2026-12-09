@@ -2,8 +2,9 @@
 #
 # This replaces the inherited upstream packaging workflows, which require
 # self-hosted runners (`dsh-mac-package-trial`) this fork does not have. It
-# builds the current branch, produces an unsigned arm64 DMG and keeps the file
-# as a workflow artifact; publishing stays a separate, explicit step.
+# builds the current branch, produces an unsigned arm64 DMG, publishes it to a
+# prerelease named after the preview tag so the download never expires, and
+# keeps a copy as a workflow artifact.
 name: Desktop preview · macOS arm64
 
 on:
@@ -31,6 +32,9 @@ jobs:
   package:
     runs-on: macos-26
     timeout-minutes: 90
+    # A preview tag publishes its installer, so the token needs write access.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -66,3 +70,25 @@ jobs:
             apps/desktop/.desktop-build/targets/mac-arm64/artifacts/**
           if-no-files-found: warn
           retention-days: 14
+
+      # The workflow artifact expires; the release asset does not. Re-running the
+      # same tag replaces the asset instead of failing.
+      - name: Publish the installer to a prerelease
+        if: startsWith(github.ref, 'refs/tags/preview-')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag="${GITHUB_REF_NAME}"
+          dmg="$(find apps/desktop/.desktop-build/targets/mac-arm64/unsigned-artifacts -maxdepth 1 -name '*.dmg' | head -1)"
+          [ -n "$dmg" ] || { echo "no DMG produced"; exit 1; }
+          shasum -a 256 "$dmg" > "$dmg.sha256"
+          cat "$dmg.sha256"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$dmg" "$dmg.sha256" --clobber
+          else
+            gh release create "$tag" "$dmg" "$dmg.sha256" \
+              --title "$tag" --prerelease \
+              --notes "Unsigned macOS arm64 preview built from ${GITHUB_SHA} on a hosted runner. macOS blocks unsigned apps: right-click the app and choose Open, or run: xattr -d com.apple.quarantine <path>."
+          fi
+          gh release view "$tag" --json url,tagName,assets
