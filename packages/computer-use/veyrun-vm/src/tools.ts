@@ -225,19 +225,36 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       // `op` names the action inside browser and desktop, `action` inside input;
       // without it the guest never navigates and reports a misleading element
       // timeout instead.
-      if (operation === 'browser' || operation === 'desktop' || operation === 'input') {
+      // Every value the guest looks up is required by the operation that uses it.
+      // Leaving one out used to reach Playwright as an empty locator and surface
+      // as "control unavailable", which reads like a missing page element.
+      const actions: Record<string, readonly string[]> = {
+        browser: ['open', 'inspect', 'click', 'fill', 'press', 'find', 'scroll', 'capture'],
+        desktop: ['apps', 'inspect', 'launch', 'click', 'fill'],
+        input: ['click', 'type', 'keys', 'scroll', 'drag'],
+      }
+      const required: Record<string, Record<string, readonly string[]>> = {
+        browser: { open: ['url'], click: ['role'], fill: ['role', 'text'], press: ['role', 'key'], find: ['query'], scroll: ['direction'] },
+        desktop: { launch: ['app'], click: ['role', 'name'], fill: ['role', 'name', 'text'] },
+        input: { click: ['x', 'y'], type: ['text'], keys: ['keys'], scroll: ['direction'], drag: ['fromX', 'fromY', 'toX', 'toY'] },
+      }
+      const allowed = actions[operation]
+      if (allowed !== undefined) {
         const field = operation === 'input' ? 'action' : 'op'
-        const allowed = operation === 'browser'
-          ? ['open', 'inspect', 'click', 'fill', 'press', 'find', 'scroll', 'capture']
-          : operation === 'desktop'
-            ? ['apps', 'inspect', 'launch', 'click', 'fill']
-            : ['click', 'type', 'keys', 'scroll', 'drag']
         if (input[field] === undefined) {
           if (operation === 'browser' && input.url !== undefined) input.op = 'open'
           else throw new ToolArgsError([`${field} is required for operation=${operation}; pass exactly one of: ${allowed.join(', ')}`])
         }
-        if (!allowed.includes(String(input[operation === 'input' ? 'action' : 'op']))) {
-          throw new ToolArgsError([`unsupported ${field} "${String(input[operation === 'input' ? 'action' : 'op'])}" for operation=${operation}; pass one of: ${allowed.join(', ')}`])
+        const action = String(input[field])
+        if (!allowed.includes(action)) {
+          throw new ToolArgsError([`unsupported ${field} "${action}" for operation=${operation}; pass one of: ${allowed.join(', ')}`])
+        }
+        const missing = (required[operation]?.[action] ?? []).filter(parameter => input[parameter] === undefined)
+        if (missing.length !== 0) {
+          const hint = operation === 'browser' && missing.includes('role')
+            ? ' Read role from the controls returned by op=inspect, such as textbox or button.'
+            : ''
+          throw new ToolArgsError([`operation=${operation} ${field}=${action} requires: ${missing.join(', ')}.${hint}`])
         }
       }
       return run(exec.agent, operation, input, exec.signal)
@@ -248,6 +265,9 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     parameters: { op: { type: 'string', enum: ['start', 'write', 'read', 'interrupt', 'close'], required: true }, text: { type: 'string', description: 'Text for write; include a newline to run a command.' }, waitMs: { type: 'integer', description: 'Wait duration in milliseconds, from 0 to 10000.' } }, output,
     execute: (args, exec) => {
       if (args.waitMs !== undefined && (args.waitMs < 0 || args.waitMs > 10000)) throw new ToolArgsError(['waitMs must be between 0 and 10000'])
+      if (args.op === 'write' && (args.text === undefined || args.text.length === 0)) {
+        throw new ToolArgsError(['op=write requires text; include a trailing newline to run the command'])
+      }
       return run(exec.agent, 'terminal', args, exec.signal)
     },
   }))

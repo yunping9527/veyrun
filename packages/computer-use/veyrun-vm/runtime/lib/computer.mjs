@@ -132,7 +132,7 @@ export async function runBrowser(vm,a,signal){
         if(a.op==='fill'&&!await loc.isEditable())return output(1,'目标不可编辑。请先查阅当前页面。');
       }catch(e){
         if(signal?.aborted)throw e;
-        return output(1,await pageState(page,{notice:'控件不可用：'+e.message.split('\n')[0].slice(0,240)}));
+        return output(1,await pageState(page,{notice:`控件不可用：role=${a.role??'(未指定)'} name=${a.name??'(未指定)'}${a.index==null?'':` index=${a.index}`}；${e.message.split('\n')[0].slice(0,200)}`}));
       }
       const downloads=new Map();
       const canDownload=a.op==='click'||a.op==='press';
