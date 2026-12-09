@@ -219,6 +219,24 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       const { operation, ...rest } = args as Record<string, unknown> & { operation: string }
       const input: Record<string, unknown> = {}
       for (const [key, value] of Object.entries(rest)) if (value !== undefined) input[key] = value
+      // `op` names the action inside browser and desktop, `action` inside input;
+      // without it the guest never navigates and reports a misleading element
+      // timeout instead.
+      if (operation === 'browser' || operation === 'desktop' || operation === 'input') {
+        const field = operation === 'input' ? 'action' : 'op'
+        const allowed = operation === 'browser'
+          ? ['open', 'inspect', 'click', 'fill', 'press', 'find', 'scroll', 'capture']
+          : operation === 'desktop'
+            ? ['apps', 'inspect', 'launch', 'click', 'fill']
+            : ['click', 'type', 'keys', 'scroll', 'drag']
+        if (input[field] === undefined) {
+          if (operation === 'browser' && input.url !== undefined) input.op = 'open'
+          else throw new ToolArgsError([`${field} is required for operation=${operation}; pass exactly one of: ${allowed.join(', ')}`])
+        }
+        if (!allowed.includes(String(input[operation === 'input' ? 'action' : 'op']))) {
+          throw new ToolArgsError([`unsupported ${field} "${String(input[operation === 'input' ? 'action' : 'op'])}" for operation=${operation}; pass one of: ${allowed.join(', ')}`])
+        }
+      }
       return run(exec.agent, operation, input, exec.signal)
     },
   }))
@@ -316,8 +334,12 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     signal.throwIfAborted()
     applyMode(agent)
     if (!truncated.get(agent)) return
+    const supervised = autonomous(agent) && supervisor.enabled
     const attempt = outputRetries.get(agent) ?? 0
-    if (attempt < config.outputRetryLimit) {
+    // A supervised autonomous task is driven by the goal round driver: its own
+    // followup would race the pending round reservation and the driver answers
+    // with a reject, which the loop reports as a blocked turn.
+    if (!supervised && attempt < config.outputRetryLimit) {
       outputRetries.set(agent, attempt + 1)
       // A new turn preserves the truncated turn's outcome and re-enters normal compaction.
       agent.followup(notice('The previous response was cut off by the token limit. Continue the unfinished response or task from the logged partial output without repeating it. Do not repeat completed actions; inspect the guest if an action outcome is uncertain. A truncated tool call was not executed; issue a complete tool call if still needed.', 'Continue incomplete response'))
@@ -325,8 +347,10 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     }
     if (!autonomous(agent)) return
     if (supervisor.enabled) {
-      const text = await review(agent, 'response-ended', signal, 'The executor repeatedly exhausted its output limit.')
-      if (autonomous(agent) && vm.state(agent)?.phase !== 'stalled') agent.followup(notice(text, 'Task supervision'))
+      const text = await review(agent, 'response-ended', signal, 'The executor exhausted its output limit mid-response; the reply is truncated.')
+      const resulting = vm.state(agent)
+      // Leave the next round to the driver: inject while it owns the turn, append otherwise.
+      if (resulting?.phase === 'completed' || resulting?.phase === 'stalled') agent.inject(notice(text, 'Task supervision'))
       else agent.session.append('user/message', notice(text, 'Task supervision'), { surfaceOp: 'append' })
       return
     }
