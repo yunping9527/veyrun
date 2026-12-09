@@ -7,6 +7,11 @@
 name: Desktop preview · macOS arm64
 
 on:
+  # `workflow_dispatch` needs the file on the default branch, which this fork
+  # reserves for the previous product line. A preview tag runs the packaging on
+  # the tagged commit instead.
+  push:
+    tags: ['preview-*']
   workflow_dispatch:
 
 permissions:
