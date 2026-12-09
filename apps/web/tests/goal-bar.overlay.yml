@@ -2,3 +2,19 @@
 # driver out prevents an active Goal from issuing an unrelated model request.
 - id: goal-round-driver
   disabled: true
+
+# The scenario uses a temporary directory as its workspace, without a guest image.
+- id: ui-workspace
+  config:
+    virtualMachines: false
+- id: veyrun-vm
+  disabled: true
+- id: veyrun-vm-recovery
+  disabled: true
+- id: preset-standard
+  config:
+    id: standard
+    order: 1
+    plugins:
+      - id: command-goal
+        name: '@deepseek-ai/dsh-command-goal'

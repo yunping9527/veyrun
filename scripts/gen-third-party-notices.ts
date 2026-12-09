@@ -751,7 +751,9 @@ export function isPermissive(license: string): boolean {
 export function assertRuntimeLicenses(dependencies: readonly { name: string; license: string }[]): void {
   const rejected = dependencies.filter(dep => !isPermissive(dep.license)
     && !isOwnerAuthorizedRuntime(dep.name)
-    && !(LIBREOFFICE_PACKAGES.has(dep.name) && dep.license === 'MPL-2.0'))
+    && !(LIBREOFFICE_PACKAGES.has(dep.name) && dep.license === 'MPL-2.0')
+    // Unmodified noVNC ships its notices and corresponding source link in ui-workspace/assets/novnc.
+    && !(dep.name === '@novnc/novnc' && dep.license === 'MPL-2.0'))
   if (rejected.length > 0) {
     throw new Error(`gen-third-party-notices: runtime ${rejected.map(dep => `${dep.name} (${dep.license})`).join(', ')} is not a permissive license; review the distribution terms and record the decision before regenerating.`)
   }
@@ -851,6 +853,9 @@ ${vendored.map(row => `| \`${row.npmName}\` | ${row.upstreamName === undefined ?
 External packages installed for runtime use or embedded in distributed Host or browser artifacts. Browser inputs are resolved through the shipping tsdown and Vite configurations, independently of npm dependency sections. Host embedding declarations identify the distributing package and its embedded dependencies. The tier covers every plugin a user can mount from \`cordis.yml\` — not only what the \`dsh\` CLI, Web UI, and Python SDK runtime load by default.
 
 ${renderNpmTable(runtimeDeps)}
+
+${runtimeDeps.some(dep => dep.name === '@novnc/novnc') ? `The VM desktop embeds unmodified [noVNC 1.5.0](https://github.com/novnc/noVNC/tree/v1.5.0) under MPL-2.0. Its corresponding source is available from that tag. The shipped [notice, author list and licenses](packages/client/ui-workspace/assets/novnc/NOTICE.txt) retain their original terms; the surrounding application is a larger work with its own license. The exact package-and-license exception does not classify MPL-2.0 as permissive.
+` : ''}
 
 pnpm applies local patches to the following packages at install time, so shipped artifacts carry modified copies; each patch file is the complete record of the modification:
 

@@ -24,6 +24,8 @@ kind: "package-reference"
 
 Ollama 检测从可选元数据中读取配置的 `num_ctx` 和图片能力，不把模型架构的最大上下文当作实际运行配置。兼容 OpenAI 的服务可以在模型列表中报告上下文、输出限制和输入类型。缺少元数据时使用配置的保守限制与文本输入。保存时先重新验证已安装的选中模型。对于 Ollama，创建并核验固定的 `veyrun/` 别名，复用已有权重、保留原模型，将 `num_ctx` 设置为不小于 `ollamaContextWindow`（默认 16,384）。通过 `llm-pi-ai` 保存核验后的上下文、最多占其一半且不超过 8,192 的输出额度，以及报告的图片能力；提供方默认值可在编辑模型行时保留这些限制。准备结果未确认时拒绝写入设置。其他本地服务保留报告的容量或回退限制。授权使用占位请求头，不存储真实凭据。
 
+对于报告思考能力并包含 `enable_thinking` 开关的 Ollama 模板，保存明确的开启或关闭设置。`ollamaThinking` 默认为 false，避免依赖服务端默认模式，导致非思考微调模型把全部输出留在思考通道。保存的 pi-ai 模型提供关闭和开启（`high`）两档；向 Ollama 发送 `reasoning_effort: "none"` 或 `"high"`。未检测到开关的模板和其他本地服务保持原有行为。已有本地配置需重新保存以采用此设置.
+
 ## Model Experience
 
 ### Local inference configuration

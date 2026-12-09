@@ -111,7 +111,7 @@ function decodeSnapshot(value: unknown): GoalSnapshot {
     revision: positiveInteger(value['revision'], 'goal.revision'),
     objective: value['objective'],
     phase,
-    maxGoalRounds: positiveInteger(value['maxGoalRounds'], 'goal.maxGoalRounds'),
+    maxGoalRounds: value['maxGoalRounds'] === null ? null : positiveInteger(value['maxGoalRounds'], 'goal.maxGoalRounds'),
     ...phase === 'blocked' ? { blockedReason: decodeBlockReason(value['blockedReason']) } : {},
   }
 }
@@ -231,7 +231,7 @@ function validateSnapshotTransition(
         'paused',
         'blocked',
       ])
-      if (!resumable.has(current.phase) || next.phase !== 'active' || state.roundsStarted >= next.maxGoalRounds) {
+      if (!resumable.has(current.phase) || next.phase !== 'active' || (next.maxGoalRounds !== null && state.roundsStarted >= next.maxGoalRounds)) {
         throw new Error('goal resume has an invalid phase transition or exhausted round budget')
       }
       break
@@ -326,7 +326,7 @@ export function applyGoalEvent(state: GoalFoldState, event: SessionEvent): void 
     const current = state.goal
     if (current === undefined || current.phase !== 'active' || source.goalId !== current.id
       || source.revision !== current.revision || source.round !== state.roundsStarted + 1
-      || source.round > current.maxGoalRounds) {
+      || (current.maxGoalRounds !== null && source.round > current.maxGoalRounds)) {
       throw new Error(`goal round at session event ${event.seq} is not the next admitted round of the active goal`)
     }
     state.roundsStarted = source.round

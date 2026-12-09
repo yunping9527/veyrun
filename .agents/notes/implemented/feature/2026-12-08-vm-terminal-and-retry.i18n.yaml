@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-12-08-vm-terminal-and-retry.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-12-08-vm-terminal-and-retry.md
+/agent-note-vm-terminal-interface-and-explicit-task-recovery:
+  en: 1e178fea7b9e166b
+  zh: 26a9066349c43e60
+/agent-note-vm-terminal-interface-and-explicit-task-recovery/problem:
+  en: af726e56dcaca693
+  zh: a4b454761a95127a
+/agent-note-vm-terminal-interface-and-explicit-task-recovery/decision:
+  en: 9a9cdebe89790356
+  zh: ed300c8fde72d166
+/agent-note-vm-terminal-interface-and-explicit-task-recovery/alternatives-considered:
+  en: 1a6c5a2e39be1a47
+  zh: 0ec101d0ab9d73ce
+/agent-note-vm-terminal-interface-and-explicit-task-recovery/consequences:
+  en: b79a31861e00931f
+  zh: 4b173304499477bb

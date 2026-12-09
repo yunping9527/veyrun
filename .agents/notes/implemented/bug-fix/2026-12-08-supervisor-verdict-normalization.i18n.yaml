@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-12-08-supervisor-verdict-normalization.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-12-08-supervisor-verdict-normalization.md
+/agent-note-normalize-equivalent-supervisor-verdict-fields:
+  en: 1e3239b823b8a394
+  zh: 0d2c71583330eeb4
+/agent-note-normalize-equivalent-supervisor-verdict-fields/problem:
+  en: 29b74305520c4546
+  zh: 5adcec1e8c6431ba
+/agent-note-normalize-equivalent-supervisor-verdict-fields/decision:
+  en: 101432b7f1949e83
+  zh: 2d67d727c8cc3efb
+/agent-note-normalize-equivalent-supervisor-verdict-fields/alternatives-considered:
+  en: 25697f1580191414
+  zh: de07f3651f60f5c3
+/agent-note-normalize-equivalent-supervisor-verdict-fields/consequences:
+  en: 6a69daa08de30581
+  zh: 605b29c1805ed27d

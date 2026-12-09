@@ -4,7 +4,10 @@
 #   pnpm run verify-translation-pairing --write docs/subsystems/computer-use.md
 /computer-use:
   en: 45a0f430190937de
-  zh: 7b48603bebfcd1c6
+  zh: 7f5fa46524c4aed0
+/computer-use/managed-virtual-machines:
+  en: f84774b3c682cb28
+  zh: ba19b7aaf6327f58
 /computer-use/serve-computer-use-to-another-harness:
   en: 6424dd8388f342fb
   zh: c5ecebb60ab1f50f

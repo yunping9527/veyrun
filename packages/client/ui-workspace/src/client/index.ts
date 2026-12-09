@@ -2,6 +2,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type {} from '@deepseek-ai/dsh-client-ui-file-drag/client'
 import type {} from '@deepseek-ai/dsh-client-ui-file-actions/client'
 import { VeyrunBrand } from './VeyrunBrand.tsx'
+import { VMModeSwitch } from './VMModeSwitch.tsx'
 import { VMClient, type VMState } from './vm-client.ts'
 import { VMSettings } from './VirtualMachines.tsx'
 import { openVMDesktop, registerVMDesktop } from './vm-sidebar.tsx'
@@ -212,6 +213,16 @@ function mountWorkspace(ctx: Context, config: SyncedConfig<WorkspaceNavigationCo
     })
     ctx.effect(() => ctx.locale.register('veyrun.vm', { en: vmEn, zh: vmZh }), 'veyrun: VM copy')
     const t = ctx.locale.bind('veyrun.vm')
+    ctx.slots.inject('conversation.input.left', () => ctx.slots.register({
+      name: 'conversation.input.left', id: 'vm-execution-mode', order: -20,
+      inject: () => ({
+        t,
+        selectMode: async (sessionId, mode) => {
+          const result = await ctx.remote.veyrunVM.setExecutionMode(sessionId, mode)
+          if (!result.ok) throw new Error(result.error.message)
+        },
+      }),
+    }, VMModeSwitch))
     ctx.inject(['sidebarRight', 'sidebarRightTabs'], (scope) =>{  registerVMDesktop(scope, vm) })
     ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id: 'virtual-machines', order: 15,
       label: () => t('title'), inject: () => ({ client: vm, hooks: { snapshot: vm.store }, t }),

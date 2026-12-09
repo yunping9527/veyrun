@@ -126,3 +126,15 @@ it('saves a custom display name without changing inference IDs or capacities', a
   ] } })
   await b.ctx.fiber.dispose()
 })
+
+it.each([false, true])('saves explicit Ollama thinking mode %s instead of inheriting the server default', async (enabled) => {
+  const b = bench()
+  const model = { ...servers[0]!.models[0]!, thinking: { enabled } }
+  b.prepare.mockResolvedValueOnce({ ok: true, value: model })
+  await b.page.save(servers[0]!, model)
+  expect(b.writeSettings.mock.calls[0]?.[1]).toMatchObject([{ value: {
+    reasoning: enabled ? 'high' : 'off', compat: { supportsReasoningEffort: true },
+    models: [{ reasoningEfforts: { off: 'none', high: 'high' } }],
+  } }])
+  await b.ctx.fiber.dispose()
+})

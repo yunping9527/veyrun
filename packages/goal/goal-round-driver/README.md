@@ -82,6 +82,8 @@ This section explains how the driver schedules rounds without races; the observa
 
 ### The round prompt
 
+`maxGoalRounds: null` removes the round cap and labels continuation prompts unlimited; numeric caps retain their existing behavior.
+
 The retained prompt is one text block: the JSON-quoted objective and `round/maxGoalRounds` on the first lines, then the working instructions.
 
 </details>

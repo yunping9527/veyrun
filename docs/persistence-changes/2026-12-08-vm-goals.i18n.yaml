@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for 2026-12-08-vm-goals.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-12-08-vm-goals.md
+/:
+  en: 3d5a424ae7d7e46b
+  zh: c22a8e4a62d8cc1a
+/2026-12-08-vm-goals:
+  en: 6911ab276ac7c134
+  zh: 975bb483a26b94f6
+/2026-12-08-vm-goals/summary:
+  en: 08488685b206a1d3
+  zh: a870a3c35bfdb5da
+/2026-12-08-vm-goals/table-of-contents:
+  en: 6cf314a069ceb451
+  zh: 9adff678e9ecab3b
+/2026-12-08-vm-goals/declaration:
+  en: 6907136f28e48c90
+  zh: 02f8298485f3d8e7
+/2026-12-08-vm-goals/compatibility:
+  en: f27cbb5652990595
+  zh: fe7249f7d96bbdc5
+/2026-12-08-vm-goals/verification:
+  en: 52f2b986c56584ac
+  zh: c258191d2acfa27b
+/2026-12-08-vm-goals/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

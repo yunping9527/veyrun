@@ -68,7 +68,7 @@ const goalProjectionSchema: ZodType<GoalProjection | null> = zod.union([
       objective: zod.string().min(1),
       phase: zod.union([zod.literal('active'), zod.literal('paused'), zod.literal('blocked'), zod.literal('complete')]),
       blockedReason: zod.object({ code: zod.string(), message: zod.string() }).optional(),
-      maxGoalRounds: zod.number().int().positive(),
+      maxGoalRounds: zod.number().int().positive().nullable(),
     }),
     roundsStarted: zod.number().int().nonnegative(),
     createdAt: zod.number(),
@@ -92,7 +92,7 @@ const goalProjectionStateSchema: ZodType<GoalProjectionState> = zod.object({
   if (state.current.updatedAt < state.current.createdAt) {
     context.addIssue({ code: 'custom', message: 'current goal update cannot precede its creation' })
   }
-  if (state.current.roundsStarted > state.current.goal.maxGoalRounds) {
+  if (state.current.goal.maxGoalRounds !== null && state.current.roundsStarted > state.current.goal.maxGoalRounds) {
     context.addIssue({ code: 'custom', message: 'current goal rounds cannot exceed its configured limit' })
   }
 }) as unknown as ZodType<GoalProjectionState>
@@ -162,7 +162,7 @@ export const goalProjectionDefinition = {
   init: (): GoalProjectionState => ({ current: null, seenGoalIds: [], failure: null }),
   apply: applyGoalProjection,
   wire: { viewSchema: goalProjectionSchema, view: state => state.current },
-  stateVersion: 6,
+  stateVersion: 7,
 } satisfies ProjectionDefinition<'goal', GoalProjectionState>
 
 /** Deployment defaults for goal creation. */
@@ -189,11 +189,12 @@ interface GoalRuntimeState {
 /** Validated create input with every deployment default materialized. */
 interface ResolvedCreateGoal {
   readonly objective: string
-  readonly maxGoalRounds: number
+  readonly maxGoalRounds: number | null
 }
 
 /** Validate a caller-visible positive safe-integer round cap. */
-function resolveMaxGoalRounds(value: number): number {
+function resolveMaxGoalRounds(value: number | null): number | null {
+  if (value === null) return null
   if (!Number.isSafeInteger(value) || value < 1) {
     throw new GoalError('maxGoalRounds must be a positive safe integer', 'GOAL_INVALID_MAX_ROUNDS')
   }
@@ -212,7 +213,7 @@ function resolveObjective(value: string): string {
 function resolveCreateGoal(request: CreateGoalRequest, defaultMaxGoalRounds: number): ResolvedCreateGoal {
   return {
     objective: resolveObjective(request.objective),
-    maxGoalRounds: resolveMaxGoalRounds(request.maxGoalRounds ?? defaultMaxGoalRounds),
+    maxGoalRounds: resolveMaxGoalRounds(request.maxGoalRounds === undefined ? defaultMaxGoalRounds : request.maxGoalRounds),
   }
 }
 
@@ -248,8 +249,9 @@ export class GoalService extends TypertRemoteService {
 
   constructor(ctx: Context, config: Config = {}) {
     super(ctx, 'goals')
+    resolveMaxGoalRounds(config.defaultMaxGoalRounds ?? 256)
     this.resolved = {
-      defaultMaxGoalRounds: resolveMaxGoalRounds(config.defaultMaxGoalRounds ?? 256),
+      defaultMaxGoalRounds: config.defaultMaxGoalRounds ?? 256,
     }
   }
 
@@ -375,7 +377,7 @@ export class GoalService extends TypertRemoteService {
     if (current.phase === 'active' && runtime.activation === 'armed') {
       throw new GoalError(`goal "${current.id}" is already active and armed`, 'GOAL_INVALID_TRANSITION')
     }
-    if (currentState.roundsStarted >= current.maxGoalRounds) {
+    if (current.maxGoalRounds !== null && currentState.roundsStarted >= current.maxGoalRounds) {
       throw new GoalError(
         `goal "${current.id}" exhausted ${current.maxGoalRounds} goal rounds; increase maxGoalRounds before resuming`,
         'GOAL_INVALID_TRANSITION',

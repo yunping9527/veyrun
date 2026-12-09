@@ -2,8 +2,8 @@
 /**
  * The two conversation-adjacent surfaces: the new-session chip naming the
  * next session's preset, and the session header's read-only label. The split
- * is the host's rule — a session's history is produced under its preset's
- * tools, so the choice is only ever offered before one starts.
+ * keeps plugin selection on the new-session screen; the header reflects a
+ * VM Session's current execution policy when it has changed independently.
  */
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -83,7 +83,13 @@ function renderSeat(
 }
 
 function renderLabel(
-  summary: { blank: boolean; projectionValues?: { agentPreset?: string | null } } | undefined,
+  summary: {
+    blank: boolean
+    projectionValues?: {
+      agentPreset?: string | null
+      vmExecutionMode?: { mode: 'standard' | 'autonomous'; pending: 'standard' | 'autonomous' | null }
+    }
+  } | undefined,
   roster: Partial<AgentPresetSettingsState> = {},
 ) {
   // The chip and the label read the same roster, metadata included.
@@ -387,9 +393,17 @@ describe('the session-header label', () => {
     })
 
     await waitFor(() => { expect(load).toHaveBeenCalledTimes(1) })
-    // A control here would promise a switch the host refuses outright.
+    // The composer owns execution policy changes; the header only labels them.
     expect(screen.queryByRole('button')).toBeNull()
     expect(screen.getByTitle(en.presetStandardDescription).textContent).toBe(en.presetStandardName)
+  })
+
+  it('labels the committed execution mode while a new choice is pending', () => {
+    renderLabel({
+      blank: false,
+      projectionValues: { agentPreset: 'standard', vmExecutionMode: { mode: 'autonomous', pending: 'standard' } },
+    }, { options: [{ id: 'standard' }, { id: 'autonomous' }] })
+    expect(screen.getByTitle(en.presetAutonomousDescription).textContent).toBe(en.presetAutonomousName)
   })
 
   it('falls back to the id, and to the generic hint, when metadata is absent', () => {

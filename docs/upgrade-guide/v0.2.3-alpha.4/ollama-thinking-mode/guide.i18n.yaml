@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.4/ollama-thinking-mode/guide.md
+/:
+  en: a6dc83ed73c78dcb
+  zh: 79421e8b81bbd962
+/explicit-thinking-mode-for-local-models:
+  en: cf20ccd332a2d0e7
+  zh: 688e70abceaba7ee
+/explicit-thinking-mode-for-local-models/change:
+  en: 4a43dcf8de278244
+  zh: a0413b8474605ae4
+/explicit-thinking-mode-for-local-models/migration:
+  en: 09506725cf881524
+  zh: a44133a6756437f0

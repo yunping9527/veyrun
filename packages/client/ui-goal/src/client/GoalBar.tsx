@@ -13,7 +13,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { GoalActivation, GoalSnapshot } from '@deepseek-ai/dsh-goal/client'
 import {
   IconCheckOutlineRegular, IconCloseOutlineRegular, IconEditOutlineRegular, IconGoalOutlineRegular,
-  IconPauseOutlineRegular, IconPlayOutlineRegular, IconTrashOutlineRegular, InlineEditor, Tooltip,
+  Button, IconPauseOutlineRegular, IconPlayOutlineRegular, IconTrashOutlineRegular, InlineEditor, StateDot, Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { GoalActionResult, GoalBarActions, GoalBarInjected } from './slots.ts'
@@ -43,7 +43,7 @@ function activeLabel(activation: GoalActivation | undefined, t: TranslateNS<'goa
 export function GoalBar({ goal, activation, onEdit, onPause, onResume, onClear, t }: GoalBarProps & PropsLocale<'goal'>) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
-  const [pending, setPending] = useState(false)
+  const [pending, setPending] = useState<'resume' | 'other' | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [clearedGoalId, setClearedGoalId] = useState<GoalSnapshot['id'] | null>(null)
   const pendingRef = useRef(false)
@@ -59,17 +59,23 @@ export function GoalBar({ goal, activation, onEdit, onPause, onResume, onClear, 
 
   // React state disables the controls on the next render; the ref closes the
   // same-render window so rapid clicks cannot submit the same CAS twice.
-  const runAction = useCallback(async (action: () => Promise<GoalActionResult>): Promise<GoalActionResult | undefined> => {
+  const runAction = useCallback(async (action: () => Promise<GoalActionResult>, kind: 'resume' | 'other' = 'other'): Promise<GoalActionResult | undefined> => {
     if (pendingRef.current) return undefined
     pendingRef.current = true
-    setPending(true)
+    setPending(kind)
     setActionError(null)
-    const result = await action()
-    pendingRef.current = false
-    setPending(false)
-    if (!result.ok) setActionError(`${result.error.message} (${result.error.code})`)
-    return result
-  }, [])
+    try {
+      const result = await action()
+      if (!result.ok) setActionError(`${result.error.message} (${result.error.code})`)
+      return result
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : t('action.failed'))
+      return undefined
+    } finally {
+      pendingRef.current = false
+      setPending(null)
+    }
+  }, [t])
 
   const handleEdit = useCallback(async () => {
     const trimmed = draft.trim()
@@ -85,6 +91,7 @@ export function GoalBar({ goal, activation, onEdit, onPause, onResume, onClear, 
 
   const saveEdit = useCallback((): void => { void handleEdit() }, [handleEdit])
   const cancelEdit = useCallback((): void => { setEditing(false) }, [])
+  const resumeTask = useCallback((): void => { void runAction(onResume, 'resume') }, [onResume, runAction])
 
   // Loading, absent, and complete goals have no strip at all.
   if (goal === undefined || goal === null || goal.phase === 'complete' || goal.id === clearedGoalId) return null
@@ -107,7 +114,7 @@ export function GoalBar({ goal, activation, onEdit, onPause, onResume, onClear, 
                 type="button"
                 className={css.iconBtn}
                 onClick={() => { void handleEdit() }}
-                disabled={pending || draft.trim() === ''}
+                disabled={pending !== null || draft.trim() === ''}
                 aria-label={t('action.save')}
               >
                 <IconCheckOutlineRegular size={14} />
@@ -118,7 +125,7 @@ export function GoalBar({ goal, activation, onEdit, onPause, onResume, onClear, 
                 type="button"
                 className={css.iconBtn}
                 onClick={() => { setEditing(false) }}
-                disabled={pending}
+                disabled={pending !== null}
                 aria-label={t('action.cancel')}
               >
                 <IconCloseOutlineRegular size={14} />
@@ -130,7 +137,9 @@ export function GoalBar({ goal, activation, onEdit, onPause, onResume, onClear, 
     )
   }
 
-  const title = goal.phase === 'blocked' ? goal.blockedReason?.message : undefined
+  const blocker = goal.phase === 'blocked' ? goal.blockedReason : undefined
+  const title = blocker?.message
+  const failure = actionError ?? (blocker?.code === 'vm-supervisor-config' ? t('failure.supervisor') : title)
   const label = goal.phase === 'active' ? activeLabel(activation, t) : t(PHASE_LABELS[goal.phase])
   const resume = goal.phase !== 'active' || activation === 'disarmed'
   const toggleLabel = t(resume ? 'action.resume' : 'action.pause')
@@ -140,13 +149,12 @@ export function GoalBar({ goal, activation, onEdit, onPause, onResume, onClear, 
         <span className={css.goalGlyph}><IconGoalOutlineRegular size={14} /></span>
         <span className={css.label}>{label}</span>
         <span className={css.objective}>{goal.objective}</span>
-        {actionError !== null && <span className={css.error} role="alert">{actionError}</span>}
         <div className={css.actions}>
           <Tooltip portal label={t('action.edit')} side="bottom" delayMs={500}>
             <button
               type="button"
               className={css.iconBtn}
-              disabled={pending}
+              disabled={pending !== null}
               onClick={() => { setDraft(goal.objective); setEditing(true) }}
               aria-label={t('action.edit')}
             >
@@ -154,23 +162,33 @@ export function GoalBar({ goal, activation, onEdit, onPause, onResume, onClear, 
             </button>
           </Tooltip>
           <Tooltip portal label={t('action.clear')} side="bottom" delayMs={500}>
-            <button type="button" className={css.iconBtn} disabled={pending} onClick={() => { void handleClear(goal.id) }} aria-label={t('action.clear')}>
+            <button type="button" className={css.iconBtn} disabled={pending !== null} onClick={() => { void handleClear(goal.id) }} aria-label={t('action.clear')}>
               <IconTrashOutlineRegular size={14} />
             </button>
           </Tooltip>
-          {/* Until activation arrives, an active goal keeps a disabled pause so edit and clear stay in place. */}
-          <Tooltip portal label={toggleLabel} side="bottom" delayMs={500}>
+          {resume ? <Button
+            size="sm"
+            variant="outline"
+            disabled={pending !== null}
+            aria-label={toggleLabel}
+            aria-busy={pending === 'resume'}
+            onClick={resumeTask}
+            icon={pending === 'resume' ? <StateDot state="ongoing" /> : <IconPlayOutlineRegular size={14} />}
+          >
+            {t(pending === 'resume' ? 'action.resuming' : 'action.resume')}
+          </Button> : <Tooltip portal label={toggleLabel} side="bottom" delayMs={500}>
             <button
               type="button"
               className={css.iconBtn}
-              disabled={pending || (!resume && activation === undefined)}
-              onClick={() => { void runAction(resume ? onResume : onPause) }}
+              disabled={pending !== null || activation === undefined}
+              onClick={() => { void runAction(onPause) }}
               aria-label={toggleLabel}
             >
-              {resume ? <IconPlayOutlineRegular size={14} /> : <IconPauseOutlineRegular size={14} />}
+              <IconPauseOutlineRegular size={14} />
             </button>
-          </Tooltip>
+          </Tooltip>}
         </div>
+        {failure !== undefined && <span className={css.failure} role="alert">{failure}</span>}
       </div>
     </div>
   )

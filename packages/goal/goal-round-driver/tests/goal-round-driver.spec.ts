@@ -63,6 +63,20 @@ function textResponse(text: string): StreamChunk[] {
   ]
 }
 
+it('continues an explicitly unlimited goal across separate turns until verified completion', async () => {
+  const test = await harness(Array.from({ length: 5 }, () => textResponse('Next milestone')))
+  test.ctx.on('agent/turn-stopping', ({ agent }) => {
+    const goal = test.ctx.goals.get(agent)
+    if (goal?.roundsStarted === 4) test.ctx.goals.complete(agent, goal)
+  })
+  test.ctx.goals.create(test.agent, { objective: 'Verify four local milestones', maxGoalRounds: null })
+  await vi.waitFor(() => { expect(test.ctx.goals.get(test.agent)?.phase).toBe('complete') })
+  await test.agent.whenIdle()
+  expect(test.ctx.goals.get(test.agent)).toMatchObject({ maxGoalRounds: null, roundsStarted: 4 })
+  expect(test.adapter.requests).toHaveLength(4)
+  expect(JSON.stringify(test.adapter.requests[3]?.messages)).toContain('Round: 4 (unlimited)')
+})
+
 /** One successful response cut off at the model output limit. */
 function maxTokensResponse(text: string): StreamChunk[] {
   return [

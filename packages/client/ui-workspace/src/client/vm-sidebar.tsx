@@ -59,7 +59,7 @@ export function VMDesktopPane({ client, sessionId, useWorkspaces, useSnapshot, u
     {machine !== undefined && error !== null && <p role="alert" className={css.error}>{error}</p>}
     {machine === undefined ? <div className={css.desktopEmpty}>
       <p role={error === null ? 'status' : 'alert'}>{error ?? t(pending ? 'loading' : 'unbound')}</p>
-    </div> : tab.visible && <VMDesktop key={machine.id} client={client} vm={machine} t={t} />}
+    </div> : tab.visible && <VMDesktop key={sessionId} client={client} vm={machine} sessionId={sessionId} t={t} />}
   </section>
 }
 

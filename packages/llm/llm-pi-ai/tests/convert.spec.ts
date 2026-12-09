@@ -696,7 +696,7 @@ describe('toStreamChunks', () => {
       api: 'anthropic-messages', provider: 'anthropic', model: requestedModel,
       ...reportedModel === undefined ? {} : { responseModel: reportedModel },
       providerThinkingLevel: 'high',
-      content: [{ type: 'thinking', thinking: 'reason', thinkingSignature: 'signed' }],
+      content: [{ type: 'thinking', thinking: 'reason', thinkingSignature: 'signed' }, { type: 'text', text: 'done' }],
     })
     const chunks = await collect(toStreamChunks(feed(
       { type: 'done', reason: 'stop', message: native },
@@ -713,7 +713,7 @@ describe('toStreamChunks', () => {
     const context = toPiContext({
       provider: 'anthropic', model: requestedModel,
       messages: [createMessage({
-        role: 'assistant', content: [{ type: 'reasoning', text: 'reason' }],
+        role: 'assistant', content: [{ type: 'reasoning', text: 'reason' }, { type: 'text', text: 'done' }],
         source: { kind: 'model', provider: 'anthropic', model: requestedModel, replayState },
       })],
     }, undefined, onDegrade)
@@ -726,7 +726,7 @@ describe('toStreamChunks', () => {
     if (requested === undefined) throw new Error('missing Anthropic catalog model')
     expect(transformMessages(context.messages, requested)[0]).toMatchObject({ content: native.content })
     expect(transformMessages(context.messages, { ...requested, id: 'other-model' })[0]).toMatchObject({
-      content: [],
+      content: [{ type: 'text', text: 'done' }],
     })
   })
 
@@ -883,15 +883,37 @@ describe('mapStopReason / mapUsage', () => {
     expect(mapStopReason(assistant({ stopReason: 'stop' }))).toEqual({
       kind: 'error',
       failure: {
-        message: 'model "deepseek-v4-flash" returned a completed response with no content',
+        message: 'model "deepseek-v4-flash" returned a completed response without answer text or tool calls',
         code: EMPTY_RESPONSE_CODE,
       },
     })
   })
 
-  it('keeps a thinking-only stop successful (any block counts as content)', () => {
-    expect(mapStopReason(assistant({ stopReason: 'stop', content: [{ type: 'thinking', thinking: 'mull' }] })))
-      .toEqual({ kind: 'stop' })
+  it.each<{ label: string; content: AssistantMessage['content'] }>([
+    { label: 'thinking only', content: [{ type: 'thinking', thinking: 'checking the result' }] },
+    { label: 'empty text', content: [{ type: 'text', text: '' }] },
+    { label: 'whitespace text', content: [{ type: 'text', text: ' \n\t' }] },
+    { label: 'thinking with blank text', content: [{ type: 'thinking', thinking: 'checking' }, { type: 'text', text: '  ' }] },
+  ])('rejects a completed stop containing $label as EMPTY_RESPONSE', ({ content }) => {
+    expect(mapStopReason(assistant({ stopReason: 'stop', content }))).toEqual({
+      kind: 'error',
+      failure: {
+        message: 'model "deepseek-v4-flash" returned a completed response without answer text or tool calls',
+        code: EMPTY_RESPONSE_CODE,
+      },
+    })
+  })
+
+  it.each<{ label: string; content: AssistantMessage['content'] }>([
+    { label: 'answer text', content: [{ type: 'thinking', thinking: 'checking' }, { type: 'text', text: 'done' }] },
+    { label: 'a tool call', content: [{ type: 'thinking', thinking: 'checking' }, { type: 'toolCall', id: 'call-1', name: 'echo', arguments: {} }] },
+  ])('accepts a completed stop with thinking and $label', ({ content }) => {
+    expect(mapStopReason(assistant({ stopReason: 'stop', content }))).toEqual({ kind: 'stop' })
+  })
+
+  it('keeps a thinking-only length finish as max-tokens for continuation', () => {
+    expect(mapStopReason(assistant({ stopReason: 'length', content: [{ type: 'thinking', thinking: 'checking' }] })))
+      .toEqual({ kind: 'max-tokens' })
   })
 
   it('defaults the error message when pi-ai omits it', () => {

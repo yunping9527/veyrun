@@ -91,7 +91,11 @@ async function pageState(page,details={}){
 export async function runBrowser(vm,a,signal){
   let dispatched=false;
   try {
-    const start=await vm.ssh('sh -c '+quote(launch.replaceAll('/home/robot',vm.guestHome??'/home/robot'))+' veyrun '+quote(a.op),{timeout:45_000,signal,max:1000});
+    const headless=vm.interfaceMode==='terminal';
+    if(headless&&a.op==='capture')return output(1,'Terminal mode returns page text and controls. Use inspect instead of capture.');
+    const script=launch.replaceAll('/home/robot',vm.guestHome??'/home/robot');
+    const selected=headless?script.replace(/^export .+$/m,'unset DISPLAY XAUTHORITY').replaceAll('/veyrun/chromium','/veyrun/chromium-headless').replace('nohup chromium ','nohup chromium --headless=new '):script;
+    const start=await vm.ssh('sh -c '+quote(selected)+' veyrun '+quote(a.op),{timeout:45_000,signal,max:1000});
     if(start.code!==0)return output(1,start.stderr.trim()||'任务浏览器不可用，请用截图和键鼠检查。');
     const [port,endpoint]=start.stdout.toString().trim().split(/\r?\n/);
     if(!/^\d{1,5}$/.test(port)||Number(port)<1||Number(port)>65535||!/^\/devtools\/browser\/[a-f0-9-]+$/.test(endpoint??''))

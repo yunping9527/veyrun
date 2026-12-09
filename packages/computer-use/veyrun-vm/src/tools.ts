@@ -4,15 +4,18 @@ import z from '@deepseek-ai/schemastery'
 import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
 import { AttachmentId } from '@deepseek-ai/dsh-attachment'
 import type { ContentBlock, ContextFormed } from '@deepseek-ai/dsh-llm'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import { createUserMessage, LlmError } from '@deepseek-ai/dsh-llm'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import type {} from '@deepseek-ai/dsh-user-questions'
 import type {} from './index.ts'
 import { initialState, observedProgress } from './autonomy.ts'
+import { VMSupervisor } from './supervisor.ts'
+import { VMGoals } from './goal.ts'
+import type { SupervisorConfig, SupervisionTrigger } from './supervisor.ts'
 
 declare module '@deepseek-ai/dsh-llm' { interface MessageSourceMap { 'veyrun-autonomy': { kind: 'veyrun-autonomy' } & ContextFormed } }
 /** Mode and repeated-observation limits; no total task lifetime or step budget. */
-export interface Config {
+export interface Config extends SupervisorConfig {
   autonomous: boolean
   repeatWindow: number
   repeatThreshold: number
@@ -21,6 +24,8 @@ export interface Config {
   retryDelayMs: number
   /** Automatic continuation requests allowed per human message after truncated output. */
   outputRetryLimit: number
+  /** Consecutive distinct rounds required to stop for the same technical blocker. */
+  supervisorBlockedTurns: number
 }
 /** Resolve autonomous recovery policy from the preset. */
 export const Config: z<Config> = z.object({
@@ -28,11 +33,20 @@ export const Config: z<Config> = z.object({
   repeatThreshold: z.number().step(1).min(2).default(8), finalThreshold: z.number().step(1).min(2).default(5),
   retryLimit: z.number().step(1).min(0).default(5), retryDelayMs: z.number().step(1).min(1).default(3000),
   outputRetryLimit: z.number().step(1).min(0).default(2),
+  supervisorProvider: z.string().default(''), supervisorModel: z.string().default(''),
+  supervisorTimeoutMs: z.number().step(1).min(1).default(120000),
+  supervisorRetryLimit: z.number().step(1).min(0).default(2),
+  supervisorBlockedTurns: z.number().step(1).min(3).default(3),
+  supervisorRecoveryLimit: z.number().step(1).min(1).default(4),
+  supervisorReviewInterval: z.number().step(1).min(1).default(12),
+  supervisorInputChars: z.number().step(1).min(8000).default(48000),
+  supervisorOutputChars: z.number().step(1).min(1000).default(16000),
+  supervisorMaxImages: z.number().step(1).min(0).default(2),
 })
 /** Loader identity. */
 export const name = 'veyrun-guest-tools'
 /** All execution is routed by the managed VM service. */
-export const inject = ['veyrunVM', 'tools', 'userQuestions', 'attachments', 'llm']
+export const inject = ['veyrunVM', 'tools', 'userQuestions', 'attachments', 'llm', 'goals', 'agents', 'sessionProjections', 'systemPrompt']
 const notice = (text: string, summary = 'Autonomous task') => createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'veyrun-autonomy', form: 'notice', summary } })
 const output = {
   schema: { type: 'object', additionalProperties: false, properties: { text: { type: 'string', required: true }, code: { type: 'integer', required: true }, image: { type: 'object', additionalProperties: false, properties: {
@@ -48,28 +62,113 @@ const output = {
  * @param ctx - preset scope; hooks are removed with it.
  * @param config - recovery and loop detection settings.
  */
-export function apply(ctx: Context, config: Config): void {
+export async function apply(ctx: Context, config: Config): Promise<void> {
   const vm = ctx.veyrunVM
+  const supervisor = new VMSupervisor(ctx, config)
+  const reviews = new WeakMap<Agent, { trigger: SupervisionTrigger; claim: string }>()
+  const autonomous = (agent: Agent): boolean => vm.autonomous(agent, config.autonomous)
+  const goals = new VMGoals(ctx, agent => supervisor.enabled && autonomous(agent))
+  await goals.initialize()
+  const yieldRound = new WeakSet<Agent>()
+  const applyMode = (agent: Agent) => {
+    const changed = vm.applyExecutionMode(agent)
+    if (supervisor.enabled && !autonomous(agent)) goals.pause(agent)
+    if (changed === 'autonomous') {
+      vm.checkpoint(agent, { ...initialState(), detail: vm.state(agent)?.detail ?? '' })
+    } else if (changed === 'standard') {
+      const state = vm.state(agent)
+      goals.pause(agent)
+      if (state !== null && state.phase !== 'completed') vm.checkpoint(agent, { ...state, phase: 'stopped' })
+    }
+    return changed
+  }
   const requireAgent = (agent?: Agent): Agent => {
     if (agent === undefined) throw new ToolContextUnavailableError('A VM-bound session is required')
     vm.bound(agent); return agent
   }
+  async function waitLogin(agent: Agent, summary: string, signal: AbortSignal): Promise<void> {
+    const state = vm.state(agent) ?? initialState()
+    vm.checkpoint(agent, { ...state, phase: 'waiting', detail: summary })
+    await ctx.userQuestions.ask({ agent, signal, questions: [{ id: 'login', question: summary, options: [{ label: '已完成登录，继续', description: 'Continue after logging in inside the virtual machine.' }] }] })
+    signal.throwIfAborted()
+    vm.checkpoint(agent, { ...state, phase: 'running', detail: summary })
+  }
+  async function review(agent: Agent, trigger: SupervisionTrigger, signal: AbortSignal, claim = ''): Promise<string> {
+    goals.sync(agent)
+    const state = vm.state(agent) ?? initialState()
+    const objective = ctx.goals.get(agent)
+    try {
+      const { verdict, recoveries } = await supervisor.review(agent, trigger, state, signal, claim)
+      signal.throwIfAborted()
+      applyMode(agent)
+      if (!autonomous(agent)) return 'Standard mode is active. Autonomous supervision has ended.'
+      const current = ctx.goals.get(agent)
+      if (current?.id !== objective?.id || current?.revision !== objective?.revision
+        || (current !== undefined && (current.phase !== 'active' || current.activation !== 'armed'))
+        || [...agent.inbox.nextStep, ...agent.inbox.nextTurn].some(message => message.source.kind === 'user')) {
+        return 'Human instructions changed while reviewing. Follow the latest human instructions before judging completion.'
+      }
+      const summary = `Supervisor: ${verdict.reason}\n${verdict.instruction}`
+      const technical = verdict.decision === 'blocked' && verdict.blocker?.kind === 'technical'
+      const unproductive = verdict.decision === 'continue' && recoveries > config.supervisorRecoveryLimit
+      const audit = goals.state(agent).blocker
+      const blocked = verdict.decision === 'blocked' && verdict.blocker?.kind === 'refusal'
+        || (technical || unproductive) && (audit?.count ?? 0) >= config.supervisorBlockedTurns
+      if (blocked) {
+        vm.checkpoint(agent, { ...state, phase: 'stalled', detail: summary })
+        if (current?.phase === 'active') ctx.goals.block(agent, current, {
+          code: verdict.blocker?.kind === 'refusal' ? 'supervisor-refusal' : 'supervisor-blocked', message: verdict.reason,
+        })
+        const text = `${summary}\nThe task remains incomplete and execution is paused. A new human instruction can resume it.`
+        agent.session.append('user/message', notice(text, verdict.reason), { surfaceOp: 'append' })
+        return text
+      }
+      if (technical || unproductive) {
+        const text = `${summary}\nBlocker audit ${audit?.count ?? 1}/${config.supervisorBlockedTurns}. The goal remains active. In the next round inspect this obstacle, verify alternatives and make concrete progress. Do not repeat failed actions or bypass a safety or authorization refusal.`
+        vm.checkpoint(agent, { ...state, phase: 'running', noProgress: 0, detail: text })
+        yieldRound.add(agent)
+        return text
+      }
+      if (verdict.decision === 'complete' && current?.phase === 'active') ctx.goals.complete(agent, current)
+      vm.checkpoint(agent, { ...state, phase: verdict.decision === 'complete' ? 'completed' : 'running', continuations: 0, noProgress: 0, detail: summary })
+      if (verdict.decision === 'wait_login') {
+        await waitLogin(agent, verdict.instruction, signal)
+        return `${summary}\nThe user finished account assistance. Inspect the guest and continue the task.`
+      }
+      return summary + (verdict.decision === 'complete' ? '\nCompletion independently verified. Report the verified outcome.' : '\nThe task is incomplete. Execute these next steps; do not stop at a progress reply.')
+    } catch (error) {
+      signal.throwIfAborted()
+      const current = vm.state(agent) ?? state
+      if (current.phase !== 'stalled') vm.checkpoint(agent, { ...current, phase: 'error', detail: error instanceof Error ? error.message : String(error) })
+      throw error
+    }
+  }
   async function run(agent: Agent | undefined, operation: string, input: Record<string, unknown>, signal: AbortSignal) {
     const owner = requireAgent(agent)
-    if (config.autonomous && vm.state(owner)?.phase === 'stalled') return { code: 1, text: 'Execution is paused because repeated actions produced no progress. Report the unfinished work and wait for a new human message.' }
+    if (supervisor.enabled && autonomous(owner)) {
+      goals.sync(owner)
+      if (vm.state(owner)?.phase === 'completed') return { code: 1, text: 'The objective has been independently verified. Report the result and wait for new human instructions.' }
+    }
+    if (autonomous(owner) && reviews.get(owner)?.trigger === 'repeated-observations') return { code: 1, text: 'Repeated observations require independent supervision before more guest operations. Do not repeat the failed action.' }
+    if (autonomous(owner) && vm.state(owner)?.phase === 'stalled') return { code: 1, text: supervisor.enabled ? 'Repeated observations require independent supervision before more guest operations. Do not repeat the failed action.' : 'Execution is paused because repeated actions produced no progress. Report the unfinished work and wait for a new human message.' }
+    if (autonomous(owner) && supervisor.enabled && vm.state(owner)?.phase === 'error') return { code: 1, text: 'Task verification failed. Do not perform further guest operations or claim completion.' }
     let result
     try { result = await vm.execute(owner, operation, input, signal) }
     catch (error) {
       signal.throwIfAborted()
       result = { code: 1, text: error instanceof Error ? error.message : String(error) }
     }
-    if (config.autonomous) {
+    if (autonomous(owner)) {
       const state = vm.state(owner) ?? initialState()
       const next = observedProgress(
-        { ...state, continuations: 0 }, vm.signature(operation, input, result), config.repeatWindow, config.repeatThreshold,
+        { ...state, phase: 'running', continuations: 0 }, vm.signature(operation, input, result), config.repeatWindow, config.repeatThreshold,
       )
-      vm.checkpoint(owner, next)
-      if (next.phase === 'stalled') owner.inject(notice(next.detail + ' Explain the unfinished work and wait for new instructions.'))
+      vm.checkpoint(owner, next.phase === 'stalled' && supervisor.enabled
+        ? { ...next, phase: 'running', detail: 'Repeated observations require independent supervision before continuation.' } : next)
+      if (next.phase === 'stalled') {
+        if (supervisor.enabled) reviews.set(owner, { trigger: 'repeated-observations', claim: '' })
+        else owner.inject(notice(next.detail + ' Explain the unfinished work and wait for new instructions.'))
+      }
     }
     if (result.image !== undefined) {
       const route = owner.model.current()
@@ -90,15 +189,37 @@ export function apply(ctx: Context, config: Config): void {
   }))
   ctx.tools.register(defineTool({
     name: 'vm_computer', environment: 'independent',
-    description: 'See and operate the selected VM. screenshot returns the current foreground desktop; input sends real mouse/keyboard events. browser controls guest Chromium through structured page elements; desktop provides accessibility controls for graphical applications. Screenshots are automatically sent to image-capable models. Use the observed state from a screenshot to reject stale clicks. All operations affect the VM.',
+    description: 'See and operate the selected VM. operation picks the surface: screenshot captures the foreground desktop, input sends real mouse and keyboard events, browser drives guest Chromium through structured page elements, and desktop drives graphical applications through accessibility controls. Read the returned structure before interacting, and reuse the observed frame from a screenshot so a stale click is rejected. Every operation affects the VM.',
     parameters: {
-      operation: { type: 'string', enum: ['screenshot', 'input', 'browser', 'desktop'], required: true },
-      input: { type: 'string', required: true, description: 'JSON object. screenshot: {}. input: {action:"click",x,y,observed}, {action:"type",text}, {action:"keys",keys:"ctrl+l"}, {action:"scroll",direction:"down",ticks:3}, {action:"drag",fromX,fromY,toX,toY}. browser: {op:"open",url}, {op:"inspect"}, {op:"click",role:"button",name:"Save",index:0}, {op:"fill",role:"textbox",name:"Search",text}, {op:"press",role:"textbox",name:"Search",key:"Enter"}, {op:"find",query}, {op:"scroll",direction:"down",pages:1}. desktop: {op:"apps"}, {op:"inspect"}, {op:"launch",app:"application.desktop"}, {op:"click",window:"current title",role:"push button",name:"Save",index:0}, or {op:"fill",window,role,name,text}. Read the returned structure before interacting.' },
+      operation: { type: 'string', required: true, enum: ['screenshot', 'input', 'browser', 'desktop'], description: 'Surface to operate.' },
+      op: { type: 'string', description: 'browser: open, inspect, click, fill, press, find, scroll or capture. desktop: apps, inspect, launch, click or fill.' },
+      action: { type: 'string', description: 'For operation=input: click, type, keys, scroll or drag.' },
+      url: { type: 'string', description: 'For browser open.' },
+      role: { type: 'string', description: 'browser and desktop: accessible role of the target element, such as button, textbox or link.' },
+      name: { type: 'string', description: 'browser and desktop: accessible name of the target element.' },
+      index: { type: 'integer', description: 'browser and desktop: 1-based pick when several elements share the same name.' },
+      text: { type: 'string', description: 'For browser or desktop fill, and for input type.' },
+      key: { type: 'string', description: 'For browser press, such as Enter.' },
+      keys: { type: 'string', description: 'For input keys, such as ctrl+l.' },
+      query: { type: 'string', description: 'For browser find.' },
+      direction: { type: 'string', description: 'For scrolling: down, up, left or right.' },
+      pages: { type: 'integer', description: 'For browser scroll.' },
+      ticks: { type: 'integer', description: 'For input scroll.' },
+      x: { type: 'integer', description: 'For input click or drag: pointer column.' },
+      y: { type: 'integer', description: 'For input click or drag: pointer row.' },
+      fromX: { type: 'integer', description: 'For input drag: start column.' },
+      fromY: { type: 'integer', description: 'For input drag: start row.' },
+      toX: { type: 'integer', description: 'For input drag: end column.' },
+      toY: { type: 'integer', description: 'For input drag: end row.' },
+      observed: { type: 'string', description: 'For input click: the frame reported by the screenshot this click was decided from.' },
+      window: { type: 'string', description: 'For desktop: title of the target window.' },
+      app: { type: 'string', description: 'For desktop launch: application identifier from desktop apps.' },
     }, output,
     execute(args, exec) {
-      const parsed: unknown = JSON.parse(args.input)
-      if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) throw new ToolArgsError(['input must be a JSON object'])
-      return run(exec.agent, args.operation, parsed as Record<string, unknown>, exec.signal)
+      const { operation, ...rest } = args as Record<string, unknown> & { operation: string }
+      const input: Record<string, unknown> = {}
+      for (const [key, value] of Object.entries(rest)) if (value !== undefined) input[key] = value
+      return run(exec.agent, operation, input, exec.signal)
     },
   }))
   ctx.tools.register(defineTool({
@@ -114,26 +235,76 @@ export function apply(ctx: Context, config: Config): void {
     description: 'Checkpoint task progress, finish a verified task, or wait for human account login. In autonomous mode keep executing until the requested outcome is verified, then call complete with the result and verification. Use progress after meaningful milestones. wait_login opens a human assistance prompt and waits for the user to confirm login; do not ask the user to perform ordinary technical work.',
     parameters: { action: { type: 'string', enum: ['progress', 'complete', 'wait_login'], required: true }, summary: { type: 'string', required: true, description: 'Progress, verified outcome, or which account/site needs login.' } }, output,
     async execute(args, exec) {
-      const agent = requireAgent(exec.agent), state = vm.state(agent) ?? initialState()
+      const agent = requireAgent(exec.agent)
+      if (supervisor.enabled && autonomous(agent)) goals.sync(agent)
+      const state = vm.state(agent) ?? initialState()
+      if (autonomous(agent) && supervisor.enabled && state.phase === 'completed') return { code: 0, text: state.detail }
+      if (autonomous(agent) && reviews.get(agent)?.trigger === 'repeated-observations') return { code: 1, text: 'A review of repeated observations is pending. Do not claim completion.' }
       if (state.phase === 'stalled') return { code: 1, text: 'Execution is paused. Wait for a new human message before resuming this task.' }
+      if (autonomous(agent) && supervisor.enabled && state.phase === 'error') return { code: 1, text: 'Task verification failed. Do not claim completion.' }
       if (args.action === 'wait_login') {
-        vm.checkpoint(agent, { ...state, phase: 'waiting', detail: args.summary })
-        await ctx.userQuestions.ask({ agent, signal: exec.signal, questions: [{ id: 'login', question: args.summary, options: [{ label: '已完成登录，继续', description: 'Continue after logging in inside the virtual machine.' }] }] })
-        exec.signal.throwIfAborted()
-        vm.checkpoint(agent, { ...state, phase: 'running', detail: args.summary })
+        if (autonomous(agent) && supervisor.enabled) {
+          reviews.set(agent, { trigger: 'account-assistance', claim: args.summary })
+          return { code: 0, text: 'Account assistance requested. The supervisor will check whether human login is necessary.' }
+        }
+        await waitLogin(agent, args.summary, exec.signal)
         return { code: 0, text: 'The user finished assistance. Inspect the current guest state and continue the task.' }
+      }
+      if (args.action === 'complete' && autonomous(agent) && supervisor.enabled) {
+        if (state.phase === 'completed') return { code: 0, text: state.detail }
+        reviews.set(agent, { trigger: 'completion', claim: args.summary })
+        return { code: 0, text: 'Completion requested. The supervisor will verify the task against actual guest results before accepting it.' }
       }
       vm.checkpoint(agent, { ...state, phase: args.action === 'complete' ? 'completed' : 'running', detail: args.summary })
       return { code: 0, text: args.summary }
     },
   }))
   const outputRetries = new WeakMap<Agent, number>()
-  ctx.on('agent/pre-step', async ({ agent, messages }, next) => {
+  ctx.on('agent/pre-step', async ({ agent, messages, signal, step }, next) => {
     vm.bound(agent)
-    if (messages.some(message => message.source.kind === 'user')) {
-      outputRetries.delete(agent)
-      if (config.autonomous) vm.checkpoint(agent, initialState())
+    const changed = applyMode(agent)
+    const humanTurn = messages.some(message => message.source.kind === 'user')
+    if (autonomous(agent) && supervisor.enabled && (step === 1 || humanTurn || changed === 'autonomous')) {
+      try {
+        await supervisor.requireConfiguredRoute(signal)
+      } catch (error: unknown) {
+        if (error instanceof LlmError && error.code === 'VM_SUPERVISOR_CONFIG' && !signal.aborted) {
+          const current = ctx.goals.get(agent)
+          if (current?.phase === 'active' && current.activation === 'armed' && messages.some(({ source }) =>
+            source.kind === 'goal' && source.round > 0 && source.goalId === current.id && source.revision === current.revision)) {
+            ctx.goals.block(agent, current, { code: 'vm-supervisor-config', message: error.message })
+          }
+        }
+        throw error
+      }
     }
+    if (humanTurn) {
+      outputRetries.delete(agent)
+      reviews.delete(agent)
+      yieldRound.delete(agent)
+      if (autonomous(agent)) vm.checkpoint(agent, initialState())
+      return await next()
+    }
+    if (!autonomous(agent) || !supervisor.enabled) { reviews.delete(agent); return await next() }
+    goals.sync(agent)
+    if (vm.state(agent)?.phase === 'running') goals.ensure(agent)
+    const state = vm.state(agent)
+    if (state?.phase === 'error') throw LlmError.fromFailure({ code: 'VM_SUPERVISION_FAILED', message: state.detail })
+    if (state?.phase === 'stopped') return { kind: 'reject' }
+    if (state?.phase === 'stalled' && !reviews.has(agent)) return { kind: 'reject' }
+    const pending = reviews.get(agent) ?? (state !== null && state.noProgress >= config.repeatThreshold
+      ? { trigger: 'repeated-observations' as const, claim: '' } : undefined)
+    const periodic = state?.phase === 'running' && await supervisor.due(agent)
+    if (pending === undefined && !periodic) return await next()
+    reviews.delete(agent)
+    const text = await review(agent, pending?.trigger ?? 'checkpoint', signal, pending?.claim)
+    if (vm.state(agent)?.phase === 'stalled') return { kind: 'reject' }
+    const decision = await next()
+    return decision.kind === 'reject' ? decision : { ...decision, messages: [...decision.messages, notice(text, 'Task supervision')] }
+  })
+  ctx.on('agent/request', async ({ agent, signal }, next) => {
+    signal.throwIfAborted()
+    if (supervisor.enabled && autonomous(agent)) goals.sync(agent)
     return await next()
   })
   const truncated = new WeakMap<Agent, boolean>()
@@ -141,8 +312,9 @@ export function apply(ctx: Context, config: Config): void {
     if (frame.type === 'start') truncated.delete(agent)
     if (frame.type === 'chunk' && frame.chunk.type === 'finish') truncated.set(agent, frame.chunk.reason.kind === 'max-tokens')
   })
-  ctx.on('agent/turn-stopping', ({ agent, signal }) => {
+  ctx.on('agent/turn-stopping', async ({ agent, signal }) => {
     signal.throwIfAborted()
+    applyMode(agent)
     if (!truncated.get(agent)) return
     const attempt = outputRetries.get(agent) ?? 0
     if (attempt < config.outputRetryLimit) {
@@ -151,16 +323,30 @@ export function apply(ctx: Context, config: Config): void {
       agent.followup(notice('The previous response was cut off by the token limit. Continue the unfinished response or task from the logged partial output without repeating it. Do not repeat completed actions; inspect the guest if an action outcome is uncertain. A truncated tool call was not executed; issue a complete tool call if still needed.', 'Continue incomplete response'))
       return
     }
-    if (!config.autonomous) return
+    if (!autonomous(agent)) return
+    if (supervisor.enabled) {
+      const text = await review(agent, 'response-ended', signal, 'The executor repeatedly exhausted its output limit.')
+      if (autonomous(agent) && vm.state(agent)?.phase !== 'stalled') agent.followup(notice(text, 'Task supervision'))
+      else agent.session.append('user/message', notice(text, 'Task supervision'), { surfaceOp: 'append' })
+      return
+    }
     const state = vm.state(agent) ?? initialState()
     vm.checkpoint(agent, { ...state, phase: 'stalled', detail: 'The model repeatedly exhausted its output or context capacity after automatic continuation. Check the model context and output settings, then send a follow-up to resume.' })
   })
-  if (!config.autonomous) return
-  ctx.on('agent/turn-stopping', ({ agent, signal }) => {
+  ctx.on('agent/turn-stopping', async ({ agent, signal }) => {
     signal.throwIfAborted()
-    if (truncated.get(agent)) return
+    if (truncated.get(agent) || !autonomous(agent)) return
     const state = vm.state(agent) ?? initialState()
     if (state.phase !== 'running') return
+    if (yieldRound.delete(agent)) return
+    if (supervisor.enabled) {
+      const text = await review(agent, 'response-ended', signal)
+      if (autonomous(agent) && vm.state(agent)?.phase === 'completed') agent.inject(notice(text, 'Task supervision'))
+      else if (vm.state(agent)?.phase === 'stalled') agent.inject(notice(text, 'Task supervision'))
+      else agent.session.append('user/message', notice(text, 'Task supervision'), { surfaceOp: 'append' })
+      yieldRound.delete(agent)
+      return
+    }
     const continuations = state.continuations + 1
     if (continuations >= config.finalThreshold) {
       vm.checkpoint(agent, { ...state, phase: 'stalled', continuations, detail: 'The model repeatedly ended without executing or completing the task. Send a follow-up or change models to continue.' })
@@ -171,9 +357,29 @@ export function apply(ctx: Context, config: Config): void {
     agent.inject(notice('This autonomous task is still active. Continue inspecting and executing toward the original request. A progress reply does not complete the task. Call vm_task complete only after verifying completion; call wait_login only for human account assistance.'))
   })
   const retries = new WeakMap<Agent, number>()
+  ctx.on('goal/changed', ({ agent, change }) => {
+    if (change.operation !== 'resume' || !autonomous(agent)) return
+    const state = vm.state(agent)
+    if (state === null || !['error', 'stalled', 'stopped'].includes(state.phase)) return
+    reviews.delete(agent)
+    yieldRound.delete(agent)
+    outputRetries.delete(agent)
+    retries.delete(agent)
+    vm.checkpoint(agent, { ...initialState(), detail: state.detail })
+  })
   const disposedTurns = new WeakSet<object>()
   ctx.on('session/event', (session, event) => {
+    if (supervisor.enabled && event.type === 'veyrun/execution-mode' && event.data.mode === 'standard' && event.data.pending === null) {
+      const owner = ctx.agents.get(session.id)
+      if (owner !== undefined) {
+        ctx.goals.disarm(owner)
+        const state = vm.state(owner)
+        if (owner.status === 'idle' && state?.phase === 'running') vm.checkpoint(owner, { ...state, phase: 'stopped' })
+      }
+    }
     if (event.type !== 'turn/end') return
+    const agent = ctx.get('agents')?.get(session.id)
+    if (agent !== undefined && event.data.reason.kind === 'aborted' && event.data.reason.reason.kind !== 'disposed') ctx.goals.disarm(agent)
     if (event.data.reason.kind === 'aborted' && event.data.reason.reason.kind === 'disposed') disposedTurns.add(session)
     else disposedTurns.delete(session)
   })
@@ -181,6 +387,7 @@ export function apply(ctx: Context, config: Config): void {
     const downstream = await next()
     if (downstream !== undefined) return downstream
     const { agent, failure, signal } = payload
+    if (!autonomous(agent)) return undefined
     const retryable = failure.status === 429
       || (failure.status !== undefined && failure.status >= 500)
       || /TIMEOUT|NETWORK|CONNECTION|ECONN|FETCH|STREAM/u.test(failure.code)
@@ -201,16 +408,41 @@ export function apply(ctx: Context, config: Config): void {
   })
   ctx.on('agent/pre-step', async ({ agent }, next) => { retries.delete(agent); return await next() })
   ctx.on('agent/created', ({ agent, source }) => {
+    applyMode(agent)
     const state = vm.state(agent)
+    if (!autonomous(agent)) return undefined
     if (source !== 'resume' || (state?.phase !== 'running' && state?.phase !== 'waiting')) return undefined
+    if (supervisor.enabled) {
+      const timer = setTimeout(() => {
+        if (ctx.agents.get(agent.id) !== agent || !autonomous(agent)
+          || (vm.state(agent)?.phase !== 'running' && vm.state(agent)?.phase !== 'waiting')) return
+        try { goals.ensure(agent) } catch (error) {
+          vm.checkpoint(agent, { ...state, phase: 'error', detail: error instanceof Error ? error.message : String(error) })
+          ctx.logger.error('Could not restore the autonomous goal.', error)
+        }
+      }, 0)
+      ctx.effect(() => () => { clearTimeout(timer) }, 'veyrun: resume interrupted goal')
+      return undefined
+    }
     const timer = setTimeout(() => { vm.checkpoint(agent, { ...state, phase: 'running' }); agent.followup(notice(`Resume the interrupted autonomous task from its logged history and saved checkpoint. Last checkpoint: ${state.detail}. ${state.phase === 'waiting' ? 'Account assistance was pending. Inspect the guest; use wait_login again if still needed.' : 'Inspect the guest before continuing; never repeat an operation whose outcome is unknown.'}`)) }, 0)
     ctx.effect(() => () => { clearTimeout(timer) }, 'veyrun: resume interrupted task')
     return undefined
   })
+  ctx.on('agent/error', ({ agent, error }) => {
+    if (!supervisor.enabled || !autonomous(agent)) return
+    const state = vm.state(agent) ?? initialState()
+    vm.checkpoint(agent, { ...state, phase: 'error', detail: error instanceof Error ? error.message : String(error) })
+  })
   ctx.on('agent/status', ({ agent, status }) => {
     if (status !== 'idle') return
+    applyMode(agent)
     const state = vm.state(agent)
     if (disposedTurns.has(agent.session)) return
-    if (state?.phase === 'running' || state?.phase === 'waiting') vm.checkpoint(agent, { ...state, phase: 'stopped' })
+    const goal = ctx.goals.get(agent)
+    if (supervisor.enabled && autonomous(agent) && goal?.phase === 'active' && goal.activation === 'armed' && state?.phase === 'running') return
+    if (state?.phase === 'running' || state?.phase === 'waiting') {
+      goals.pause(agent)
+      vm.checkpoint(agent, { ...state, phase: 'stopped' })
+    }
   })
 }

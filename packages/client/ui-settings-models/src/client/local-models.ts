@@ -57,12 +57,19 @@ export class LocalModelsPage {
       const prepared = await this.ctx.remote.localModels.prepare(server.baseURL, model.id)
       if (!prepared.ok) return prepared.error.message
       model = { ...prepared.value, name: displayName.trim() || localModelName(model.name) }
+      const reasoning = model.thinking?.enabled ? 'high' : 'off'
       const result = await this.operations.writeSettings('llm-pi-ai', [{ op: 'set', path: ['providers', server.provider], value: {
         displayName: server.name, api: 'openai-completions', baseURL: server.baseURL,
         defaultContextWindow: model.contextWindow, defaultMaxTokens: model.maxTokens, defaultInput: model.input,
+        ...model.thinking === undefined ? {} : {
+          reasoning,
+          compat: { supportsReasoningEffort: true },
+        },
         // pi-ai requires an authorization header even for keyless local inference servers.
         headers: { Authorization: 'Bearer local' },
-        models: [{ id: model.id, name: model.name, contextWindow: model.contextWindow, maxTokens: model.maxTokens, input: model.input }],
+        models: [{ id: model.id, name: model.name, contextWindow: model.contextWindow, maxTokens: model.maxTokens, input: model.input,
+          ...model.thinking === undefined ? {} : { reasoningEfforts: { off: 'none', high: 'high' } },
+        }],
       } }], undefined)
       return result.kind === 'written' ? undefined : result.message
     } catch (error) { return error instanceof Error ? error.message : String(error) }

@@ -11,7 +11,7 @@ const config: DiscoveryConfig = {
   endpoints: [{ name: 'Ollama', baseURL: 'http://127.0.0.1:11434/v1', kind: 'ollama' },
     { name: 'LM Studio', baseURL: 'http://127.0.0.1:1234/v1', kind: 'openai' }],
   probeTimeoutMs: 1000, cacheMs: 60_000, maxResponseBytes: 4000, maxModels: 64,
-  defaultContextWindow: 4096, defaultMaxTokens: 2048,
+  defaultContextWindow: 4096, defaultMaxTokens: 2048, ollamaThinking: false,
 }
 const instances: LocalModelDiscovery[] = []
 afterEach(() => { for (const instance of instances.splice(0)) instance.dispose(); vi.restoreAllMocks() })
@@ -133,4 +133,22 @@ it('prepares other local services without creating or modifying their models', a
   const model = await discover(request).prepare('http://localhost:1234/v1', 'model-a')
   expect(model).toMatchObject({ id: 'model-a', contextWindow: 8192, maxTokens: 2048 })
   expect(request).toHaveBeenCalledOnce()
+})
+
+it.each([false, true])('detects an Ollama thinking toggle and uses configured default %s', async (enabled) => {
+  const request: typeof fetch = async url => requestURL(url).endsWith('/api/tags')
+    ? Response.json({ models: [{ name: 'toggle:4b' }] })
+    : Response.json({ capabilities: ['completion', 'thinking'], template: '{% if enable_thinking %}<think>{% endif %}' })
+  const [server] = await discover(request, { ollamaThinking: enabled }).scan('', false)
+  expect(server?.models[0]?.thinking).toEqual({ enabled })
+})
+
+it('does not infer a thinking toggle from capability alone or from a non-Ollama listing', async () => {
+  const request: typeof fetch = async (url) => {
+    if (requestURL(url).endsWith('/api/tags')) return Response.json({ models: [{ name: 'levels:4b' }] })
+    if (requestURL(url).endsWith('/api/show')) return Response.json({ capabilities: ['thinking'], template: 'named reasoning levels only' })
+    return Response.json({ data: [{ id: 'custom', thinking: true }] })
+  }
+  const servers = await discover(request).scan('', false)
+  expect(servers.flatMap(server => server.models).every(model => model.thinking === undefined)).toBe(true)
 })

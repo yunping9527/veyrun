@@ -19,6 +19,11 @@ CUA provider 通过 `ctx.cuaAccess` 提供系统权限状态、用户主动申�
 
 调用[共享对象 API](../../packages/experimental/cua/README.zh.md) 时，通过 `connectCua` 连接，选择应用后用 `app.getWindows()` 和 `app.getWindow(windowId)` 选择要截图或进行鼠标操作的窗口。辅助功能操作使用该应用句柄最近一次读取的树中的元素 ID。提供方通过 `getCapabilities()` 声明键盘输入支持的范围，以及是否支持应用级辅助功能。
 
+<a id="managed-virtual-machines"></a>
+## 托管虚拟机
+
+[VMDSH 虚拟机](../../packages/computer-use/veyrun-vm/README.zh.md)提供客户系统 root 工具和可切换的执行策略。`SupervisionDecision` 将独立复核分类为完成、继续、账号协助或受阻，证据引用所提供的客户系统结果序号。`SupervisionEvent` 在执行模型对话之外记录准确请求、有效判断或失败。[包文档](../../packages/computer-use/veyrun-vm/README.zh.md#understand-the-implementation)负责模型通道、恢复和完成语义。
+
 ## 向其他 harness 提供 Computer Use
 
 [Computer Use MCP 服务器](../../packages/experimental/cua-mcp/README.zh.md)是随安装提供的可选组合包，独立组成 `cua-mcp` profile；只选它的 profile manifest 就是全部设置。`dsh --profile cua-mcp` 向一个 MCP 客户端（如 Codex 或 Claude Code）提供 `cua_get_api_reference`、`cua_run_code` 和 `cua_reset`；每个连接拥有一个 Agent，其程序保留应用与窗口对象，授权可无人值守放行或作为 elicitation 转发给客户端。该 profile 不运行模型回合，其 Session 中不记录根工具调用。
@@ -208,6 +213,26 @@ Host owns the VM pool; clients receive no host execution primitives.
  */
 @Remote list(): VMView[]
 
+/** Change one VM conversation's execution policy without replacing its history or Agent.
+ * @param sessionId - existing conversation.
+ * @param mode - standard or autonomous execution.
+ * @returns effective policy and any queued change.
+ */
+@Remote async setExecutionMode(sessionId: SessionId, mode: VMExecutionMode): Promise<VMExecutionState>
+
+/** Read the effective continuation policy.
+ * @param agent - owner.
+ * @param fallback - original preset policy.
+ * @returns whether autonomous scheduling is enabled.
+ */
+autonomous(agent: Agent, fallback: boolean): boolean
+
+/** Apply a queued policy after the current operation settles.
+ * @param agent - owner at a request or turn boundary.
+ * @returns the changed mode, or null.
+ */
+applyExecutionMode(agent: Agent): VMExecutionMode | null
+
 /** Start one VM or adopt its existing QEMU process.
  * @param id - VM id.
  * @returns updated VMs.
@@ -258,6 +283,13 @@ Host owns the VM pool; clients receive no host execution primitives.
  * @returns bytes and empty directories.
  */
 @Remote download(id: string, target: string, signal: AbortSignal): Promise<VMTransfer>
+
+/** Connect the operator to the guest's live VNC display, independently of queued Agent commands.
+ * @param id - configured VM identity; the client cannot choose a socket or host address.
+ * @param signal - attachment lifetime; disconnecting closes the VNC connection.
+ * @returns base64 RFB chunks, with keyboard and pointer chunks on the uplink.
+ */
+@Remote({ mode: 'stream' }) desktop(id: string, signal: AbortSignal): RemoteStream<string, string>
 
 /** Capture the foreground desktop.
  * @param id - VM id.
@@ -315,7 +347,7 @@ checkpoint(agent: Agent, state: AutonomyState): void
 signature(operation: string, input: Record<string, unknown>, result: VMResult): string
 ```
 
-Types: [Agent](core.zh.md) · [SessionId](core.zh.md)
+Types: [Agent](core.zh.md) · [RemoteStream](typert.zh.md) · [SessionId](core.zh.md)
 
 Source: [`packages/computer-use/veyrun-vm/src/index.ts`](../../packages/computer-use/veyrun-vm/src/index.ts)
 <!-- END GENERATED cordis-surface -->

@@ -25,6 +25,7 @@ export const Config: z<Config> = z.object({
   defaultContextWindow: z.number().step(1).min(1).default(4096),
   defaultMaxTokens: z.number().step(1).min(1).default(2048),
   ollamaContextWindow: z.number().step(1).min(4096).max(262144).default(16384),
+  ollamaThinking: z.boolean().default(false),
 })
 
 declare module '@deepseek-ai/cordis' { interface Context { localModels: LocalModelsService } }

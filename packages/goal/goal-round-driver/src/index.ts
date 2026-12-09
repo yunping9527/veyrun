@@ -179,7 +179,7 @@ export function apply(ctx: Context): void {
       await Promise.race([subagents.waitForTreeWork(agent), unloading.promise])
       if (!readyAfterCheckpoint(state)) return
     }
-    if (goal.roundsStarted >= goal.maxGoalRounds) {
+    if (goal.maxGoalRounds !== null && goal.roundsStarted >= goal.maxGoalRounds) {
       ctx.goals.block(agent, goalRef(goal), {
         code: 'round-limit',
         message: `Goal reached its configured limit of ${goal.maxGoalRounds} rounds.`,

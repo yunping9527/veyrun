@@ -64,6 +64,51 @@ CONF
 cat >/etc/chromium/policies/managed/local-robot.json <<'CONF'
 {"ProxyMode":"fixed_servers","ProxyServer":"http://10.0.2.100:3128","ProxyBypassList":"localhost;127.0.0.1"}
 CONF
+# Restricted user-mode networking: HTTP(S) egress works only through the host
+# proxy. Export it for every login shell so guest commands reach the network
+# instead of diagnosing unreachable gateways and external DNS.
+cat >/etc/profile.d/91-veyrun-proxy.sh <<'PROXY'
+export http_proxy=http://10.0.2.100:3128
+export https_proxy=$http_proxy
+export HTTP_PROXY=$http_proxy
+export HTTPS_PROXY=$http_proxy
+export no_proxy=localhost,127.0.0.1
+export NO_PROXY=$no_proxy
+PROXY
+chmod 0644 /etc/profile.d/91-veyrun-proxy.sh
+
+# Keep direct guest networking off the host and its private ranges. The rules
+# scope to eth0, so in-guest bridges and loopback keep working; with restricted
+# networking QEMU never routes these destinations, so the guard is inert there.
+cat >/usr/local/sbin/veyrun-egress-guard.sh <<'GUARD'
+#!/bin/bash
+set -eu
+IPT=/usr/sbin/iptables
+$IPT -N VEYRUN_EGRESS 2>/dev/null || true
+$IPT -F VEYRUN_EGRESS
+$IPT -A VEYRUN_EGRESS -o eth0 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+$IPT -A VEYRUN_EGRESS -o eth0 -d 10.0.2.100 -j ACCEPT
+$IPT -A VEYRUN_EGRESS -o eth0 -d 10.0.2.3 -j ACCEPT
+$IPT -A VEYRUN_EGRESS -o eth0 -d 10.0.2.0/24 -j DROP
+$IPT -A VEYRUN_EGRESS -o eth0 -d 10.0.0.0/8 -j DROP
+$IPT -A VEYRUN_EGRESS -o eth0 -d 172.16.0.0/12 -j DROP
+$IPT -A VEYRUN_EGRESS -o eth0 -d 192.168.0.0/16 -j DROP
+$IPT -A VEYRUN_EGRESS -o eth0 -d 169.254.0.0/16 -j DROP
+$IPT -C OUTPUT -j VEYRUN_EGRESS 2>/dev/null || $IPT -I OUTPUT 1 -j VEYRUN_EGRESS
+GUARD
+chmod 0755 /usr/local/sbin/veyrun-egress-guard.sh
+cat >/etc/systemd/system/veyrun-egress-guard.service <<'UNIT'
+[Unit]
+Description=Veyrun guest egress guard
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/veyrun-egress-guard.sh
+RemainAfterExit=yes
+[Install]
+WantedBy=multi-user.target
+UNIT
 /bin/sh "$source_dir/profile-install.sh"
 rm -f /home/veyrun/.config/autostart/veyrun-browser.desktop /home/veyrun/.config/autostart/veyrun-display.desktop
 install -m 0755 "$source_dir/bootstrap.sh" /usr/local/sbin/veyrun-kali-bootstrap

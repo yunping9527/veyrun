@@ -117,6 +117,7 @@
       "@deepseek-ai/dsh-experimental-client-ui-cot-translation": ["./packages/experimental/client-ui-cot-translation/src/index.ts"],
       "@deepseek-ai/dsh-action-cards": ["./packages/interaction/action-cards/src/index.ts"],
       "@deepseek-ai/dsh-veyrun-vm/types": ["./packages/computer-use/veyrun-vm/src/types.ts"],
+      "@deepseek-ai/dsh-veyrun-vm/recovery": ["./packages/computer-use/veyrun-vm/src/recovery.ts"],
       "@deepseek-ai/dsh-llm-local/types": ["./packages/llm/llm-local/src/types.ts"],
       "@deepseek-ai/dsh-llm-subscription/types": ["./packages/llm/llm-subscription/src/types.ts"],
       "@deepseek-ai/dsh-action-cards/types": ["./packages/interaction/action-cards/src/types.ts"],

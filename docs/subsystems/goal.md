@@ -50,8 +50,8 @@ interface GoalSnapshot extends GoalRef {
   readonly phase: GoalPhase
   /** Present exactly while `phase` is `blocked`. */
   readonly blockedReason?: GoalBlockReason
-  /** Total admitted goal-round cap. */
-  readonly maxGoalRounds: number
+  /** Total admitted goal-round cap; null explicitly removes the cap. */
+  readonly maxGoalRounds: number | null
 }
 ```
 
@@ -137,7 +137,7 @@ Creation separates caller omission from the deployment choice, which `create()` 
 /** Input whose omitted round cap is resolved by the service configuration. */
 interface CreateGoalRequest {
   readonly objective: string
-  readonly maxGoalRounds?: number
+  readonly maxGoalRounds?: number | null
 }
 ```
 
@@ -145,7 +145,7 @@ interface CreateGoalRequest {
 /** Fields changed by an edit; at least one must be present. */
 interface EditGoalRequest {
   readonly objective?: string
-  readonly maxGoalRounds?: number
+  readonly maxGoalRounds?: number | null
 }
 ```
 

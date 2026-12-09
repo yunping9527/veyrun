@@ -1,3 +1,5 @@
+import GoalService from '@deepseek-ai/dsh-goal'
+import * as GoalDriver from '@deepseek-ai/dsh-goal-round-driver'
 /** Autonomous task progress and real DSH loop regressions, without model keys. */
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
@@ -12,6 +14,7 @@ import AgentLoop from '@deepseek-ai/dsh-agent-loop'
 import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
 import { MockAdapter, maxTokensResponse, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import * as Tools from '../src/tools.ts'
+import { VMExecutionModes } from '../src/execution-mode.ts'
 import { initialState, observedProgress } from '../src/autonomy.ts'
 
 it('detects short action cycles with unchanged outcomes and retains bounded history', () => {
@@ -38,13 +41,19 @@ async function harness(autonomous: boolean, script: ConstructorParameters<typeof
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await mountAgentLoopTestDependencies(ctx)
+  await ctx.plugin(GoalService)
+  await ctx.plugin(GoalDriver)
   await ctx.plugin(AgentLoop, { agents: [] })
   await ctx.plugin(UserQuestions)
+  const modes = new VMExecutionModes(ctx)
+  await modes.initialize()
   const states = new Map<string, AutonomyState>()
   const execute = vi.fn(async (_agent: Parameters<VMService['execute']>[0], _operation: string, _input: Record<string, unknown>, _signal: AbortSignal) => ({ code: 0, text: 'uid=0(root) guest-only' }))
   // This fixture supplies the service's public operations without a QEMU process.
   ctx.provide('veyrunVM', {
     bound: () => 'fixture-kali', execute,
+    autonomous: (agent, fallback) => modes.autonomous(agent, fallback),
+    applyExecutionMode: agent => modes.apply(agent),
     state: agent => states.get(agent.session.id) ?? null,
     checkpoint: (agent, state) => { states.set(agent.session.id, state) },
     signature: (op, args, result) => JSON.stringify([op, args, result]),
@@ -52,18 +61,99 @@ async function harness(autonomous: boolean, script: ConstructorParameters<typeof
   ctx.provide('attachments', { saveImage: vi.fn() } as Partial<AttachmentStore> as AttachmentStore)
   await ctx.plugin(Tools, Tools.Config({
     autonomous, outputRetryLimit, repeatWindow: 12, repeatThreshold: 3, finalThreshold: 3, retryLimit: 2, retryDelayMs: 1,
-  }))
+  } as Tools.Config))
   const adapter = new MockAdapter(script)
   ctx.llm.registerAdapter(['mock'], adapter)
   const agent = await ctx.agentLoop.create(brandString<SessionId>('vm-fixture'), { provider: 'mock', model: 'mock' })
+  agent.session.append('agent-preset/selected', { agentPreset: autonomous ? 'autonomous' : 'standard' })
   const start = () =>{  agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Complete this guest task.' }], source: { kind: 'user' } })) }
-  return { ctx, agent, adapter, execute, states, start }
+  return { ctx, agent, adapter, execute, states, modes, start }
 }
 
 it('standard mode returns and waits for the next human message', async () => {
   const { agent, adapter, start } = await harness(false, [textResponse('Done')])
   start(); await agent.whenIdle()
   expect(adapter.requests).toHaveLength(1)
+})
+
+it('switches an existing conversation while idle without starting work or losing history', async () => {
+  const { ctx, agent, adapter, modes, start } = await harness(false, [textResponse('First answer')])
+  start(); await agent.whenIdle()
+  const before = agent.session.snapshotEvents()
+  expect(modes.select(agent, 'autonomous')).toEqual({ mode: 'autonomous', pending: null })
+  expect(modes.autonomous(agent, false)).toBe(true)
+  expect(adapter.requests).toHaveLength(1)
+  expect(agent.session.snapshotEvents().slice(0, before.length)).toEqual(before)
+  expect(ctx.sessionProjections.snapshot(agent.session).values.vmExecutionMode).toEqual({ mode: 'autonomous', pending: null })
+  expect(modes.select(agent, 'standard')).toEqual({ mode: 'standard', pending: null })
+  expect(modes.autonomous(agent, true)).toBe(false)
+})
+
+it('finishes the in-flight guest tool before applying standard mode and disables automatic continuation', async () => {
+  const { ctx, agent, adapter, execute, modes, start } = await harness(true, [
+    toolCallResponse('shell', 'vm_shell', { command: 'long-running-install' }),
+    textResponse('Current operation finished; waiting for your next message.'),
+  ])
+  const entered = Promise.withResolvers<undefined>()
+  const release = Promise.withResolvers<undefined>()
+  onTestFinished(() => { release.resolve(undefined) })
+  execute.mockImplementationOnce(async (_agent, _operation, _input, signal) => {
+    entered.resolve(undefined)
+    await release.promise
+    expect(signal.aborted).toBe(false)
+    return { code: 0, text: 'Installation completed once' }
+  })
+  start(); await entered.promise
+  expect(modes.select(agent, 'standard')).toEqual({ mode: 'autonomous', pending: 'standard' })
+  expect(modes.autonomous(agent, false)).toBe(true)
+  expect(ctx.sessionProjections.snapshot(agent.session).values.vmExecutionMode?.pending).toBe('standard')
+  release.resolve(undefined); await agent.whenIdle()
+  expect(execute).toHaveBeenCalledOnce()
+  expect(adapter.requests).toHaveLength(2)
+  expect(modes.autonomous(agent, true)).toBe(false)
+  const events = agent.session.snapshotEvents()
+  const result = events.find(event => event.type === 'tool/result')
+  const applied = events.find(event => event.type === 'veyrun/execution-mode' && event.data.mode === 'standard')
+  expect(applied?.seq).toBeGreaterThan(result?.seq ?? -1)
+  expect(JSON.stringify(adapter.requests[1]?.messages)).toContain('Standard mode is active.')
+})
+
+it('enables autonomous continuation at the end of the current standard response', async () => {
+  const { agent, adapter, modes, start } = await harness(false, [
+    () => { enable(); return textResponse('I will inspect the guest next.') },
+    toolCallResponse('complete', 'vm_task', { action: 'complete', summary: 'Verified the requested outcome.' }),
+    textResponse('Completed.'),
+  ])
+  const enable = () => { expect(modes.select(agent, 'autonomous')).toEqual({ mode: 'standard', pending: 'autonomous' }) }
+  start(); await agent.whenIdle()
+  expect(adapter.requests).toHaveLength(3)
+  expect(modes.autonomous(agent, false)).toBe(true)
+  expect(JSON.stringify(adapter.requests[1]?.messages)).toContain('Autonomous mode is active.')
+  expect(agent.session.snapshotEvents().filter(event => event.type === 'veyrun/execution-mode').map(event => event.data)).toMatchInlineSnapshot(`
+    [
+      {
+        "mode": "standard",
+        "pending": "autonomous",
+      },
+      {
+        "mode": "autonomous",
+        "pending": null,
+      },
+    ]
+  `)
+})
+
+it('lets a second selection cancel a pending change and recovers the last committed policy', async () => {
+  const { ctx, agent, modes, start } = await harness(false, [() => { toggle(); return textResponse('Done') }])
+  const toggle = () => {
+    modes.select(agent, 'autonomous')
+    expect(modes.select(agent, 'standard')).toEqual({ mode: 'standard', pending: null })
+  }
+  start(); await agent.whenIdle()
+  const checkpoint = ctx.sessionProjections.checkpoint(agent.session)
+  const restored = ctx.sessionProjections.viewCheckpoint(checkpoint, ['vmExecutionMode'])
+  expect(restored.vmExecutionMode).toEqual({ mode: 'standard', pending: null })
+  expect(modes.autonomous(agent, true)).toBe(false)
 })
 
 it('autonomous mode persists continuation above a progress answer and finishes explicitly', async () => {

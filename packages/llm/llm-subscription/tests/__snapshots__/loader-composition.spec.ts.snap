@@ -1,0 +1,50 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`compacts on a local-to-subscription switch and continues across Cursor, Codex and local routes 1`] = `
+{
+  "answers": [
+    "Subscription executor answered.",
+    "Subscription executor answered.",
+  ],
+  "routes": [
+    {
+      "maxTokens": 1024,
+      "model": "qwen",
+      "provider": "local",
+    },
+    {
+      "model": "auto",
+      "provider": "subscription-cursor",
+    },
+    {
+      "model": "auto",
+      "provider": "subscription-codex",
+    },
+    {
+      "maxTokens": 1024,
+      "model": "qwen",
+      "provider": "local",
+    },
+  ],
+  "summaries": [
+    {
+      "model": "auto",
+      "provider": "subscription-cursor",
+    },
+  ],
+}
+`;
+
+exports[`routes a checkpoint through the Loader-mounted subscription and removes its routes on disposal 1`] = `
+{
+  "blocks": [
+    {
+      "text": "Goal: install a guest application. Download complete. Next: verify installation.",
+      "type": "text",
+    },
+  ],
+  "finish": {
+    "kind": "stop",
+  },
+}
+`;

@@ -45,6 +45,8 @@ goal 适合一个需要跨自动 Goal Round 持续的长期完成目标——例
 |---|---|---|
 | `defaultMaxGoalRounds` | `256` | 当 create 请求省略上限时应用的 Round 上限 |
 
+创建请求显式传入 `maxGoalRounds: null` 可取消轮次上限；省略时仍使用配置默认值。
+
 `defaultMaxGoalRounds` 必须是正的安全整数；指定了自身上限的 create 请求会覆盖它。生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-goal)是每个受支持字段的穷尽式真源。
 
 ### 会话投影

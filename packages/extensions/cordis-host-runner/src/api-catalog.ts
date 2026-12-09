@@ -5908,6 +5908,24 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         returns: 'redacted guest state.',
       },
       {
+        signature: '@Remote async setExecutionMode(sessionId: SessionId, mode: VMExecutionMode): Promise<VMExecutionState>',
+        description: 'Change one VM conversation\'s execution policy without replacing its history or Agent.',
+        parameters: [{ name: 'sessionId', description: 'existing conversation.' }, { name: 'mode', description: 'standard or autonomous execution.' }],
+        returns: 'effective policy and any queued change.',
+      },
+      {
+        signature: 'autonomous(agent: Agent, fallback: boolean): boolean',
+        description: 'Read the effective continuation policy.',
+        parameters: [{ name: 'agent', description: 'owner.' }, { name: 'fallback', description: 'original preset policy.' }],
+        returns: 'whether autonomous scheduling is enabled.',
+      },
+      {
+        signature: 'applyExecutionMode(agent: Agent): VMExecutionMode | null',
+        description: 'Apply a queued policy after the current operation settles.',
+        parameters: [{ name: 'agent', description: 'owner at a request or turn boundary.' }],
+        returns: 'the changed mode, or null.',
+      },
+      {
         signature: '@Remote start(id: string): Promise<VMView[]>',
         description: 'Start one VM or adopt its existing QEMU process.',
         parameters: [{ name: 'id', description: 'VM id.' }],
@@ -5947,6 +5965,12 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'Export a regular guest file tree.',
         parameters: [{ name: 'id', description: 'VM.' }, { name: 'target', description: 'guest path.' }, { name: 'signal', description: 'caller lifetime.' }],
         returns: 'bytes and empty directories.',
+      },
+      {
+        signature: '@Remote({ mode: \'stream\' }) desktop(id: string, signal: AbortSignal): RemoteStream<string, string>',
+        description: 'Connect the operator to the guest\'s live VNC display, independently of queued Agent commands.',
+        parameters: [{ name: 'id', description: 'configured VM identity; the client cannot choose a socket or host address.' }, { name: 'signal', description: 'attachment lifetime; disconnecting closes the VNC connection.' }],
+        returns: 'base64 RFB chunks, with keyboard and pointer chunks on the uplink.',
       },
       {
         signature: '@Remote frame(id: string, signal: AbortSignal): Promise<VMFrame>',
@@ -8323,7 +8347,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'CreateGoalRequest',
-    declaration: 'export interface CreateGoalRequest {\n    readonly objective: string;\n    readonly maxGoalRounds?: number;\n}',
+    declaration: 'export interface CreateGoalRequest {\n    readonly objective: string;\n    readonly maxGoalRounds?: number | null;\n}',
   },
   {
     name: 'CreateGoalResult',
@@ -8619,7 +8643,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'EditGoalRequest',
-    declaration: 'export interface EditGoalRequest {\n    readonly objective?: string;\n    readonly maxGoalRounds?: number;\n}',
+    declaration: 'export interface EditGoalRequest {\n    readonly objective?: string;\n    readonly maxGoalRounds?: number | null;\n}',
   },
   {
     name: 'EncodedFileAttachment',
@@ -9307,7 +9331,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'GoalSnapshot',
-    declaration: 'export interface GoalSnapshot extends GoalRef {\n    readonly objective: string;\n    readonly phase: GoalPhase;\n    readonly blockedReason?: GoalBlockReason;\n    readonly maxGoalRounds: number;\n}',
+    declaration: 'export interface GoalSnapshot extends GoalRef {\n    readonly objective: string;\n    readonly phase: GoalPhase;\n    readonly blockedReason?: GoalBlockReason;\n    readonly maxGoalRounds: number | null;\n}',
   },
   {
     name: 'GoalView',
@@ -10047,7 +10071,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'LocalModel',
-    declaration: 'export interface LocalModel {\n    id: string;\n    name: string;\n    contextWindow: number;\n    maxTokens: number;\n    input: (\'text\' | \'image\')[];\n}',
+    declaration: 'export interface LocalModel {\n    id: string;\n    name: string;\n    contextWindow: number;\n    maxTokens: number;\n    input: (\'text\' | \'image\')[];\n    thinking?: {\n        enabled: boolean;\n    };\n}',
   },
   {
     name: 'LocalModelServer',
@@ -13552,6 +13576,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'VMDirectory',
     declaration: 'export interface VMDirectory {\n    path: string;\n    items: {\n        name: string;\n        kind: string;\n    }[];\n    nextOffset: number | null;\n    maxBytes: number;\n    maxEntries: number;\n}',
+  },
+  {
+    name: 'VMExecutionMode',
+    declaration: 'export type VMExecutionMode = \'standard\' | \'autonomous\';',
+  },
+  {
+    name: 'VMExecutionState',
+    declaration: 'export interface VMExecutionState {\n    mode: VMExecutionMode;\n    pending: VMExecutionMode | null;\n}',
   },
   {
     name: 'VMFrame',

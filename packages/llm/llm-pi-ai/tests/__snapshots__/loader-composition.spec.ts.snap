@@ -1,0 +1,79 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`llm-pi-ai real dormant composition > reports a reasoning-only provider stop as a failed attempt without successful replay state 1`] = `
+{
+  "content": [
+    {
+      "text": "Checking the result.",
+      "type": "reasoning",
+    },
+  ],
+  "finish": {
+    "failure": {
+      "code": "EMPTY_RESPONSE",
+      "message": "model "deepseek-flash" returned a completed response without answer text or tool calls",
+    },
+    "kind": "error",
+  },
+  "source": {
+    "kind": "model",
+    "model": "deepseek-flash",
+    "provider": "deepseek",
+  },
+  "usage": {
+    "inputTokens": 3,
+    "outputTokens": 4,
+    "totalTokens": 7,
+  },
+}
+`;
+
+exports[`llm-pi-ai real dormant composition > sends explicit Ollama thinking mode high through a saved local profile 1`] = `
+{
+  "content": [
+    {
+      "text": "hello",
+      "type": "text",
+    },
+  ],
+  "finish": {
+    "kind": "stop",
+  },
+  "request": {
+    "max_completion_tokens": 128000,
+    "messages": [],
+    "model": "local-model",
+    "reasoning_effort": "high",
+    "store": false,
+    "stream": true,
+    "stream_options": {
+      "include_usage": true,
+    },
+  },
+}
+`;
+
+exports[`llm-pi-ai real dormant composition > sends explicit Ollama thinking mode off through a saved local profile 1`] = `
+{
+  "content": [
+    {
+      "text": "hello",
+      "type": "text",
+    },
+  ],
+  "finish": {
+    "kind": "stop",
+  },
+  "request": {
+    "max_completion_tokens": 128000,
+    "messages": [],
+    "model": "local-model",
+    "reasoning_effort": "none",
+    "store": false,
+    "stream": true,
+    "stream_options": {
+      "include_usage": true,
+    },
+  },
+}
+`;

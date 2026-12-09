@@ -454,6 +454,7 @@
   font-size: 12px;
   cursor: pointer;
 }
+.primaryRetry { width: auto; min-width: 32px; padding-inline: 12px; font-size: 12px; white-space: nowrap; }
 
 .standardControls { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .tools[hidden], .standardControls[hidden] { display: none; }

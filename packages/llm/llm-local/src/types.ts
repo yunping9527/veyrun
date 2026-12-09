@@ -5,6 +5,8 @@ export interface LocalModel {
   contextWindow: number
   maxTokens: number
   input: ('text' | 'image')[]
+  /** Explicit default for an Ollama template that supports the thinking toggle. */
+  thinking?: { enabled: boolean }
 }
 
 /** One loopback service; discovery never starts or downloads a model. */

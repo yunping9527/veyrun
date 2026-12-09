@@ -151,6 +151,21 @@ function imageRow(id: string, refId: string, text = ''): UserMessage {
 }
 
 describe('QueueDock', () => {
+  it('labels an automatic goal round without showing its internal prompt', () => {
+    const round: UserMessage = {
+      ...row('goal-round', '<goal_round>Private instruction</goal_round>'),
+      // Optional goal plugin source as received across the inbox wire.
+      source: { kind: 'goal', goalId: 'goal-fixture', revision: 1, round: 2 } as unknown as UserMessage['source'],
+    }
+    const initial = snapshotWith([round])
+    const source = liveSession(initial)
+    const view = render(<QueueDock {...kitFor(initial)} useSession={source.useSession} useProjection={source.useProjection} />)
+    expect(view.getByText('自主任务 · 第 2 轮')).toBeTruthy()
+    expect(view.queryByText(/Private instruction/u)).toBeNull()
+    const edit = view.getByRole('button', { name: t('queue.edit') })
+    expect(edit).toHaveProperty('disabled', true)
+  })
+
   it('keeps the same quote preview when a queued echo hands off to Host content', () => {
     const requestId = 'quote-handoff' as SessionSnapshot['pendingSubmissions'][number]['requestId']
     const content = [{ type: 'text' as const, text: '> @literal /review' }]

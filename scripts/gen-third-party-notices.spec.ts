@@ -118,6 +118,13 @@ describe('tierExternalDeps', () => {
     expect(isPermissive('MPL-2.0')).toBe(false)
   })
 
+  it('limits the noVNC exception to the reviewed package and MPL-2.0 terms', () => {
+    expect(() => { assertRuntimeLicenses([{ name: '@novnc/novnc', license: 'MPL-2.0' }]) }).not.toThrow()
+    expect(() => { assertRuntimeLicenses([{ name: '@novnc/novnc', license: 'GPL-3.0-only' }]) }).toThrow('@novnc/novnc')
+    expect(() => { assertRuntimeLicenses([{ name: '@novnc/unreviewed', license: 'MPL-2.0' }]) }).toThrow('@novnc/unreviewed')
+    expect(isPermissive('MPL-2.0')).toBe(false)
+  })
+
   it('keeps license rejection active when a browser library is declared for development', () => {
     const { manifests, names } = workspace({
       'packages/client/ui/package.json': { devDependencies: { 'browser-lib': '^1', 'test-tool': '^1' } },

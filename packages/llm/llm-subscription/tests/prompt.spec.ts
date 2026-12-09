@@ -34,6 +34,26 @@ describe('subscription request bridge', () => {
     if (block?.type === 'block-end' && block.block.type === 'tool-call') expect(ToolCallId(block.block.id)).toBe(block.block.id)
   })
 
+  it('projects checkpoint history with no tools and a dedicated summary instruction', async () => {
+    const result = await preparePrompt({
+      ...options, purpose: 'compaction', maxTokens: 4096,
+      messages: [{ role: 'user', content: [{ type: 'text', text: 'List the files' }] }],
+    }, {} as AttachmentStore)
+    expect(result.text).toMatchSnapshot()
+    expect(result.images).toEqual([])
+  })
+
+  it('encodes the supervision verdict inside the subscription envelope without executable tools', async () => {
+    const request = { ...options, purpose: 'vm-supervision',
+      messages: [{ role: 'user' as const, content: [{ type: 'text' as const, text: 'List the files' }] }],
+    }
+    const prompt = await preparePrompt(request, {} as AttachmentStore)
+    expect(prompt.text).toContain('Do not return the verdict directly at the outer level')
+    expect(JSON.parse(prompt.text.split('\n\n')[1]!) as object).toMatchObject({ tools: [] })
+    expect(prompt.text).toMatchSnapshot()
+    expect(() => responseChunks('{"text":"","tool_calls":[{"name":"shell","arguments":{}}]}', request)).toThrow('cannot request tools')
+  })
+
   it.each([
     '{"text":"","tool_calls":[{"name":"host_shell","arguments":{}}]}',
     '{"text":"","tool_calls":[{"name":"shell","arguments":"pwd"}]}',

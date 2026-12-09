@@ -13,6 +13,7 @@ import {disconnectGuestBrowser,probeGuestBrowser} from './guest-browser.mjs';
 import {inspectQemuFrame,jpegSize} from './desktop-frame.mjs';
 import {debianProfile,profileInstallScript} from './debian-profile.mjs';
 import {GuestTerminal} from './guest-terminal.mjs';
+import {applyInterfaceMode} from './interface-mode.mjs';
 import {checkChineseFonts,chineseFontPackage} from './debian-fonts.mjs';
 import {kaliProfile,kaliPayload,preparedKaliName} from './kali-profile.mjs';
 
@@ -99,6 +100,8 @@ export class VM {
     this.overlay=path.join(dir,'robot.qcow2');
     this.ready=false; this.sshUp=false; this.running=false; this.starting=false; this.error=''; this.phase=''; this.setupText='';this.geometry='';this.profileInstalled=false;
     this.chineseFonts=null;
+    this.interfaceMode=read('interfaceMode','desktop');
+    if(!['desktop','terminal'].includes(this.interfaceMode))throw Error('Invalid persisted guest interface mode');
   }
   status() {
     return {running:this.running,ready:this.ready,sshUp:this.sshUp,starting:this.starting,phase:this.phase,
@@ -216,7 +219,7 @@ systemctl reload ssh
       const result=await this.ssh('sudo -n /bin/sh -s',{input:profileInstallScript(profile),timeout:15000,max:3000});
       if(result.code!==0)throw Error('Linux 桌面配置升级失败：'+result.stderr.slice(-350));
       const config=this.activeConfig??this.read('activeConfig',defaults);
-      await this.ssh(`printf '%s\\n' ${quote(config.resolution)} | sudo -n tee /etc/local-robot-resolution >/dev/null; ${this.displayEnv} /usr/local/bin/local-robot-display`,{timeout:4500});
+      if(this.interfaceMode==='desktop')await this.ssh(`printf '%s\\n' ${quote(config.resolution)} | sudo -n tee /etc/local-robot-resolution >/dev/null; ${this.displayEnv} /usr/local/bin/local-robot-display`,{timeout:4500});
     }
     this.profileInstalled=true;
   }
@@ -252,7 +255,7 @@ systemctl reload ssh
     if(!this.managed)throw Error('当前虚拟机没有系统控制接口');
     return await this.ssh('/usr/local/bin/veyrun-desktop input',{input:JSON.stringify(action),timeout:20_000,max:3000,signal});
   }
-  async terminal(action,owner,signal,onOutput){
+  async terminal(action,owner,signal,onOutput,onClose){
     if(!this.managed||!this.profileInstalled)throw Error('Linux 交互终端尚未就绪');
     if(!owner)throw Error('交互终端必须绑定当前会话');
     if(this.rootTerminal&&this.rootTerminal.owner!==owner)
@@ -262,9 +265,9 @@ systemctl reload ssh
       return {code:0,stdout:Buffer.from('交互终端已关闭'),stderr:'',truncated:false};
     }
     if(action.op==='start'){
-      if(!this.rootTerminal||this.rootTerminal.ended)this.rootTerminal=new GuestTerminal(this,owner);
+      if(!this.rootTerminal||this.rootTerminal.ended)this.rootTerminal=new GuestTerminal(this,owner,onOutput,onClose);
     }else if(!this.rootTerminal)throw Error('请先启动交互终端');
-    return await this.rootTerminal.act(action,signal,onOutput);
+    return await this.rootTerminal.act(action,signal);
   }
   closeTerminal(owner){
     if(!this.rootTerminal||owner&&this.rootTerminal.owner!==owner)return;
@@ -484,7 +487,11 @@ systemctl reload ssh
     if (this.managed&&!sport) {sport=await freePort();this.write('sshPort',sport);}
     this.phase='启动 QEMU 虚拟机';
     const relay=windows?'':`,guestfwd=tcp:10.0.2.100:3128-cmd:/usr/bin/nc 127.0.0.1 ${proxyPort}`;
-    const netdev=`user,id=net0,restrict=on,hostfwd=tcp:127.0.0.1:${sport}-:22${relay}`;
+    // Restricted user networking keeps egress on the host proxy only. An explicit
+    // opt-in gives the guest its own NAT path so ICMP and TCP connect probes work;
+    // the guest firewall keeps the host and private ranges out of that path.
+    const restrictive=process.env.VEYRUN_VM_UNRESTRICTED==='1'?'':'restrict=on,';
+    const netdev=`user,id=net0,${restrictive}hostfwd=tcp:127.0.0.1:${sport}-:22${relay}`;
     const browserNet=this.browserBridge&&!media;
     const appNet=browserNet?`user,id=net0,restrict=on,hostfwd=unix:${this.browserPath.replaceAll(',',',,')}-:19221,guestfwd=tcp:10.0.2.100:3128-cmd:/usr/bin/nc 127.0.0.1 ${proxyPort}`:null;
     const appMedia=kaliSeed?.output??(browserNet?await this.browserMedia():null);
@@ -575,7 +582,7 @@ systemctl reload ssh
     if(this.starting) return;
     try {await this.qmp('query-status');} catch {
       this.closeProxyTunnel();this.proxyGuestConfigured=false;
-      this.ready=this.running=this.sshUp=this.browserReady=false;this.profileInstalled=false;disconnectGuestBrowser(this);
+      this.ready=this.running=this.sshUp=this.browserReady=false;this.profileInstalled=false;this.appliedInterfaceMode=null;disconnectGuestBrowser(this);
       this.closeTerminal();
       if(!this.error)this.phase='已关机';
       return;
@@ -594,19 +601,24 @@ systemctl reload ssh
         try{await this.ensureWindowsProxy();}
         catch(error){this.ready=false;this.phase='等待虚拟机网络通道';this.setupText=error.message;return;}
       }
-      const desktopReady=this.sshUp && indicator==='installed' && /^\d+ \d+$/.test(geometry??'');
+      if(this.sshUp&&indicator==='installed'&&this.appliedInterfaceMode!==this.interfaceMode){
+        await applyInterfaceMode(this,this.interfaceMode);
+        this.appliedInterfaceMode=this.interfaceMode;
+      }
+      const desktopReady=this.sshUp && indicator==='installed' && (this.interfaceMode==='terminal'||/^\d+ \d+$/.test(geometry??''));
       if(desktopReady&&!this.profileInstalled){
         this.ready=false;this.phase='正在加载 Linux 桌面接口';
         try{await this.ensureDebianProfile();}
         catch(e){this.setupText=e.message;return;}
       }
-      if(desktopReady&&this.profileInstalled&&!this.ready){
+      if(this.interfaceMode==='desktop'&&desktopReady&&this.profileInstalled&&!this.ready){
         try{await this.debianSnapshot(undefined,{includeImage:false,requireVisible:true});}
         catch(e){this.phase='等待桌面显示';this.setupText=e.message;return;}
       }
       this.ready=desktopReady&&this.profileInstalled;
       if(this.ready && !this.read('provisioned',false)) this.write('provisioned',true);
       if(this.ready){
+        if(this.interfaceMode==='terminal'){this.phase='终端就绪';this.setupText='';return;}
         this.refreshDebianChineseFonts();
         const config=this.activeConfig ?? this.read('activeConfig',defaults);
         this.geometry=geometry.replace(' ','x');
@@ -618,5 +630,22 @@ systemctl reload ssh
       } else this.phase=this.sshUp?(indicator==='installed'?'等待图形会话启动':'正在安装桌面和工具'):'等待 Linux 启动';
       this.setupText=this.sshUp && !this.ready && indicator!=='installed' ? s.stdout.toString().split('\n').slice(1).join('\n').trim() : '';
     } catch {this.sshUp=false;this.ready=false;this.phase='等待 Linux 启动';}
+  }
+  async setInterfaceMode(mode,timeoutMs){
+    const previous=this.interfaceMode;
+    if(!this.running){this.interfaceMode=mode;this.write('interfaceMode',mode);return;}
+    try{
+      await applyInterfaceMode(this,mode,undefined,timeoutMs);
+      this.interfaceMode=mode;this.appliedInterfaceMode=mode;this.ready=false;
+      const deadline=Date.now()+timeoutMs;
+      do{await this.poll();if(this.ready)break;await sleep(500);}while(Date.now()<deadline);
+      if(!this.ready)throw Error(this.setupText||'The guest interface did not become ready');
+      this.write('interfaceMode',mode);
+    }catch(error){
+      this.interfaceMode=previous;this.ready=false;
+      try{await applyInterfaceMode(this,previous,undefined,timeoutMs);this.appliedInterfaceMode=previous;await this.poll();}
+      catch(rollback){this.appliedInterfaceMode=null;throw new AggregateError([error,rollback],'Guest interface switch and rollback failed. Refresh the VM state before continuing.');}
+      throw error;
+    }
   }
 }

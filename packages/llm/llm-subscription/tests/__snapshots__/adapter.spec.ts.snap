@@ -1,0 +1,30 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`subscription checkpoint requests > sends the dedicated model and bounded summary instructions without changing the task model 1`] = `
+[
+  {
+    "blockType": "text",
+    "index": 0,
+    "type": "block-start",
+  },
+  {
+    "index": 0,
+    "text": "Downloaded the package; verify installation next.",
+    "type": "text-delta",
+  },
+  {
+    "block": {
+      "text": "Downloaded the package; verify installation next.",
+      "type": "text",
+    },
+    "index": 0,
+    "type": "block-end",
+  },
+  {
+    "reason": {
+      "kind": "stop",
+    },
+    "type": "finish",
+  },
+]
+`;

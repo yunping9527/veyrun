@@ -33,7 +33,7 @@ Each durable `/goal` run projects as a right-aligned user-style bubble labeled `
 
 ### Failures
 
-A rejected mutation surfaces the Remote error inline on the strip; loading, absent, completed, and successfully cleared goals render nothing.
+A paused, blocked or disarmed goal exposes a labeled Retry task button. While resuming, it shows progress and prevents duplicate clicks. Rejected mutations report their errors inline and release the controls. The strip also shows the current goal's recorded blocker, including when a background round fails after the host accepts a retry. When VM supervision is unavailable, the strip shows localized guidance to start a separate standard conversation for ordinary chat. Loading, absent, completed, and successfully cleared goals render nothing.
 
 -----
 

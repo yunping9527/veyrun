@@ -1,11 +1,9 @@
 /**
- * The session header's agent-preset label.
+ * The session header's preset or current VM execution-policy label.
  *
- * Read-only by construction: a session's composition is fixed once its
- * conversation starts, and a header is only worth reading after that. Offering
- * a control here would promise a switch the host refuses; naming what the
- * session runs is the honest affordance, and the choice itself lives on the
- * new-session screen ({@link AgentPresetSeat}).
+ * Plugin composition remains fixed after the conversation starts. VM execution
+ * policy can change independently through the composer; its projection takes
+ * precedence over the original preset name here.
  */
 
 import { useEffect } from 'react'
@@ -15,6 +13,7 @@ import { IconAgentPresetOutlineRegular } from '@deepseek-ai/dsh-client-ui-primit
 // Type-only: pulls the ui-conversation SlotMap merge (the header actions).
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type {} from '@deepseek-ai/dsh-agent-preset-registry/types'
+import type {} from '@deepseek-ai/dsh-api-remotes/client'
 import type { AgentPresetSettingsState } from './settings-store.ts'
 import { presetDisplayText } from './locales.ts'
 import css from './AgentPresetLabel.module.css'
@@ -44,7 +43,8 @@ export function AgentPresetLabel({
   sessionId, useSessions, useAgentPresets, load, t,
 }: AgentPresetLabelProps) {
   const preset = useSessions((state) => {
-    const value = state.byId[sessionId]?.projectionValues?.agentPreset
+    const row = state.byId[sessionId]
+    const value = row?.projectionValues?.vmExecutionMode?.mode ?? row?.projectionValues?.agentPreset
     return typeof value === 'string' ? value : undefined
   })
   const options = useAgentPresets(state => state.options)

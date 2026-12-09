@@ -13,6 +13,8 @@ export type * from './types.ts'
 
 /** Deployment limits and live model preferences. */
 export interface Config extends CliLimits {
+  /** Adapter-declared combined context budget for CLI routes; not discovered model capacity. */
+  contextWindow?: number
   /** Live model and reasoning preferences for the Codex CLI. */
   codex: Volatile<SubscriptionPreferences>
   /** Live model and reasoning preferences for the Cursor CLI. */
@@ -22,6 +24,7 @@ const preferences = () => z.object({ model: z.string().default('auto'), reasonin
 /** Model preferences can be saved before login; operation limits are deployment settings. */
 export const Config: z<Config> = z.object({
   codex: preferences(), cursor: preferences(),
+  contextWindow: z.number().step(1).min(1).max(Number.MAX_SAFE_INTEGER),
   probeTimeoutMs: z.number().step(1).min(1).max(600_000).default(15_000),
   requestTimeoutMs: z.number().step(1).min(1).max(3_600_000).default(300_000),
   loginTimeoutMs: z.number().step(1).min(1).max(3_600_000).default(300_000),
@@ -75,7 +78,7 @@ export function apply(ctx: Context, config: Config): void {
   const cli = new SubscriptionCli(ctx.subprocess, dshHomePath('subscriptions'), config)
   ctx.effect(() => () => { cli.dispose() }, 'subscriptions: cancel owned processes')
   new SubscriptionService(ctx, cli)
-  const adapter = new SubscriptionAdapter(cli, tool => config[tool].get(), ctx.attachments)
+  const adapter = new SubscriptionAdapter(cli, tool => config[tool].get(), ctx.attachments, config.contextWindow)
   ctx.llm.registerAdapter(['subscription-codex', 'subscription-cursor'], adapter)
   // Preferences use their own page; no API credential editor should claim these routes.
   ctx.on('loader/volatile-update', () => {

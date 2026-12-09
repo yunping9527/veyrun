@@ -17,10 +17,42 @@ import { VMClient } from '../src/client/vm-client.ts'
 import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
 import { vmEn } from '../src/client/vm-locales.ts'
 
-afterEach(() => { cleanup(); vi.restoreAllMocks() })
+const rfbInstances = vi.hoisted(() => [] as (EventTarget & { scaleViewport: boolean; resizeSession: boolean; disconnect: () => void })[])
+const rfbFailure = vi.hoisted(() => ({ error: undefined as Error | undefined }))
+const terminalScreen = vi.hoisted(() => ({ attach: vi.fn(), dispose: vi.fn() }))
+const agentTerminalScreen = vi.hoisted(() => ({ attach: vi.fn(), dispose: vi.fn() }))
+vi.mock('../src/client/vm-agent-terminal-screen.ts', () => ({ attachAgentTerminal: (...args: unknown[]) => {
+  agentTerminalScreen.attach(...args)
+  const connected = args[4] as () => void
+  connected()
+  return agentTerminalScreen.dispose
+} }))
+vi.mock('../src/client/vm-terminal-screen.ts', () => ({ attachTerminal: (...args: unknown[]) => {
+  terminalScreen.attach(...args)
+  const connected = args[4] as () => void
+  connected()
+  return terminalScreen.dispose
+} }))
+vi.mock('@novnc/novnc/lib/rfb', () => ({ default: class extends EventTarget {
+  scaleViewport = false
+  resizeSession = true
+  disconnect = vi.fn()
+  constructor() {
+    super()
+    if (rfbFailure.error !== undefined) throw rfbFailure.error
+    rfbInstances.push(this)
+    queueMicrotask(() => this.dispatchEvent(new Event('connect')))
+  }
+} }))
+
+afterEach(() => {
+  cleanup(); vi.restoreAllMocks(); rfbInstances.length = 0; rfbFailure.error = undefined
+  terminalScreen.attach.mockClear(); terminalScreen.dispose.mockClear()
+  agentTerminalScreen.attach.mockClear(); agentTerminalScreen.dispose.mockClear()
+})
 const t = (key: keyof typeof vmEn) => vmEn[key]
 const guest = (id: string, running = false): VMView => ({
-  id, name: id, kind: 'kali', workspaceId: `workspace-${id}`, ready: running, running, phase: '', error: '',
+  id, name: id, kind: 'kali', workspaceId: `workspace-${id}`, ready: running, running, interfaceMode: 'desktop', phase: '', error: '',
   config: { cpus: 4, memory: 4096, disk: 60, resolution: '1280x800', network: true, awake: true },
 })
 async function setup(items: VMView[]) {
@@ -28,13 +60,31 @@ async function setup(items: VMView[]) {
   const result = () => Promise.resolve({ ok: true as const, value: items })
   const list = vi.fn(result), start = vi.fn(result), stop = vi.fn(result)
   const configure = vi.fn(result), create = vi.fn(result)
+  const setInterfaceMode = vi.fn(async (id: string, mode: 'desktop' | 'terminal') => ({ ok: true as const,
+    value: items.map(vm => vm.id === id ? { ...vm, interfaceMode: mode } : vm) }))
   const frame = vi.fn(async (_id: string, _signal: AbortSignal) => ({ ok: true as const, value: { dataURL: '/guest-frame.jpg', observed: '{"revision":7}' } }))
   const input = vi.fn(async () => ({ ok: true as const, value: { code: 0, text: 'OK' } }))
-  new TestRemote(ctx, { veyrunVM: { list, start, stop, configure, create, frame, input } })
+  const streams: { dispose: ReturnType<typeof vi.fn> }[] = []
+  const openStream = (_id: string, _signal: AbortSignal) => {
+    let finish: (() => void) | undefined
+    const dispose = vi.fn(() => { finish?.() })
+    const stream = {
+      dispose, send: vi.fn(), end: vi.fn(),
+      async *[Symbol.asyncIterator]() { await new Promise<void>((resolve) => { finish = resolve }) },
+    }
+    streams.push(stream); return stream
+  }
+  const desktop = vi.fn(openStream)
+  const terminal = vi.fn(openStream)
+  const watchTerminal = vi.fn((_id: string, _session: SessionId, _signal: AbortSignal) => openStream(_id, _signal))
+  new TestRemote(ctx, { veyrunVM: {
+    list, start, stop, configure, create, frame, input, desktop, terminal, watchTerminal, setInterfaceMode,
+  } })
   const client = new VMClient(ctx)
   await client.refresh()
   const useSnapshot = bindSnapshotSelector(client.store)
-  return { ctx, client, useSnapshot, list, start, stop, configure, create, frame, input }
+  return { ctx, client, useSnapshot, list, start, stop, configure, create, frame, input,
+    desktop, terminal, watchTerminal, setInterfaceMode, streams }
 }
 
 it('selects a managed guest for a new conversation', async () => {
@@ -80,25 +130,22 @@ it('limits creation to five guests', async () => {
   } finally { await b.ctx.fiber.dispose() }
 })
 
-it('maps scaled desktop input to the captured guest frame and accepts Chinese text', async () => {
+it('uses a scaled live desktop without screenshot polling and retains Chinese text input', async () => {
   const b = await setup([guest('kali', true)])
   try {
     const view = render(<VMToolbar client={b.client} useSnapshot={b.useSnapshot} startSession={vi.fn()} t={t} />)
     fireEvent.click(screen.getByRole('button', { name: vmEn.desktop }))
-    const image = await screen.findByRole('img')
-    Object.defineProperties(image, { naturalWidth: { value: 1280 }, naturalHeight: { value: 800 } })
-    vi.spyOn(image, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 50, 640, 400))
-    fireEvent.click(image, { clientX: 260, clientY: 150 })
-    await waitFor(() => { expect(b.input).toHaveBeenCalledWith('kali', JSON.stringify({ action: 'click', x: 320, y: 200, observed: { revision: 7 } }), expect.any(AbortSignal)) })
-    fireEvent.keyDown(image, { key: 'Enter', ctrlKey: true })
-    fireEvent.keyDown(image, { key: 'Escape' })
-    await waitFor(() => { expect(b.input).toHaveBeenCalledWith('kali', JSON.stringify({ action: 'keys', keys: 'Escape' }), expect.any(AbortSignal)) })
+    await screen.findByRole('application', { name: 'kali · Live desktop' })
+    await waitFor(() => { expect(screen.queryByRole('status')).toBeNull() })
+    expect(rfbInstances[0]).toMatchObject({ scaleViewport: true, resizeSession: false })
+    expect(b.desktop).toHaveBeenCalledOnce()
+    expect(b.frame).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: vmEn.textInput }))
     fireEvent.change(screen.getByRole('textbox', { name: vmEn.type }), { target: { value: '中文输入' } })
     fireEvent.click(screen.getByRole('button', { name: vmEn.send }))
     await waitFor(() => { expect(b.input).toHaveBeenCalledWith('kali', JSON.stringify({ action: 'type', text: '中文输入' }), expect.any(AbortSignal)) })
     view.unmount()
-    expect(b.frame.mock.calls[0]?.length).toBe(2)
+    expect(b.streams[0]?.dispose).toHaveBeenCalled()
   } finally { await b.ctx.fiber.dispose() }
 })
 
@@ -123,15 +170,15 @@ it('shows the conversation guest even when the global VM selection is different,
   try {
     const props = paneProps(b, workspaces)
     const view = render(<VMDesktopPane {...props} />)
-    expect((await screen.findByRole('img')).getAttribute('alt')).toBe('kali · Live desktop')
-    expect(b.frame).toHaveBeenCalledWith('kali', expect.any(AbortSignal))
-    const captureSignal = b.frame.mock.calls[0]?.[1] as AbortSignal
+    expect((await screen.findByRole('application')).getAttribute('aria-label')).toBe('kali · Live desktop')
+    expect(b.desktop).toHaveBeenCalledWith('kali', expect.any(AbortSignal))
+    const captureSignal = b.desktop.mock.calls[0]?.[1] as AbortSignal
     view.rerender(<VMDesktopPane {...paneProps(b, workspaces, 'second')} />)
-    await screen.findByRole('img', { name: 'second · Live desktop' })
+    await screen.findByRole('application', { name: 'second · Live desktop' })
     expect(captureSignal.aborted).toBe(true)
     view.rerender(<VMDesktopPane {...paneProps(b, workspaces, 'second', false)} />)
-    expect(screen.queryByRole('img')).toBeNull()
-    const latestSignal = b.frame.mock.calls.at(-1)?.[1] as AbortSignal
+    expect(screen.queryByRole('application')).toBeNull()
+    const latestSignal = b.desktop.mock.calls.at(-1)?.[1] as AbortSignal
     expect(latestSignal.aborted).toBe(true)
   } finally { await b.ctx.fiber.dispose() }
 })
@@ -197,4 +244,103 @@ it('reveals a saved desktop in the current conversation instead of opening dupli
   sidebar.openTabs.set([])
   openVMDesktop(sidebar as never)
   expect(openTab).toHaveBeenCalledWith('virtual-machine')
+})
+
+
+it('retains the desktop failure and reconnects through a fresh stream without replaying input', async () => {
+  const b = await setup([guest('kali', true)])
+  try {
+    render(<VMDesktopPane {...paneProps(b, createSnapshotStore(workspaceSnapshot()))} />)
+    await screen.findByRole('application')
+    await act(async () => { rfbInstances[0]?.dispatchEvent(new Event('disconnect')) })
+    expect(screen.getByRole('alert').textContent).toMatchInlineSnapshot('"Desktop connection closed. Reconnect to continue."')
+    fireEvent.click(screen.getByRole('button', { name: vmEn.retry }))
+    await waitFor(() => { expect(b.desktop).toHaveBeenCalledTimes(2) })
+    expect(b.streams[0]?.dispose).toHaveBeenCalled()
+    expect(b.input).not.toHaveBeenCalled()
+  } finally { await b.ctx.fiber.dispose() }
+})
+
+it('shows initialization errors in the desktop and lets the user retry without losing the pane', async () => {
+  const b = await setup([guest('kali', true)])
+  rfbFailure.error = new Error('Desktop initialization failed')
+  try {
+    render(<VMDesktopPane {...paneProps(b, createSnapshotStore(workspaceSnapshot()))} />)
+    expect((await screen.findByRole('alert')).textContent).toBe('Desktop initialization failed')
+    expect(b.streams[0]?.dispose).toHaveBeenCalledOnce()
+    rfbFailure.error = undefined
+    fireEvent.click(screen.getByRole('button', { name: vmEn.retry }))
+    await waitFor(() => { expect(screen.queryByRole('status')).toBeNull() })
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(b.desktop).toHaveBeenCalledTimes(2)
+  } finally { await b.ctx.fiber.dispose() }
+})
+
+it('switches the bound VM both ways, closes the inactive transport and keeps file transfer available', async () => {
+  const b = await setup([guest('kali', true)])
+  try {
+    render(<VMDesktopPane {...paneProps(b, createSnapshotStore(workspaceSnapshot()))} />)
+    await waitFor(() => { expect(b.desktop).toHaveBeenCalledOnce() })
+    fireEvent.click(screen.getByRole('button', { name: vmEn.interfaceTerminal }))
+    await waitFor(() => { expect(b.watchTerminal).toHaveBeenCalledExactlyOnceWith('kali', 'kali', expect.any(AbortSignal)) })
+    expect(b.terminal).not.toHaveBeenCalled()
+    expect(b.setInterfaceMode).toHaveBeenCalledExactlyOnceWith('kali', 'terminal')
+    expect(b.streams[0]?.dispose).toHaveBeenCalled()
+    expect(screen.queryByRole('application')).toBeNull()
+    expect(screen.getByRole('button', { name: vmEn.interfaceTerminal }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: vmEn.files })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: vmEn.textInput })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: vmEn.interfaceDesktop }))
+    await waitFor(() => { expect(b.desktop).toHaveBeenCalledTimes(2) })
+    expect(agentTerminalScreen.dispose).toHaveBeenCalledOnce()
+    expect(b.input).not.toHaveBeenCalled()
+  } finally { await b.ctx.fiber.dispose() }
+})
+
+it('retains the verified mode during a pending switch and exposes a failed switch without losing the desktop', async () => {
+  const b = await setup([guest('kali', true)])
+  let reject: ((error: Error) => void) | undefined
+  b.setInterfaceMode.mockImplementationOnce(() => new Promise((_resolve, failure) => { reject = failure }))
+  try {
+    render(<VMDesktopPane {...paneProps(b, createSnapshotStore(workspaceSnapshot()))} />)
+    fireEvent.click(screen.getByRole('button', { name: vmEn.interfaceTerminal }))
+    fireEvent.click(screen.getByRole('button', { name: vmEn.interfaceTerminal }))
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: vmEn.interfaceDesktop }).disabled).toBe(true)
+    expect(screen.getByRole('button', { name: vmEn.interfaceDesktop }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getAllByRole('status').map(node => node.textContent)).toContain(vmEn.interfaceSwitching)
+    await act(async () => { reject?.(new Error('Display service failed')) })
+    expect(b.setInterfaceMode).toHaveBeenCalledOnce()
+    expect(screen.getByRole('alert').textContent).toBe('Display service failed')
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: vmEn.interfaceTerminal }).disabled).toBe(false)
+    expect(screen.getByRole('application')).toBeTruthy()
+    expect(b.terminal).not.toHaveBeenCalled()
+  } finally { await b.ctx.fiber.dispose() }
+})
+
+it('follows the selected conversation on the same VM and reconnects a failed viewer without starting a shell', async () => {
+  const b = await setup([{ ...guest('kali', true), interfaceMode: 'terminal' }])
+  const initial = workspaceSnapshot()
+  const snapshot: WorkspaceSnapshot = { ...initial, items: initial.items.map(item =>
+    item.workspaceId === 'workspace-kali' ? { ...item, sessionIds: [...item.sessionIds, sid('another')] } : item) }
+  const workspaces = createSnapshotStore(snapshot)
+  try {
+    const view = render(<VMDesktopPane {...paneProps(b, workspaces)} />)
+    await waitFor(() => { expect(b.watchTerminal).toHaveBeenCalledOnce() })
+    expect(screen.getByRole('status').textContent).toBe(vmEn.agentTerminalWaiting)
+    expect(screen.getByRole('status').textContent).toMatchSnapshot()
+    const oldSignal = b.watchTerminal.mock.calls[0]![2]
+    view.rerender(<VMDesktopPane {...paneProps(b, workspaces, 'another')} />)
+    await waitFor(() => { expect(b.watchTerminal).toHaveBeenCalledTimes(2) })
+    expect(oldSignal.aborted).toBe(true)
+    expect(b.watchTerminal.mock.calls[1]?.slice(0, 2)).toEqual(['kali', 'another'])
+    const fail = agentTerminalScreen.attach.mock.calls[1]![5] as (error: string) => void
+    await act(async () => { fail('connection lost') })
+    expect(screen.getByRole('alert').textContent).toContain(vmEn.agentTerminalDisconnected)
+    fireEvent.click(screen.getByRole('button', { name: vmEn.retry }))
+    await waitFor(() => { expect(b.watchTerminal).toHaveBeenCalledTimes(3) })
+    view.rerender(<VMDesktopPane {...paneProps(b, workspaces, 'another', false)} />)
+    expect(b.watchTerminal.mock.calls[2]![2].aborted).toBe(true)
+    expect(b.terminal).not.toHaveBeenCalled()
+    expect(b.input).not.toHaveBeenCalled()
+  } finally { await b.ctx.fiber.dispose() }
 })

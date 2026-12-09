@@ -9,17 +9,20 @@
   en: 8f3e573b8c891b8e
   zh: fb6d8c81e1d7a0e5
 /deepseek-ai-dsh-veyrun-vm/summary:
-  en: 50f868614cba6c4a
-  zh: 4eabbe9e63b02b58
+  en: 71d33dd2a186a0df
+  zh: a7d6da73f895e087
 /deepseek-ai-dsh-veyrun-vm/table-of-contents:
   en: 915fd82850e37f7d
   zh: e89fc8a73802932c
 /deepseek-ai-dsh-veyrun-vm/use-this-package:
   en: d549a03defc72b2f
-  zh: 56b9b4f38df3b7b9
+  zh: 27a14a44af6a3560
 /deepseek-ai-dsh-veyrun-vm/understand-the-implementation:
-  en: 1cb00a8813890b48
-  zh: 3a96309b4577b738
+  en: 6f092d672e345681
+  zh: 3a72ebd6fab69e1a
+/deepseek-ai-dsh-veyrun-vm/desktop-and-terminal-interfaces:
+  en: 4717c24d245acc30
+  zh: 44e5747e79fc561e
 /deepseek-ai-dsh-veyrun-vm/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
@@ -30,14 +33,14 @@
   en: be99c8a00b3df1f4
   zh: 76be150228af7c0b
 /deepseek-ai-dsh-veyrun-vm/model-experience/guest-tools/token-effect:
-  en: 07b719eebcc35014
-  zh: 6e5a644a3a65a5ab
+  en: 781cb269db5100bd
+  zh: 745b633f0b7bc0a6
 /deepseek-ai-dsh-veyrun-vm/model-experience/guest-tools/kv-cache-effect:
-  en: a5cb1e5b665d3157
-  zh: 443c089849f2e90a
+  en: bcb29682d36ddd39
+  zh: df083d68ca33c06b
 /deepseek-ai-dsh-veyrun-vm/known-limitations-and-deferred-work:
-  en: 8d692ad4a7d8bec0
-  zh: 39d5c694899d8046
+  en: 98496bfdaee89783
+  zh: 83c9fd65bc31bd5f
 /deepseek-ai-dsh-veyrun-vm/known-limitations-and-deferred-work/dev-note:
   en: b7fbf1f393752f9b
   zh: b8d69bf9b08860ee

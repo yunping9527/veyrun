@@ -24,6 +24,12 @@ kind: "package-reference"
 
 偏好保存在 `llm-subscription` 设置命名空间的 `codex` 和 `cursor` 下，各有 `model`（默认 `auto`）和 `reasoningEffort`（默认空字符串）。修改模型会更新模型选择器；已有会话保留已选模型路由。授权只在用户点击后运行；关闭应用会终止所管理的 CLI 进程。保存偏好不要求登录成功，也不要求读取到模型列表。
 
+`contextWindow` 声明所有订阅路由（包括 `auto`）用于压缩和模型切换检查的本地总上下文预算。VMDSH 应用配置为 131,072 token；独立挂载时须设置此字段才能启用依赖容量的压缩。CLI 模型列表不提供可靠的上下文容量，因此此可配置预算不是检测到或保证可用的后端窗口，也不会改变 CLI 的实际容量。应将它设为所选订阅模型支持的预算；提供方的上下文溢出仍会明确报错。
+
+上下文压缩可以独立于执行模型使用订阅。在 preset 的 `compaction-basic` 配置中设置 `summarizationProvider: subscription-cursor`，并把 `summarizationModel` 设为工具实际列出的模型。这会把选中的对话历史及其中保留的图片发送给 Cursor。摘要请求不提供工具，并拒绝返回的工具调用。失败、空白或超预算的摘要不能替换选中的历史；系统不会自动回退到其他提供方。
+
+独立虚拟机监督使用辅助请求用途 `vm-supervision`，任务判断 JSON 编码在订阅响应的 `text` 字段中；请求移除可执行工具，并拒绝工具调用。[虚拟机插件](../../computer-use/veyrun-vm/README.zh.md#understand-the-implementation)负责证据验证、超时与续跑。所选订阅模型可不同于执行模型和压缩模型，不发送 CLI 不支持的输出令牌控制。
+
 ## Model Experience
 
 ### CLI 请求投影
@@ -34,7 +40,7 @@ kind: "package-reference"
 
 #### Token effect
 
-每次 CLI 调用包含完整的已组装请求及固定响应格式说明。此适配器无法从 CLI 获得可靠 token 统计，因此不会伪造用量。
+每次 CLI 调用包含完整的已组装请求及固定响应格式说明。此适配器无法从 CLI 获得可靠 token 统计，因此不会伪造用量。只有 `purpose: compaction` 接受 `maxTokens`：它作为摘要长度指令，并通过共享 token-meter 估算器在生成后检查，而不是提供方强制执行的生成上限。超预算结果只返回 `max-tokens`，不返回摘要内容。CLI 字节和时间限制仍然生效。此估算不是模型的精确分词，也不限制提供方的推理 token。
 
 #### KV Cache effect
 
@@ -42,7 +48,7 @@ kind: "package-reference"
 
 ## Known Limitations and Deferred Work
 
-- 订阅隔离当前仅支持 macOS。这些 CLI 传输没有对应控制项，因此拒绝温度、停止序列和显式输出 token 上限；需要这些选项的辅助调用应使用 API 提供方。Cursor 可能需要独立 CLI 登录。模型列表读取失败时保留 `auto`；未知的图片能力保持未知，直到提供方接受或拒绝图片。订阅用量限制和支持的模型由提供方控制。
+- 订阅隔离当前仅支持 macOS。这些 CLI 传输没有对应控制项，因此拒绝温度、停止序列和普通调用的显式输出 token 上限；压缩使用上述摘要估算预算。需要精确生成控制项的辅助调用应使用 API 提供方。Cursor 可能需要独立 CLI 登录。模型列表读取失败时保留 `auto`；未知的图片能力保持未知，直到提供方接受或拒绝图片。订阅用量限制和支持的模型由提供方控制。
 
 
 ### 开发备注

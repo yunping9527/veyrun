@@ -82,6 +82,8 @@ Round 只在整个 agent 进入 idle 时启动；加载了子 agent 服务时，
 
 ### Round 提示词
 
+`maxGoalRounds: null` 取消轮次上限，续跑提示改为标注无限轮次；数值上限保持原有行为。
+
 保留的提示词是一个文本块：前几行为 JSON 引用的目标与 `round/maxGoalRounds`，其后是工作指令。
 
 </details>

@@ -119,6 +119,18 @@ it('keeps each saved task mode in both flat and grouped sidebar rows', () => {
   expect(groups.flatMap(group => group.sessions).map(row => row.agentPreset)).toEqual(['standard', 'autonomous'])
 })
 
+it('labels the committed execution policy instead of the original preset or pending choice', () => {
+  const sessions = list({
+    ...summary('switched', 0),
+    projectionValues: projectionValues({
+      agentPreset: 'standard', vmExecutionMode: { mode: 'autonomous', pending: 'standard' },
+    }),
+  })
+  expect(deriveFlat(sessions, sessions.ids, noRows, noAttention)[0]?.agentPreset).toBe('autonomous')
+  const groups = deriveGroups(sessions, [workspace('vm', ['switched'])], noRows, noAttention, view(['vm']))
+  expect(groups.flatMap(group => group.sessions)[0]?.agentPreset).toBe('autonomous')
+})
+
 describe('owningGroupKey', () => {
   it('returns the owning Workspace id or the Ungrouped key', () => {
     const workspaces = [workspace('first', ['owned'])]

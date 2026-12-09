@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.4/reasoning-only-completions/guide.md
+/:
+  en: 00cd37ac4ab7f7ba
+  zh: f0c1b59b186db9a2
+/reasoning-only-completions-require-an-answer:
+  en: c110f860c3ac0a11
+  zh: 835e86d7fdae86ed
+/reasoning-only-completions-require-an-answer/change:
+  en: a03b885404bf8668
+  zh: 041f77f9e8a9be08
+/reasoning-only-completions-require-an-answer/migration:
+  en: 9c4a08a635ca8041
+  zh: c45b00aaf01ccd4d

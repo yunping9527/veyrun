@@ -1,0 +1,240 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`keeps one conversation and root guest tools when switching both ways through the composed service 1`] = `
+{
+  "changes": [
+    {
+      "mode": "autonomous",
+      "pending": null,
+    },
+    {
+      "mode": "standard",
+      "pending": null,
+    },
+  ],
+  "mode": {
+    "mode": "standard",
+    "pending": null,
+  },
+  "requests": 5,
+  "sameAgent": true,
+}
+`;
+
+exports[`rechecks failed observations after an unsupported wait in the real Loader composition 1`] = `
+{
+  "calls": [
+    "vm_computer",
+    "vm_shell",
+    "vm_task",
+  ],
+  "ending": {
+    "kind": "completed",
+  },
+  "phase": "completed",
+  "results": [
+    {
+      "raw": {
+        "decision": "wait",
+        "evidence": [
+          11,
+        ],
+        "instruction": "Wait and repeat the rejected input.",
+        "progress": true,
+        "reason": "The rejected input needs more time.",
+      },
+      "recoveries": 1,
+      "verdict": {
+        "decision": "continue",
+        "evidence": [
+          11,
+        ],
+        "instruction": "Inspect the current guest state with a fresh read-only observation. Diagnose the failed operation and choose a different available approach. Do not repeat the same failed action or infer a running process from a timeout. Respect all human constraints and any safety or authorization refusal.",
+        "progress": false,
+        "reason": "Live waiting was not verified by successful guest observations.",
+      },
+    },
+    {
+      "raw": {
+        "decision": "complete",
+        "evidence": [
+          30,
+        ],
+        "instruction": "",
+        "progress": true,
+        "reason": "Guest root access verified.",
+      },
+      "recoveries": 0,
+      "verdict": {
+        "decision": "complete",
+        "evidence": [
+          30,
+        ],
+        "instruction": "",
+        "progress": true,
+        "reason": "Guest root access verified.",
+      },
+    },
+  ],
+  "reviewFailures": 0,
+}
+`;
+
+exports[`retries failed guest work only after explicit goal resume in the real Loader composition 1`] = `
+{
+  "endings": [
+    {
+      "code": "VM_SUPERVISION_FAILED",
+      "kind": "error",
+    },
+    {
+      "kind": "completed",
+    },
+  ],
+  "goal": "complete",
+  "humanMessages": 1,
+  "phase": "completed",
+  "resumes": 1,
+  "sameGoal": true,
+  "tools": [
+    "vm_shell",
+    "vm_task",
+  ],
+}
+`;
+
+exports[`routes autonomous completion through an independent supervisor in the real Loader composition 1`] = `
+{
+  "blocked": {
+    "ending": {
+      "kind": "blocked",
+    },
+    "guestCalls": 0,
+    "notices": [
+      {
+        "content": [
+          {
+            "text": "Supervisor: The required fixture service is unavailable.
+Inspect the local fixture service.
+Blocker audit 1/3. The goal remains active. In the next round inspect this obstacle, verify alternatives and make concrete progress. Do not repeat failed actions or bypass a safety or authorization refusal.",
+            "type": "text",
+          },
+        ],
+        "summary": "Task supervision",
+      },
+      {
+        "content": [
+          {
+            "text": "Supervisor: The required fixture service is unavailable.
+Inspect the local fixture service.
+Blocker audit 2/3. The goal remains active. In the next round inspect this obstacle, verify alternatives and make concrete progress. Do not repeat failed actions or bypass a safety or authorization refusal.",
+            "type": "text",
+          },
+        ],
+        "summary": "Task supervision",
+      },
+      {
+        "content": [
+          {
+            "text": "Supervisor: The required fixture service is unavailable.
+Inspect the local fixture service.
+The task remains incomplete and execution is paused. A new human instruction can resume it.",
+            "type": "text",
+          },
+        ],
+        "summary": "The required fixture service is unavailable.",
+      },
+    ],
+    "phase": "stalled",
+  },
+  "ending": {
+    "kind": "completed",
+  },
+  "executor": [
+    {
+      "model": "local",
+      "provider": "mock",
+    },
+    {
+      "model": "local",
+      "provider": "mock",
+    },
+    {
+      "model": "local",
+      "provider": "mock",
+    },
+    {
+      "model": "local",
+      "provider": "mock",
+    },
+    {
+      "model": "local",
+      "provider": "mock",
+    },
+    {
+      "model": "local",
+      "provider": "mock",
+    },
+    {
+      "model": "local",
+      "provider": "mock",
+    },
+  ],
+  "goal": {
+    "limit": null,
+    "objective": "Verify root access inside the guest.",
+    "phase": "complete",
+    "rounds": 1,
+  },
+  "reviewer": [
+    {
+      "model": "strong",
+      "provider": "reviewer",
+      "purpose": "vm-supervision",
+      "tools": [],
+    },
+    {
+      "model": "strong",
+      "provider": "reviewer",
+      "purpose": "vm-supervision",
+      "tools": [],
+    },
+    {
+      "model": "strong",
+      "provider": "reviewer",
+      "purpose": "vm-supervision",
+      "tools": [],
+    },
+    {
+      "model": "strong",
+      "provider": "reviewer",
+      "purpose": "vm-supervision",
+      "tools": [],
+    },
+    {
+      "model": "strong",
+      "provider": "reviewer",
+      "purpose": "vm-supervision",
+      "tools": [],
+    },
+  ],
+  "verdicts": [
+    {
+      "decision": "continue",
+      "evidence": [],
+      "instruction": "Run id -u in the guest.",
+      "progress": false,
+      "reason": "Missing guest verification.",
+    },
+    {
+      "decision": "complete",
+      "evidence": [
+        25,
+      ],
+      "instruction": "Report the verified result.",
+      "progress": true,
+      "reason": "Guest root access verified.",
+    },
+  ],
+}
+`;

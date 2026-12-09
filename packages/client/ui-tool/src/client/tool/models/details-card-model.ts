@@ -51,13 +51,13 @@ function goalDetail(value: unknown, t: Translate): ToolDetailsModel | null {
   if (value.goal === null) return { items: [], empty: t('detail.goal.empty') }
   const goal = value.goal
   if (!detailRecord(goal) || !nonempty(goal.id) || !nonempty(goal.objective)
-    || !count(goal.revision) || !count(goal.roundsStarted) || !count(goal.maxGoalRounds)) return null
+    || !count(goal.revision) || !count(goal.roundsStarted) || (goal.maxGoalRounds !== null && !count(goal.maxGoalRounds))) return null
   const phase = goal.phase
   if (phase !== 'active' && phase !== 'paused' && phase !== 'blocked' && phase !== 'complete') return null
   if (value.activation !== 'armed' && value.activation !== 'disarmed') return null
   const fields = [
     { label: t('detail.state'), value: t(phase === 'active' && value.activation === 'disarmed' ? 'detail.goal.disarmed' : `detail.goal.${phase}`) },
-    { label: t('detail.goal.rounds'), value: `${goal.roundsStarted} / ${goal.maxGoalRounds}` },
+    { label: t('detail.goal.rounds'), value: `${goal.roundsStarted} / ${goal.maxGoalRounds ?? '∞'}` },
   ]
   if (goal.blockedReason !== undefined) {
     if (!detailRecord(goal.blockedReason) || !nonempty(goal.blockedReason.code) || !nonempty(goal.blockedReason.message)) return null

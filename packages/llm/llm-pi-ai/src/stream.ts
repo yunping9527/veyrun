@@ -167,7 +167,7 @@ function responseFacts(
  *   delay and request identifier; without one the error text is classified.
  * @returns the mapped harness reason. Recognized error text, `stop` usage above
  *   `contextWindow`, and zero-output `length` usage that fills the window map
- *   to `CONTEXT_WINDOW_EXCEEDED`; a `stop` with no content blocks maps to an
+ *   to `CONTEXT_WINDOW_EXCEEDED`; a `stop` without nonblank answer text or a tool call maps to an
  *   `EMPTY_RESPONSE` error, while terminal `pending` and `deferred` states map
  *   to non-retryable `PI_AI_ERROR` failures.
  */
@@ -189,13 +189,11 @@ export function mapStopReason(message: AssistantMessage, contextWindow?: number,
 
   switch (message.stopReason) {
     case 'stop':
-      // A terminal stop that produced no content blocks is a degenerate
-      // provider completion, not a successful (empty) assistant message.
-      if (message.content.length === 0) {
+      if (!message.content.some(block => block.type === 'toolCall' || (block.type === 'text' && block.text.trim().length > 0))) {
         return {
           kind: 'error',
           failure: {
-            message: `model "${message.model}" returned a completed response with no content`,
+            message: `model "${message.model}" returned a completed response without answer text or tool calls`,
             code: EMPTY_RESPONSE_CODE,
           },
         }
@@ -319,17 +317,19 @@ export async function* toStreamChunks(
           },
         }
         break
-      case 'done':
+      case 'done': {
         yield { type: 'usage', usage: mapUsage(event.message.usage) }
         if (argumentsError !== undefined && event.message.stopReason !== 'length') {
           throw new LlmError(argumentsError, 'INVALID_TOOL_ARGUMENTS')
         }
+        const reason = mapStopReason(event.message, contextWindow)
         yield {
           type: 'finish',
-          reason: mapStopReason(event.message, contextWindow),
-          replayState: toPiReplayState(event.message, requestedModel, prefixDigest),
+          reason,
+          ...reason.kind === 'error' ? {} : { replayState: toPiReplayState(event.message, requestedModel, prefixDigest) },
         }
         return
+      }
       case 'error':
         // In-stream error delivery (pi-ai's style) → error finish chunk
         // (the harness's other sanctioned error path besides throwing).

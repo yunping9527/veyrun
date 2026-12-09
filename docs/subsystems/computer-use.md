@@ -19,6 +19,10 @@ The CUA provider owns `ctx.cuaAccess` for system-permission status, explicit sys
 
 The [shared object API](../../packages/experimental/cua/README.md) uses `connectCua` to select an application, then `app.getWindows()` and `app.getWindow(windowId)` to select a window for screenshots and pointer input. Accessibility operations use element IDs from the latest tree for that application handle. Providers declare keyboard scopes and application-level accessibility in `getCapabilities()`.
 
+## Managed virtual machines
+
+[VMDSH virtual machines](../../packages/computer-use/veyrun-vm/README.md) provide guest root tools and switchable execution policy. `SupervisionDecision` classifies independent task reviews as complete, continue, account assistance or blocked; its evidence refers to supplied guest result sequence numbers. `SupervisionEvent` records the exact request, validated verdict or failure outside the executor transcript. The [package reference](../../packages/computer-use/veyrun-vm/README.md#understand-the-implementation) owns routing, recovery and completion semantics.
+
 ## Serve Computer Use to another harness
 
 [Computer use MCP server](../../packages/experimental/cua-mcp/README.md) is a shipped optional bundle that composes the standalone `cua-mcp` profile; a profile manifest that selects it alone is the whole setup. `dsh --profile cua-mcp` serves `cua_get_api_reference`, `cua_run_code`, and `cua_reset` to one MCP client such as Codex or Claude Code; each connection owns one Agent whose programs retain application and window objects, and consent is granted unattended or forwarded to the client as an elicitation. The profile runs no model turn and records no root tool calls in its Session.
@@ -208,6 +212,26 @@ Host owns the VM pool; clients receive no host execution primitives.
  */
 @Remote list(): VMView[]
 
+/** Change one VM conversation's execution policy without replacing its history or Agent.
+ * @param sessionId - existing conversation.
+ * @param mode - standard or autonomous execution.
+ * @returns effective policy and any queued change.
+ */
+@Remote async setExecutionMode(sessionId: SessionId, mode: VMExecutionMode): Promise<VMExecutionState>
+
+/** Read the effective continuation policy.
+ * @param agent - owner.
+ * @param fallback - original preset policy.
+ * @returns whether autonomous scheduling is enabled.
+ */
+autonomous(agent: Agent, fallback: boolean): boolean
+
+/** Apply a queued policy after the current operation settles.
+ * @param agent - owner at a request or turn boundary.
+ * @returns the changed mode, or null.
+ */
+applyExecutionMode(agent: Agent): VMExecutionMode | null
+
 /** Start one VM or adopt its existing QEMU process.
  * @param id - VM id.
  * @returns updated VMs.
@@ -258,6 +282,13 @@ Host owns the VM pool; clients receive no host execution primitives.
  * @returns bytes and empty directories.
  */
 @Remote download(id: string, target: string, signal: AbortSignal): Promise<VMTransfer>
+
+/** Connect the operator to the guest's live VNC display, independently of queued Agent commands.
+ * @param id - configured VM identity; the client cannot choose a socket or host address.
+ * @param signal - attachment lifetime; disconnecting closes the VNC connection.
+ * @returns base64 RFB chunks, with keyboard and pointer chunks on the uplink.
+ */
+@Remote({ mode: 'stream' }) desktop(id: string, signal: AbortSignal): RemoteStream<string, string>
 
 /** Capture the foreground desktop.
  * @param id - VM id.
@@ -315,7 +346,7 @@ checkpoint(agent: Agent, state: AutonomyState): void
 signature(operation: string, input: Record<string, unknown>, result: VMResult): string
 ```
 
-Types: [Agent](core.md) · [SessionId](core.md)
+Types: [Agent](core.md) · [RemoteStream](typert.md) · [SessionId](core.md)
 
 Source: [`packages/computer-use/veyrun-vm/src/index.ts`](../../packages/computer-use/veyrun-vm/src/index.ts)
 <!-- END GENERATED cordis-surface -->

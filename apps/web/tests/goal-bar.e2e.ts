@@ -91,7 +91,7 @@ describe('web e2e: goal bar clear convergence', () => {
     const agents = scaffold.ctx.agents.list()
     expect(agents).toHaveLength(1)
     scaffold.ctx.goals.disarm(agents[0]!)
-    await expect.poll(() => bar.getByRole('button', { name: 'Resume goal' }).count(), {
+    await expect.poll(() => bar.getByRole('button', { name: 'Retry task' }).count(), {
       timeout: 10_000,
     }).toBe(1)
     const inactive = await captureStableAria(page, '[data-goal-bar]', scaffold.workspaceCwd)
@@ -128,7 +128,10 @@ describe('web e2e: goal bar clear convergence', () => {
     const active = scaffold.ctx.goals.get(agent)!
     scaffold.ctx.goals.block(agent, active, { code: 'stalled', message: 'No progress in 3 rounds' })
     await bar.getByText('Blocked Goal').waitFor({ timeout: 10_000 })
-    expect(await bar.getByRole('button', { name: 'Resume goal' }).count()).toBe(1)
+    const blocker = bar.getByRole('alert')
+    await blocker.waitFor({ state: 'visible' })
+    expect(await blocker.textContent()).toBe('No progress in 3 rounds')
+    expect(await bar.getByRole('button', { name: 'Retry task' }).count()).toBe(1)
 
     await bar.getByRole('button', { name: 'Edit goal' }).click()
     await bar.getByRole('textbox', { name: 'Goal objective' }).fill('retry with the edited plan')
@@ -138,12 +141,25 @@ describe('web e2e: goal bar clear convergence', () => {
     expect(scaffold.ctx.goals.get(agent)?.phase).toBe('blocked')
     const blocked = await captureStableAria(page, '[data-goal-bar]', scaffold.workspaceCwd)
     await compareOrRefreshGolden(BLOCKED_EXPECTED, blocked, MODE)
+    await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click()
+    const viewport = page.viewportSize()!
+    await page.setViewportSize({ width: 480, height: viewport.height })
+    await expect.poll(() => blocker.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
+    await bar.getByRole('button', { name: 'Retry task' }).click({ trial: true })
+    await page.setViewportSize(viewport)
 
-    await bar.getByRole('button', { name: 'Resume goal' }).click()
+    await bar.getByRole('button', { name: 'Retry task' }).click()
     await expect.poll(() => bar.getByRole('button', { name: 'Pause goal' }).isEnabled(), { timeout: 10_000 }).toBe(true)
     expect(scaffold.ctx.goals.get(agent)).toMatchObject({
       phase: 'active', activation: 'armed', objective: 'retry with the edited plan',
     })
+    const resumed = scaffold.ctx.goals.get(agent)!
+    scaffold.ctx.goals.block(agent, resumed, {
+      code: 'vm-supervisor-config', message: 'Supervisor fixture route is missing (UNKNOWN_MODEL)',
+    })
+    await expect.poll(() => blocker.textContent()).toBe(
+      'The supervisor model is unavailable. The autonomous task did not start. Open a new standard conversation to chat.',
+    )
     expect(tripwire.pageErrors).toEqual([])
     expect(tripwire.warnings).toEqual([])
   }, 60_000)

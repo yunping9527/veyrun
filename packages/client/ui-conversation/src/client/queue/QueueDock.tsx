@@ -27,6 +27,12 @@ function textOf(content: InboxState['next-turn'][number]['content']): string | n
   return extractTextContent(content)
 }
 
+/** Read the optional goal plugin's round number from the shared wire inbox. */
+function automaticRound(source: { readonly kind: string }): number | undefined {
+  return source.kind === 'goal' && 'round' in source && typeof source.round === 'number'
+    && Number.isSafeInteger(source.round) && source.round > 0 ? source.round : undefined
+}
+
 /** Queue operations injected by the session-scoped registration. */
 export interface QueueDockInjected {
   updateQueue: (itemId: MessageId, action: QueueAction) => Promise<void>
@@ -207,7 +213,8 @@ export function QueueDock({ useSession, useProjection, updateQueue, notify, load
         <ul id={listId} className={css.list} hidden={!listVisible}>
           {listVisible && queue.map((row) => {
             const attachments = queueAttachments(row.content)
-            const text = textOf(row.content)
+            const round = automaticRound(row.source)
+            const text = round === undefined ? textOf(row.content) : null
             return (
               <li key={row.id} className={css.row}>
                 {/* Single-item strip has no count header, so the row itself carries the queue glyph. */}
@@ -245,11 +252,11 @@ export function QueueDock({ useSession, useProjection, updateQueue, notify, load
                             ))}
                         </span>
                       )}
-                      <span className={css.preview}>{renderFactorySlot('conversation.user.text', {
+                      <span className={css.preview}>{round === undefined ? renderFactorySlot('conversation.user.text', {
                         text: extractTextContent(row.content),
                         facts: QUEUE_TEXT_FACTS,
                         interactive: false, ellipsis: true,
-                      })}</span>
+                      }) : t('queue.goalRound', { round })}</span>
                     </>
                   )}
                 {queueMutable && <div className={css.actions}>

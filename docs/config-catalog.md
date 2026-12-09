@@ -2758,6 +2758,8 @@ export interface DiscoveryConfig {
   defaultMaxTokens: number
   /** Minimum Ollama context configured on an application-owned alias when saving. */
   ollamaContextWindow?: number
+  /** Default thinking mode when Ollama reports a template with a thinking toggle. */
+  ollamaThinking: boolean
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-llm-local -->
@@ -3236,6 +3238,8 @@ export type Config = Readonly<Record<string, never>>
 ```ts config-catalog
 /** Deployment limits and live model preferences. */
 export interface Config extends CliLimits {
+  /** Adapter-declared combined context budget for CLI routes; not discovered model capacity. */
+  contextWindow?: number
   /** Live model and reasoning preferences for the Codex CLI. */
   codex: Volatile<SubscriptionPreferences>
   /** Live model and reasoning preferences for the Cursor CLI. */
@@ -6128,8 +6132,8 @@ export type ApprovalPolicy = 'ask' | 'never'
 
 ## `@deepseek-ai/dsh-veyrun-vm`
 
-- `inject`: `typert` · `workspaceRegistry`
-- `source`: [`packages/computer-use/veyrun-vm/src/index.ts:12`](../packages/computer-use/veyrun-vm/src/index.ts)
+- `inject`: `typert` · `workspaceRegistry` · `sessionProjections` · `systemPrompt`
+- `source`: [`packages/computer-use/veyrun-vm/src/index.ts:17`](../packages/computer-use/veyrun-vm/src/index.ts)
 
 ```ts config-catalog
 /** Project-owned data locations and cooperative command deadline. */

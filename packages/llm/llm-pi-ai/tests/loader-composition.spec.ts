@@ -79,6 +79,52 @@ async function loadComposition(): Promise<{ ctx: Context; settingsPath: string }
 }
 
 describe('llm-pi-ai real dormant composition', () => {
+  it.each(['off', 'high'] as const)('sends explicit Ollama thinking mode %s through a saved local profile', async (effort) => {
+    const server = await mockServer([{ events: textEvents }])
+    const { ctx, settingsPath } = await loadComposition()
+    await writeFile(settingsPath, [
+      '- id: llm-pi-ai', '  config:', '    providers:', '      local-fixture:',
+      '        api: openai-completions', `        baseURL: ${server.url}`,
+      '        apiKeyEnv: PI_COMPOSITION_KEY', `        reasoning: ${effort}`,
+      '        compat:', '          supportsReasoningEffort: true',
+      '        models:', '          - id: local-model',
+      '            reasoningEfforts:', '              off: none', '              high: high', '',
+    ].join('\n'))
+    await vi.waitFor(() => {
+      expect(ctx.llm.listProviders().map(provider => provider.id)).toEqual(['local-fixture'])
+    }, { timeout: 5000 })
+    const result = await assemble(ctx, { provider: 'local-fixture', model: 'local-model', messages: [] })
+    expect(server.requests[0]).toMatchObject({ reasoning_effort: effort === 'off' ? 'none' : 'high' })
+    expect({ request: server.requests[0], content: result.message.content, finish: result.finish }).toMatchSnapshot()
+    expect(result.finish).toEqual({ kind: 'stop' })
+  })
+
+  it('reports a reasoning-only provider stop as a failed attempt without successful replay state', async () => {
+    const server = await mockServer([{ events: [
+      '{"choices":[{"delta":{"role":"assistant","reasoning_content":"Checking the result."},"index":0,"finish_reason":null}]}',
+      '{"choices":[{"delta":{},"index":0,"finish_reason":"stop"}],"usage":{"prompt_tokens":3,"completion_tokens":4}}',
+      '[DONE]',
+    ] }])
+    const { ctx, settingsPath } = await loadComposition()
+    await writeFile(settingsPath, [
+      '- id: llm-pi-ai', '  config:', '    providers:', '      deepseek:',
+      '        apiKeyEnv: PI_COMPOSITION_KEY', `        baseURL: ${server.url}`, '',
+    ].join('\n'))
+    await vi.waitFor(() => {
+      expect(ctx.llm.listProviders().map(provider => provider.id)).toEqual(['deepseek'])
+    }, { timeout: 5000 })
+
+    const result = await assemble(ctx, { model: 'deepseek-flash', messages: [] })
+    expect({
+      content: result.message.content,
+      source: result.message.source,
+      usage: result.usage,
+      finish: result.finish,
+    }).toMatchSnapshot()
+    expect(result.finish).toMatchObject({ kind: 'error', failure: { code: 'EMPTY_RESPONSE' } })
+    expect(result.message.source).not.toHaveProperty('replayState')
+  })
+
   it('dispatches header contributors through the Loader-mounted adapter', async () => {
     const server = await mockServer([{ events: textEvents }])
     const { ctx, settingsPath } = await loadComposition()

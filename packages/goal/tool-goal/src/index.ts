@@ -67,7 +67,7 @@ type GoalToolValue =
       objective: string
       phase: GoalView['phase']
       roundsStarted: number
-      maxGoalRounds: number
+      maxGoalRounds: number | null
       blockedReason?: { code: string; message: string }
     }
     activation: GoalView['activation']
@@ -96,7 +96,7 @@ const GOAL_VALUE_SCHEMA = {
             objective: { type: 'string', required: true },
             phase: { type: 'string', required: true, enum: ['active', 'paused', 'blocked', 'complete'] },
             roundsStarted: { type: 'integer', required: true },
-            maxGoalRounds: { type: 'integer', required: true },
+            maxGoalRounds: { oneOf: [{ type: 'integer' }, { type: 'null' }], required: true },
             blockedReason: {
               type: 'object',
               additionalProperties: false,

@@ -1,9 +1,12 @@
 /** Client state for managed virtual machines; probes only on explicit refresh. */
 import type { FileActions } from '@deepseek-ai/dsh-client-ui-file-actions/client'
 import type { FileDragActions } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { RemoteStreamHandle } from '@deepseek-ai/dsh-typert-protocol'
 import type { Context } from '@deepseek-ai/cordis'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { VMTransfer, VMDirectory, VMView, VMConfig, VMFrame } from '@deepseek-ai/dsh-api-remotes/client'
+import type { VMInterfaceMode } from '@deepseek-ai/dsh-veyrun-vm/types'
+import type { SessionId } from '@deepseek-ai/dsh-session/types'
 
 /** Observable VM configuration and selected sidebar filter. */
 export interface VMState { items: VMView[]; selected: string; busy: boolean; error: string | null }
@@ -51,6 +54,29 @@ export class VMClient {
    * @returns refreshed state.
    */
   stop(id: string): Promise<void> { return this.update(() => this.ctx.remote.veyrunVM.stop(id)) }
+  /** Change the interface shared by every conversation on this VM.
+   * @param id - VM identity.
+   * @param mode - desktop or command-only operation.
+   * @returns refreshed verified state.
+   */
+  setInterfaceMode(id: string, mode: VMInterfaceMode): Promise<void> {
+    return this.update(() => this.ctx.remote.veyrunVM.setInterfaceMode(id, mode))
+  }
+  /** Open an independent operator root PTY in the guest.
+   * @param id - VM identity.
+   * @param signal - view lifetime.
+   * @returns ordered terminal output and input stream.
+   */
+  terminal(id: string, signal: AbortSignal): RemoteStreamHandle<string, string> { return this.ctx.remote.veyrunVM.terminal(id, signal) }
+  /** Follow only this conversation's real shell and persistent terminal output.
+   * @param id - bound VM identity.
+   * @param sessionId - selected conversation.
+   * @param signal - viewer lifetime.
+   * @returns read-only stream, independent of Agent reads and writes.
+   */
+  watchTerminal(id: string, sessionId: SessionId, signal: AbortSignal) {
+    return this.ctx.remote.veyrunVM.watchTerminal(id, sessionId, signal)
+  }
   /** Save guest hardware configuration.
    * @param id - VM id.
    * @param config - hardware.
@@ -95,6 +121,14 @@ export class VMClient {
     const result = await this.ctx.remote.veyrunVM.download(id, target, signal)
     if (!result.ok) throw new Error(result.error.message)
     return result.value
+  }
+  /** Attach live operator screen and input without joining the Agent command queue.
+   * @param id - configured VM id.
+   * @param signal - view lifetime.
+   * @returns one ordered duplex stream; callers dispose it when the view closes.
+   */
+  desktop(id: string, signal: AbortSignal): RemoteStreamHandle<string, string> {
+    return this.ctx.remote.veyrunVM.desktop(id, signal)
   }
   /** Capture the current guest foreground.
    * @param id - VM id.

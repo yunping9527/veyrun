@@ -88,7 +88,7 @@ function renderGoal(title: string, goal: GoalView): CommandResult {
       `Status: ${phaseLabel(goal.phase)}`,
       ...blocker,
       `Objective: ${goal.objective}`,
-      `Rounds: ${goal.roundsStarted}/${goal.maxGoalRounds}`,
+      `Rounds: ${goal.roundsStarted}/${goal.maxGoalRounds ?? '∞'}`,
       `Activation: ${goal.activation}`,
       '',
       `Commands: ${commandHint(goal)}`,

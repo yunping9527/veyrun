@@ -7,9 +7,10 @@ const readyMarker=Buffer.from('__VEYRUN_TERMINAL_READY__');
 // One real guest PTY, owned by the current conversation. The SSH client
 // has escape processing and forwarding disabled; bytes are input to the guest.
 export class GuestTerminal {
-  constructor(vm,owner){
+  constructor(vm,owner,onOutput,onClose){
     this.owner=owner;
     this.buffer=Buffer.alloc(0);
+    let observing=false;
     const args=vm.sshArgs('sudo -n /usr/local/sbin/veyrun-terminal');
     const index=args.indexOf('-T');
     args.splice(index,1,'-tt','-e','none','-o','ClearAllForwardings=yes');
@@ -17,12 +18,17 @@ export class GuestTerminal {
     const add=chunk=>{
       this.output?.(chunk);
       this.buffer=Buffer.concat([this.buffer,chunk]);
+      if(observing)onOutput?.(chunk);
+      else{
+        const marker=this.buffer.indexOf(readyMarker);
+        if(marker>=0){observing=true;onOutput?.(this.buffer.subarray(marker+readyMarker.length));}
+      }
       if(this.buffer.length>maxBuffer){this.buffer=this.buffer.subarray(-maxBuffer);this.lost=true;}
     };
     this.process.stdout.on('data',add);this.process.stderr.on('data',add);
     this.process.stdin.on('error',()=>{});
-    this.process.once('error',e=>{this.error=e.message;this.ended=true;});
-    this.process.once('close',code=>{this.exit=code;this.ended=true;});
+    this.process.once('error',e=>{this.error=e.message;this.ended=true;onClose?.();});
+    this.process.once('close',code=>{this.exit=code;this.ended=true;onClose?.();});
   }
   async act(action,signal,onOutput){
     signal?.throwIfAborted();

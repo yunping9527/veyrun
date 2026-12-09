@@ -1,0 +1,6 @@
+- id: test-runtime
+  name: ./runtime.ts
+- id: guest-tools
+  name: ../../../src/tools.ts
+  config:
+    autonomous: false

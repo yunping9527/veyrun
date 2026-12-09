@@ -178,7 +178,7 @@ describe('goal projection unit', () => {
     }).success).toBe(false)
     expect(goalProjectionDefinition.stateSchema.safeParse({
       ...state,
-      current: { ...current, roundsStarted: current.goal.maxGoalRounds + 1 },
+      current: { ...current, roundsStarted: (current.goal.maxGoalRounds ?? 0) + 1 },
     }).success).toBe(false)
     const empty = goalProjectionDefinition.init()
     expect(goalProjectionDefinition.stateSchema.parse(empty)).toEqual(empty)

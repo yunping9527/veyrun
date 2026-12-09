@@ -19,9 +19,10 @@ export function subscriptionTool(provider: string): SubscriptionTool {
 /** One provider generation with current preferences captured before each prepared call. */
 export class SubscriptionAdapter extends LlmAdapter {
   constructor(
-    private readonly cli: SubscriptionCli,
+    private readonly cli: Pick<SubscriptionCli, 'status' | 'complete'>,
     private readonly preferences: (tool: SubscriptionTool) => SubscriptionPreferences,
-    private readonly attachments: AttachmentStore,
+    private readonly attachments: Pick<AttachmentStore, 'readImage'>,
+    private readonly contextWindow: number | undefined,
   ) { super() }
 
   override providerInfo(provider: string) {
@@ -41,7 +42,10 @@ export class SubscriptionAdapter extends LlmAdapter {
     const tool = subscriptionTool(provider), status = await this.cli.status(tool)
     const selected = status.models.find(candidate => candidate.id === model)
     const effort = this.preferences(tool).reasoningEffort
-    const info: LlmResolvedModelInfo = { provider, id: model, name: selected?.name ?? model }
+    const info: LlmResolvedModelInfo = {
+      provider, id: model, name: selected?.name ?? model,
+      ...this.contextWindow === undefined ? {} : { context: { contextWindow: this.contextWindow } },
+    }
     if (selected?.inputImage !== undefined) info.inputModalities = selected.inputImage ? ['text', 'image'] : ['text']
     if (selected !== undefined && selected.efforts.length > 0) {
       info.reasoning = { efforts: selected.efforts.map(id => ({ id: ReasoningEffortId(id), name: id })) }
@@ -50,8 +54,8 @@ export class SubscriptionAdapter extends LlmAdapter {
     return info
   }
 
-  override async *stream(options: GenerateOptions): AsyncIterable<StreamChunk> {
-    if (options.temperature !== undefined || options.stop !== undefined || options.maxTokens !== undefined) throw new LlmError('Subscription CLIs do not expose temperature, stop sequences or output token limits.', 'UNSUPPORTED_OPTION')
+  override async *stream(options: GenerateOptions<string>): AsyncIterable<StreamChunk> {
+    if (options.temperature !== undefined || options.stop !== undefined || (options.maxTokens !== undefined && options.purpose !== 'compaction')) throw new LlmError('Subscription CLIs do not expose temperature, stop sequences or output token limits.', 'UNSUPPORTED_OPTION')
     const tool = subscriptionTool(options.provider), status = await this.cli.status(tool)
     if (status.state !== 'ready') throw new LlmError('Connect this subscription tool in Models settings before running a task.', 'AUTH')
     const prompt = await preparePrompt(options, this.attachments)

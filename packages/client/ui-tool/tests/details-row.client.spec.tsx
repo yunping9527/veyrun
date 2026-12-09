@@ -34,6 +34,8 @@ describe('detailsCardModel', () => {
     const model = (value: unknown) => detailsCardModel(result('get_goal', value), t, 'en')
     expect(model({ goal, activation: 'disarmed' })?.items[0]).toEqual({ title: 'Ship compact cards', fields: [{ label: 'Status', value: 'Awaiting continuation' }, { label: 'Rounds', value: '2 / 8' }] })
     expect(model({ goal: { ...goal, phase: 'blocked', blockedReason: { code: 'agent_blocked', message: 'Needs credentials' } }, activation: 'disarmed' })?.items[0]?.fields).toContainEqual({ label: 'Blocker', value: 'Needs credentials' })
+    expect(model({ goal: { ...goal, maxGoalRounds: null }, activation: 'armed' })?.items[0]?.fields)
+      .toContainEqual({ label: 'Rounds', value: '2 / ∞' })
     expect(model({ goal: null })).toEqual({ items: [], empty: 'No goal' })
   })
 

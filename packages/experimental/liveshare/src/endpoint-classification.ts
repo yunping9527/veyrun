@@ -101,10 +101,15 @@ export const VIEWER_ENDPOINT_CLASSES = {
 
   // ── owner-only ───────────────────────────────────────────────────────────────
   'veyrunVM/list': 'owner-only',
+  'veyrunVM/setExecutionMode': 'owner-only',
   'veyrunVM/start': 'owner-only',
   'veyrunVM/stop': 'owner-only',
   'veyrunVM/create': 'owner-only',
   'veyrunVM/configure': 'owner-only',
+  'veyrunVM/desktop': 'owner-only',
+  'veyrunVM/setInterfaceMode': 'owner-only',
+  'veyrunVM/terminal': 'owner-only',
+  'veyrunVM/watchTerminal': 'owner-only',
   'veyrunVM/frame': 'owner-only',
   'veyrunVM/files': 'owner-only',
   'veyrunVM/upload': 'owner-only',

@@ -271,7 +271,7 @@ function bench(over?: BenchOptions) {
     ? '停止生成'
     : over?.retryableFailure !== undefined && !sendableDraft && over.running !== true && over.subagent === undefined && !composerLocked
       && !(over.nextStep ?? []).some(message => message.source.kind === 'user')
-      ? '继续生成'
+      ? '重试任务'
       : over?.running === true && steeringAvailable && !composerLocked && plainMessageDraft
         ? (over.busyEnter === 'steer' ? '插话发送' : '排队发送')
         : '发送消息'
@@ -286,10 +286,10 @@ function bench(over?: BenchOptions) {
   }
 }
 
-it('offers the play action only for an empty, idle composer with an eligible failure', async () => {
+it('offers a labeled retry action only for an empty, idle composer with an eligible failure', async () => {
   const b = bench({ retryableFailure: 2 as SessionSeq })
   expect(b.button.disabled).toBe(false)
-  expect(b.button.querySelector('svg')).not.toBeNull()
+  expect(b.button.textContent).toBe('重试任务')
   fireEvent.click(b.button)
   expect(b.retry).toHaveBeenCalledExactlyOnceWith(2)
   expect(b.sink).not.toHaveBeenCalled()
@@ -307,7 +307,7 @@ it.each([
   { nextStep: [row('new instruction')] },
 ])('keeps the continue action unavailable with %j', (options) => {
   const b = bench({ ...options, retryableFailure: 2 as SessionSeq })
-  expect(b.view.queryByRole('button', { name: '继续生成' })).toBeNull()
+  expect(b.view.queryByRole('button', { name: '重试任务' })).toBeNull()
 })
 
 function attachmentOwner(slotCalls: readonly { key: string; owner: unknown }[]): ComposerAttachmentsOwnerProps {

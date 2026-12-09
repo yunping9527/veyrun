@@ -24,6 +24,8 @@ The plugin configuration owns default endpoints, probe timeout, cache duration, 
 
 Ollama discovery reads configured `num_ctx` and vision capabilities from optional model metadata. It does not treat a model's architectural maximum as its configured runtime context. OpenAI-compatible services may report context, output limits and input modalities in their model listings. Missing metadata uses configured conservative limits and text input. Saving first revalidates the selected installed model. For Ollama it creates and verifies a deterministic `veyrun/` alias that reuses existing weights, preserves the source model and sets `num_ctx` to at least `ollamaContextWindow` (default 16,384). It saves the verified context, an output allowance up to half that context (capped at 8,192), and reported image capabilities through `llm-pi-ai`; provider defaults preserve these limits if a model row is edited. Unconfirmed preparation refuses the settings write. Other local services keep their reported or fallback limits. Authorization uses a placeholder header, never a real credential.
 
+Ollama templates that report thinking capability and expose `enable_thinking` are saved with an explicit on/off setting. `ollamaThinking` defaults to false, avoiding an implicit server default that can leave non-thinking fine-tunes entirely in the reasoning channel. The saved pi-ai model offers off and on (`high`); Ollama receives `reasoning_effort: "none"` or `"high"`. Templates without a detected toggle and other local services keep their existing behavior. Re-save existing local selections to adopt the setting.
+
 ## Model Experience
 
 ### Local inference configuration

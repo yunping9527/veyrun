@@ -420,7 +420,9 @@ function sessionNode(
   const root = selectSessionDirectory(list, s.id)
   return {
     id: s.id,
-    ...(typeof s.projectionValues?.agentPreset === 'string' ? { agentPreset: s.projectionValues.agentPreset } : {}),
+    ...(typeof s.projectionValues?.agentPreset === 'string' ? {
+      agentPreset: s.projectionValues.vmExecutionMode?.mode ?? s.projectionValues.agentPreset,
+    } : {}),
     title: sessionTitle(s),
     blank: s.blank,
     running: status?.running ?? s.running,

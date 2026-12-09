@@ -28,6 +28,8 @@ export interface DiscoveryConfig {
   defaultMaxTokens: number
   /** Minimum Ollama context configured on an application-owned alias when saving. */
   ollamaContextWindow?: number
+  /** Default thinking mode when Ollama reports a template with a thinking toggle. */
+  ollamaThinking: boolean
 }
 
 function object(value: unknown): Record<string, unknown> {
@@ -170,6 +172,10 @@ export class LocalModelDiscovery {
             const configured = /^num_ctx\s+(\d+)\s*$/m.exec(parameters)
             if (configured !== null) model.contextWindow = positive(Number(configured[1]), model.contextWindow)
             if (Array.isArray(info['capabilities']) && info['capabilities'].includes('vision')) model.input.push('image')
+            if (Array.isArray(info['capabilities']) && info['capabilities'].includes('thinking')
+              && typeof info['template'] === 'string' && /\benable_thinking\b/.test(info['template'])) {
+              model.thinking = { enabled: this.config.ollamaThinking }
+            }
           } catch (error) {
             if (this.lifetime.signal.aborted) throw error
             // A model can be selected when optional metadata is unavailable; conservative defaults remain visible.

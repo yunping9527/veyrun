@@ -1,0 +1,3 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`follows the selected conversation on the same VM and reconnects a failed viewer without starting a shell 1`] = `"Waiting for AI terminal commands · read only"`;

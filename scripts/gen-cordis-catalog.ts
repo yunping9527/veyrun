@@ -1249,6 +1249,8 @@ export const FOUNDATION_TYPE_NAMES: ReadonlySet<string> = new Set([
 
 /** Project types deliberately documented outside the subsystems catalog. */
 export const TYPE_LINK_EXEMPTIONS: Readonly<Record<string, string>> = {
+  VMExecutionMode: 'VM execution policy is owned by packages/computer-use/veyrun-vm/README.md',
+  VMExecutionState: 'VM execution policy is owned by packages/computer-use/veyrun-vm/README.md',
   VMConfig: 'managed guest payload contract is owned by packages/computer-use/veyrun-vm/src/types.ts',
   VMView: 'managed guest payload contract is owned by packages/computer-use/veyrun-vm/src/types.ts',
   VMDirectory: 'managed guest payload contract is owned by packages/computer-use/veyrun-vm/src/types.ts',

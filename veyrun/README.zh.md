@@ -19,6 +19,10 @@ pnpm run veyrun:web
 
 启动命令编译开发产物，不生成安装包。成功构建后，可添加 `--skip-build` 复用产物。开发数据保存在 `.local/veyrun/`，不会采用已安装 DSH 的账号和会话目录；设置 `VEYRUN_HOME` 可明确指定其他数据目录。发布安装包使用远程 CI 构建，本机使用开发预览。
 
+要为两种任务模式选择独立的上下文压缩模型，请在被 Git 忽略的 `.local/veyrun/compaction.json` 中保存 `{"provider":"subscription-cursor","model":"grok-4.7-high"}`，然后重启开发预览。该模型必须存在于已安装 Cursor CLI 的列表中，且登录状态就绪。`VEYRUN_COMPACTION_PROVIDER` 和 `VEYRUN_COMPACTION_MODEL` 成对覆盖该文件；同时设为空字符串可恢复跟随对话模型。默认不指定独立路由。此设置保留任务模型，并把摘要历史发送给选定的提供方。摘要预算和失败行为见[订阅接入参考](../packages/llm/llm-subscription/README.zh.md)。
+
+如需使用更强模型监督自主任务，在已忽略的 `.local/veyrun/supervisor.json` 保存 `{"provider":"subscription-cursor","model":"grok-4.7-high"}`，然后重启。`VEYRUN_SUPERVISOR_PROVIDER` 和 `VEYRUN_SUPERVISOR_MODEL` 成对覆盖该文件，两项都留空可关闭独立监督。此配置独立于会话压缩，不改变执行模型。Cursor 需要已登录且模型列表包含该模型。监督根据任务指令与真实虚拟机结果复核，可以为未完成的工作提供新方向并控制完成判断；证据、限制和失败行为见[虚拟机监督说明](../packages/computer-use/veyrun-vm/README.zh.md#understand-the-implementation)。标准模式不调用监督。
+
 ## 虚拟机任务
 
 在侧边栏选择虚拟机后，新建标准模式或全自主模式会话。两种模式均可在该虚拟机内使用 root 命令、持续终端、浏览器、桌面可访问性、截图和键鼠操作。设置支持硬件管理和从定制镜像创建虚拟机。界面停用本机文件夹和权限选择。虚拟机任务通过 VMDSH 桌面端或 Web 使用；上游 SDK 配置仍保留 DSH 的宿主机工具。任务恢复、运行依赖和限制见[虚拟机服务说明](../packages/computer-use/veyrun-vm/README.zh.md)。

@@ -1,0 +1,10 @@
+- id: test-runtime
+  name: ./runtime.ts
+- id: guest-tools
+  name: ../../../src/tools.ts
+  config:
+    autonomous: true
+    supervisorProvider: reviewer
+    supervisorModel: strong
+    supervisorReviewInterval: 2
+    supervisorTimeoutMs: 1000

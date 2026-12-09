@@ -1,0 +1,8 @@
+noVNC 1.5.0 — HTML VNC client
+Copyright belongs to the contributors listed in AUTHORS and the corresponding source files.
+Distributed under the Mozilla Public License 2.0 (LICENSE.MPL-2.0).
+Additional included code retains its BSD license notices.
+Corresponding source: https://github.com/novnc/noVNC/tree/v1.5.0
+Source archive: https://github.com/novnc/noVNC/archive/refs/tags/v1.5.0.tar.gz
+npm distribution: https://registry.npmjs.org/@novnc/novnc/-/novnc-1.5.0.tgz
+VMDSH bundles the unmodified npm code; no noVNC source modifications are applied.

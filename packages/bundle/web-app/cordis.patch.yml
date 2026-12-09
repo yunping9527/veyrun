@@ -59,6 +59,8 @@
 
     - id: llm-subscription
       name: '@deepseek-ai/dsh-llm-subscription'
+      config:
+        contextWindow: 131072
 
     - id: desktop-product-telemetry
       name: '@deepseek-ai/dsh-host-product-telemetry-otel'

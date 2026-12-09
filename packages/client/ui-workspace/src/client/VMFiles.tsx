@@ -115,7 +115,8 @@ export function VMFiles({ client, id, t }: { client: VMClient; id: string; t: VM
     </div>
     <input hidden ref={filePicker} type="file" multiple onChange={(event) => { choose(Array.from(event.currentTarget.files ?? [])); event.currentTarget.value = '' }} />
     <input hidden ref={(node) => { folderPicker.current = node; node?.setAttribute('webkitdirectory', '') }} type="file" multiple onChange={(event) => { choose(Array.from(event.currentTarget.files ?? [])); event.currentTarget.value = '' }} />
-    <p className={css.hint}>{t('dropHint')}{limits !== undefined && ` · ${Math.round(limits.maxBytes / 1048576)} MiB / ${limits.maxEntries} ${t('entries')}`}</p>
+    <p className={css.hint}>{t('dropHint')}{limits !== undefined && <> · {t('transferLimits')
+      .replace('{size}', String(Math.round(limits.maxBytes / 1048576))).replace('{entries}', String(limits.maxEntries))}</>}</p>
     <div className={css.fileList} aria-busy={busy}>
       {directory?.items.map(item => <div className={css.fileRow} key={item.name}>
         {item.kind === 'directory' ? <Button variant="ghost" size="sm" className={css.fileName} disabled={busy} data-name={item.name} onClick={openDirectory}><span>{item.name}/</span></Button>

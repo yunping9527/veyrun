@@ -166,7 +166,7 @@ describe('GoalBar', () => {
     render(<GoalBar goal={makeGoal()} activation="disarmed" {...actions} t={t} />)
     expect(screen.getByText('待继续的目标')).toBeTruthy()
     expect(screen.queryByText('已暂停的目标')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: '恢复目标' }))
+    fireEvent.click(screen.getByRole('button', { name: '重试任务' }))
     expect(actions.onResume).toHaveBeenCalledTimes(1)
     expect(screen.queryByRole('button', { name: '暂停目标' })).toBeNull()
   })
@@ -175,8 +175,8 @@ describe('GoalBar', () => {
     const actions = makeActions()
     render(<GoalBar goal={makeGoal({ phase: 'paused' })} {...actions} t={t} />)
     expect(screen.getByText('已暂停的目标')).toBeTruthy()
-    expect(screen.getAllByRole('button').map(b => b.getAttribute('aria-label'))).toEqual(['编辑目标', '清除目标', '恢复目标'])
-    fireEvent.click(screen.getByRole('button', { name: '恢复目标' }))
+    expect(screen.getAllByRole('button').map(b => b.getAttribute('aria-label'))).toEqual(['编辑目标', '清除目标', '重试任务'])
+    fireEvent.click(screen.getByRole('button', { name: '重试任务' }))
     expect(actions.onResume).toHaveBeenCalledTimes(1)
   })
 
@@ -209,19 +209,27 @@ describe('GoalBar', () => {
     expect(screen.queryByText('进行中的目标')).toBeNull()
   })
 
-  it('blocked goal: "受阻的目标" with the block reason as the strip tooltip', () => {
+  it('shows a background failure in the strip after a successful retry acknowledgement', async () => {
     const actions = makeActions()
-    const goal = makeGoal({ phase: 'blocked', blockedReason: { code: 'stalled', message: 'No progress in 3 rounds' } })
-    render(<GoalBar goal={goal} {...actions} t={t} />)
+    const goal = makeGoal({ phase: 'paused' })
+    const { rerender } = render(<GoalBar goal={goal} {...actions} t={t} />)
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: '重试任务' })) })
+    expect(actions.onResume).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('alert')).toBeNull()
+
+    const message = 'The configured review model is unavailable.'
+    rerender(<GoalBar goal={{ ...goal, revision: 3, phase: 'blocked', blockedReason: { code: 'vm-supervisor-config', message } }} {...actions} t={t} />)
     expect(screen.getByText('受阻的目标')).toBeTruthy()
-    expect(screen.getByText('受阻的目标').closest('[title]')?.getAttribute('title')).toBe('No progress in 3 rounds')
+    expect(screen.getByRole('alert').textContent).toBe('监督模型不可用，自主任务未开始。普通聊天请新建标准会话')
+    expect(screen.queryByText(message)).toBeNull()
+    expect(screen.getByText(goal.objective)).toBeTruthy()
   })
 
   it('blocked goal: offers resume and no pause', () => {
     const actions = makeActions()
     render(<GoalBar goal={makeGoal({ phase: 'blocked' })} {...actions} t={t} />)
     expect(screen.queryByRole('button', { name: '暂停目标' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: '恢复目标' }))
+    fireEvent.click(screen.getByRole('button', { name: '重试任务' }))
     expect(actions.onResume).toHaveBeenCalledTimes(1)
   })
 
@@ -230,6 +238,35 @@ describe('GoalBar', () => {
     render(<GoalBar goal={makeGoal({ phase: 'blocked' })} {...actions} t={t} />)
     expect(screen.getByText('受阻的目标')).toBeTruthy()
     expect(screen.getByText('受阻的目标').closest('[title]')).toBeNull()
+  })
+
+  it('shows a text retry action, retains progress, and single-flights recovery with visible loading', async () => {
+    const actions = makeActions()
+    const resumed = Promise.withResolvers<GoalActionResult>()
+    actions.onResume.mockImplementation(() => resumed.promise)
+    const goal = makeGoal({ phase: 'paused', objective: 'Verify the local fixture' })
+    render(<GoalBar goal={goal} {...actions} t={t} />)
+    const retry = screen.getByRole<HTMLButtonElement>('button', { name: '重试任务' })
+    expect(retry.textContent).toBe('重试任务')
+    act(() => { retry.click(); retry.click() })
+    expect(actions.onResume).toHaveBeenCalledTimes(1)
+    expect(retry.disabled).toBe(true)
+    expect(retry.getAttribute('aria-busy')).toBe('true')
+    expect(screen.getByText('正在恢复…')).toBeTruthy()
+    expect(screen.getByText(goal.objective)).toBeTruthy()
+    await act(async () => { resumed.resolve({ ok: false, error: new RemoteError('gateway/internal', 'Recovery unavailable', {}) }) })
+    expect(screen.getByRole('alert').textContent).toContain('Recovery unavailable')
+    expect(retry.disabled).toBe(false)
+    expect(retry.textContent).toBe('重试任务')
+  })
+
+  it('keeps retry available after a rejected recovery promise', async () => {
+    const actions = makeActions()
+    actions.onResume.mockRejectedValueOnce(new Error('Connection lost'))
+    render(<GoalBar goal={makeGoal({ phase: 'paused' })} {...actions} t={t} />)
+    fireEvent.click(screen.getByRole('button', { name: '重试任务' }))
+    expect((await screen.findByRole('alert')).textContent).toBe('Connection lost')
+    expect(screen.getByRole('button', { name: '重试任务' })).toHaveProperty('disabled', false)
   })
 
   it('keeps the edit draft open and reports a failed save', async () => {
@@ -251,7 +288,7 @@ describe('GoalBar', () => {
     const actions = makeActions()
     actions.onResume.mockResolvedValue({ ok: false, error: new RemoteError('gateway/internal', 'resume failed', {}) })
     const { rerender } = render(<GoalBar goal={makeGoal({ phase: 'paused' })} {...actions} t={t} />)
-    fireEvent.click(screen.getByRole('button', { name: '恢复目标' }))
+    fireEvent.click(screen.getByRole('button', { name: '重试任务' }))
     expect((await screen.findByRole('alert')).textContent).toBe('resume failed (gateway/internal)')
 
     actions.onClear.mockResolvedValue({

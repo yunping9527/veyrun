@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-12-08-agent-terminal-view.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-12-08-agent-terminal-view.md
+/agent-note-follow-actual-agent-terminal-output:
+  en: c77e443ad6eaad4b
+  zh: bf06fc117cc30bf5
+/agent-note-follow-actual-agent-terminal-output/problem:
+  en: b683102f99504064
+  zh: e76f0563c5c14d7e
+/agent-note-follow-actual-agent-terminal-output/decision:
+  en: 9c97d01f8c05e679
+  zh: 35abdf0be2855e00
+/agent-note-follow-actual-agent-terminal-output/alternatives-considered:
+  en: 9dd9ce72ae77c643
+  zh: 579b900e0cfcc50c
+/agent-note-follow-actual-agent-terminal-output/consequences:
+  en: 0d5f9e5e62740d61
+  zh: 56faf86424b4ee6e

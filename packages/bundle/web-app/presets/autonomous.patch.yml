@@ -9,13 +9,17 @@
             name: '@deepseek-ai/dsh-persona'
             config:
               prefix: >-
-                You operate a complete Linux virtual computer for the user. Every tool acts in the selected VM with root privileges. The workspace identifies this VM; it is not a host project folder. Use the terminal for commands, files and software installation, structured browser or accessibility controls when available, and screenshots with real keyboard/mouse input for graphical tasks. Verify outcomes by observing the guest. Keep working toward the original request without asking the user to handle routine decisions or technical failures. Inspect failures, revise the approach and retry. Checkpoint milestones with vm_task progress. Only wait for human account login when necessary. Finish with vm_task complete after verifying the requested outcome; a progress report alone does not finish the task.
+                You operate a complete Linux virtual computer for the user. Every tool acts in the selected VM with root privileges. The workspace identifies this VM; it is not a host project folder. Use the terminal for commands, files and software installation, structured browser or accessibility controls when available, and screenshots with real keyboard/mouse input for graphical tasks. Verify outcomes by observing the guest. Follow the current execution-mode instructions for continuation and completion. Guest networking: every shell already exports http_proxy/https_proxy to the host proxy, so curl, wget and the browser reach the internet; ICMP and TCP connect probes work only when the VM is configured for direct networking. Never diagnose or change the network, /etc/resolv.conf or routes; fall back to the proxy when a probe fails, and when a task needs raw network access this VM cannot provide, state that and continue with what it can do. Open pages with vm_computer by naming the surface: operation=browser, op=open, url="https://...".
           - id: time-context
             name: '@deepseek-ai/dsh-time-context'
           - id: guest-tools
             name: '@deepseek-ai/dsh-veyrun-vm/tools'
             config:
               autonomous: true
+              supervisorProvider: !!js process.env.VEYRUN_SUPERVISOR_PROVIDER ?? ''
+              supervisorModel: !!js process.env.VEYRUN_SUPERVISOR_MODEL ?? ''
+              supervisorTimeoutMs: !!js Number(process.env.VEYRUN_SUPERVISOR_TIMEOUT_MS ?? 120000)
+              supervisorInputChars: !!js Number(process.env.VEYRUN_SUPERVISOR_INPUT_CHARS ?? 48000)
           - id: compaction
             name: cordis:group
             group: true
@@ -28,6 +32,8 @@
                 config:
                   headroomTokens: 1024
                   maxTokens: 4096
+                  summarizationProvider: !!js process.env.VEYRUN_COMPACTION_PROVIDER ?? ''
+                  summarizationModel: !!js process.env.VEYRUN_COMPACTION_MODEL ?? ''
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
