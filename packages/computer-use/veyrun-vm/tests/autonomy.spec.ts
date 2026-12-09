@@ -24,6 +24,7 @@ it('detects short action cycles with unchanged outcomes and retains bounded hist
     {
       "continuations": 0,
       "detail": "Repeated actions produced identical observations. Execution paused; send a follow-up to change the approach.",
+      "failureStreak": 0,
       "noProgress": 4,
       "phase": "stalled",
       "recent": [
@@ -35,6 +36,18 @@ it('detects short action cycles with unchanged outcomes and retains bounded hist
     }
   `)
   expect(observedProgress({ ...state, phase: 'running' }, 'new output', 4, 4).noProgress).toBe(0)
+})
+
+it('pauses after consecutive failures even when every argument differs', () => {
+  let state = initialState()
+  for (const signature of ['click 搜尋', 'click 縮小', 'click 關閉', 'click 放大']) {
+    state = observedProgress(state, signature, 12, 4, true)
+  }
+  expect(state.noProgress).toBe(0)
+  expect(state.failureStreak).toBe(4)
+  expect(state.phase).toBe('stalled')
+  expect(state.detail).toContain('Consecutive guest actions failed')
+  expect(observedProgress(state, 'click 圖層', 12, 4).failureStreak).toBe(0)
 })
 
 async function harness(autonomous: boolean, script: ConstructorParameters<typeof MockAdapter>[0], outputRetryLimit = 2) {

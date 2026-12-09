@@ -124,11 +124,23 @@ export async function runBrowser(vm,a,signal){
       }
       const match=page.getByRole(a.role,{...(a.name!==undefined?{name:a.name,exact:true}:{})});
       const loc=a.index==null?match:match.nth(a.index-1);
+      // A control that exists but sits under an overlay fails the trial click.
+      // Report that as a forced click instead of "control unavailable", so a
+      // covered button still receives the action the caller asked for.
+      let clickMode='native';
       try{
         const count=await match.count();
         if(a.index==null&&count>1)return output(1,await pageState(page,{notice:`找到 ${count} 个同名控件，请指定从 1 开始的 index 或更精确的名称。`}));
         await loc.waitFor({state:'visible',timeout:3000});
-        if(a.op==='click')await loc.click({trial:true,timeout:2500});
+        if(a.op==='click'){
+          try{await loc.click({trial:true,timeout:2500});}
+          catch(trial){
+            if(signal?.aborted)throw trial;
+            await loc.scrollIntoViewIfNeeded({timeout:2000}).catch(()=>{});
+            try{await loc.click({trial:true,timeout:1500});}
+            catch{clickMode='forced';}
+          }
+        }
         if(a.op==='fill'&&!await loc.isEditable())return output(1,'目标不可编辑。请先查阅当前页面。');
       }catch(e){
         if(signal?.aborted)throw e;
@@ -152,7 +164,14 @@ export async function runBrowser(vm,a,signal){
       page.on('pageerror',pageError);
       try {
         dispatched=true;
-        if(a.op==='click')await loc.click({timeout:4500,noWaitAfter:true});
+        if(a.op==='click'){
+          try{await loc.click({timeout:4500,noWaitAfter:true});}
+          catch(first){
+            if(signal?.aborted)throw first;
+            try{await loc.click({force:true,timeout:3000,noWaitAfter:true});clickMode='forced';}
+            catch{await loc.dispatchEvent('click');clickMode='dispatched';}
+          }
+        }
         if(a.op==='fill')await loc.fill(a.text,{timeout:4500});
         if(a.op==='press')await loc.press(a.key,{timeout:4500});
         if(canDownload)await sleep(250);
@@ -162,7 +181,7 @@ export async function runBrowser(vm,a,signal){
         const target=context.pages().filter(p=>!pages.includes(p)).at(-1)??page;
         await target.waitForLoadState('domcontentloaded',{timeout:2500}).catch(()=>{});
         if(signal?.aborted)signal.throwIfAborted();
-        return output(0,await pageState(target,{operation:a.op,...(downloads.size?{downloads:Array.from(downloads.values()),downloadHint:'文件是否成功写入，以该次下载对应的实际文件为准。'}:{}),...(pageErrors.length?{pageErrors}:{})}));
+        return output(0,await pageState(target,{operation:a.op,...(clickMode==='native'?{}:{clickMode}),...(downloads.size?{downloads:Array.from(downloads.values()),downloadHint:'文件是否成功写入，以该次下载对应的实际文件为准。'}:{}),...(pageErrors.length?{pageErrors}:{})}));
       } finally {
         page.off('pageerror',pageError);
         await events?.detach().catch(()=>{});

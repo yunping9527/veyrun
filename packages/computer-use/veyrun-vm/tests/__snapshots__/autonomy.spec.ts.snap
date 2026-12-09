@@ -72,6 +72,7 @@ exports[`bounds repeated truncation and permits a new human request:  1`] = `
   "checkpoint": {
     "continuations": 0,
     "detail": "The model repeatedly exhausted its output or context capacity after automatic continuation. Check the model context and output settings, then send a follow-up to resume.",
+    "failureStreak": 0,
     "noProgress": 0,
     "phase": "stalled",
     "recent": [],
@@ -89,6 +90,7 @@ exports[`bounds repeated truncation and permits a new human request: partial ans
   "checkpoint": {
     "continuations": 0,
     "detail": "The model repeatedly exhausted its output or context capacity after automatic continuation. Check the model context and output settings, then send a follow-up to resume.",
+    "failureStreak": 0,
     "noProgress": 0,
     "phase": "stalled",
     "recent": [],

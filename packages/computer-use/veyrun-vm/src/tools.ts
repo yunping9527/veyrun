@@ -128,12 +128,12 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       }
       if (technical || unproductive) {
         const text = `${summary}\nBlocker audit ${audit?.count ?? 1}/${config.supervisorBlockedTurns}. The goal remains active. In the next round inspect this obstacle, verify alternatives and make concrete progress. Do not repeat failed actions or bypass a safety or authorization refusal.`
-        vm.checkpoint(agent, { ...state, phase: 'running', noProgress: 0, detail: text })
+        vm.checkpoint(agent, { ...state, phase: 'running', noProgress: 0, failureStreak: 0, detail: text })
         yieldRound.add(agent)
         return text
       }
       if (verdict.decision === 'complete' && current?.phase === 'active') ctx.goals.complete(agent, current)
-      vm.checkpoint(agent, { ...state, phase: verdict.decision === 'complete' ? 'completed' : 'running', continuations: 0, noProgress: 0, detail: summary })
+      vm.checkpoint(agent, { ...state, phase: verdict.decision === 'complete' ? 'completed' : 'running', continuations: 0, noProgress: 0, failureStreak: 0, detail: summary })
       if (verdict.decision === 'wait_login') {
         await waitLogin(agent, verdict.instruction, signal)
         return `${summary}\nThe user finished account assistance. Inspect the guest and continue the task.`
@@ -164,7 +164,8 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     if (autonomous(owner)) {
       const state = vm.state(owner) ?? initialState()
       const next = observedProgress(
-        { ...state, phase: 'running', continuations: 0 }, vm.signature(operation, input, result), config.repeatWindow, config.repeatThreshold,
+        { ...state, phase: 'running', continuations: 0 }, vm.signature(operation, input, result),
+        config.repeatWindow, config.repeatThreshold, result.code !== 0,
       )
       vm.checkpoint(owner, next.phase === 'stalled' && supervisor.enabled
         ? { ...next, phase: 'running', detail: 'Repeated observations require independent supervision before continuation.' } : next)

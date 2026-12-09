@@ -67,6 +67,8 @@ export interface AutonomyState {
   phase: 'running' | 'completed' | 'waiting' | 'stalled' | 'stopped' | 'error'
   continuations: number
   noProgress: number
+  /** Consecutive failed guest actions, whatever their arguments. */
+  failureStreak: number
   recent: string[]
   detail: string
 }
