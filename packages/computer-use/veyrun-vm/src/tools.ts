@@ -20,6 +20,7 @@ export interface Config extends SupervisorConfig {
   repeatWindow: number
   repeatThreshold: number
   finalThreshold: number
+  /** Extra request retries after the LLM layer's own bounded retries. */
   retryLimit: number
   retryDelayMs: number
   /** Automatic continuation requests allowed per human message after truncated output. */
@@ -31,7 +32,9 @@ export interface Config extends SupervisorConfig {
 export const Config: z<Config> = z.object({
   autonomous: z.boolean().default(false), repeatWindow: z.number().step(1).min(2).default(12),
   repeatThreshold: z.number().step(1).min(2).default(8), finalThreshold: z.number().step(1).min(2).default(5),
-  retryLimit: z.number().step(1).min(0).default(5), retryDelayMs: z.number().step(1).min(1).default(3000),
+  // dsh-llm-retry already retries TRANSPORT/TIMEOUT/SERVER/RATE_LIMIT five times;
+  // a second full budget multiplies the wait, so this layer adds one attempt.
+  retryLimit: z.number().step(1).min(0).default(1), retryDelayMs: z.number().step(1).min(1).default(3000),
   outputRetryLimit: z.number().step(1).min(0).default(2),
   supervisorProvider: z.string().default(''), supervisorModel: z.string().default(''),
   supervisorTimeoutMs: z.number().step(1).min(1).default(120000),
