@@ -1,0 +1,63 @@
+# Package the VMDSH desktop preview on a GitHub-hosted macOS runner.
+#
+# This replaces the inherited upstream packaging workflows, which require
+# self-hosted runners (`dsh-mac-package-trial`) this fork does not have. It
+# builds the current branch, produces an unsigned arm64 DMG and keeps the file
+# as a workflow artifact; publishing stays a separate, explicit step.
+name: Desktop preview · macOS arm64
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PRIMARY_NODE_VERSION: '^24.22.3'
+  DSH_TELEMETRY_DISABLED: '1'
+  # Unsigned build: no keychain identity is configured on a hosted runner.
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+concurrency:
+  group: desktop-preview-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.28.5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Package unsigned arm64 desktop
+        run: pnpm run package:desktop:mac:arm64:unsigned
+
+      - name: List artifacts
+        if: always()
+        run: |
+          find apps/desktop/.desktop-build/targets/mac-arm64 -maxdepth 2 -name '*.dmg' -o -maxdepth 2 -name '*.zip' | head -20
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: veyrun-macos-arm64-unsigned
+          path: |
+            apps/desktop/.desktop-build/targets/mac-arm64/unsigned-artifacts/**
+            apps/desktop/.desktop-build/targets/mac-arm64/unnotarized-artifacts/**
+            apps/desktop/.desktop-build/targets/mac-arm64/artifacts/**
+          if-no-files-found: warn
+          retention-days: 14
