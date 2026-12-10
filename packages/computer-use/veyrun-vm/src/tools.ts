@@ -173,6 +173,20 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
         if (supervisor.enabled) reviews.set(owner, { trigger: 'repeated-observations', claim: '' })
         else owner.inject(notice(next.detail + ' Explain the unfinished work and wait for new instructions.'))
       }
+    } else {
+      // A standard conversation keeps the same brake, as one reminder instead of
+      // a paused task: the caller stays free to continue, but has to change the
+      // approach after repeated failures or identical outcomes.
+      const state = vm.state(owner) ?? initialState()
+      const next = observedProgress(
+        state, vm.signature(operation, input, result), config.repeatWindow, config.repeatThreshold, result.code !== 0,
+      )
+      if (next.phase === 'stalled') {
+        vm.checkpoint(owner, { ...next, phase: 'running', noProgress: 0, failureStreak: 0, recent: [] })
+        owner.inject(notice(next.detail + ' Re-inspect the page, desktop or terminal before acting again, and change the approach.'))
+      } else {
+        vm.checkpoint(owner, next)
+      }
     }
     if (result.image !== undefined) {
       const route = owner.model.current()
