@@ -28,6 +28,38 @@ export interface Config extends SupervisorConfig {
   /** Consecutive distinct rounds required to stop for the same technical blocker. */
   supervisorBlockedTurns: number
 }
+/** Infer the action a caller meant from the operands it supplied.
+ * @param operation - the tool operation being invoked.
+ * @param input - the remaining arguments.
+ * @returns the action name, or undefined when the operands are ambiguous.
+ */
+function inferAction(operation: string, input: Record<string, unknown>): string | undefined {
+  const has = (key: string): boolean => input[key] !== undefined
+  if (operation === 'input') {
+    if (has('keys')) return 'keys'
+    if (has('x') && has('y')) return 'click'
+    if (has('fromX') && has('fromY')) return 'drag'
+    if (has('direction')) return 'scroll'
+    if (has('text')) return 'type'
+    return undefined
+  }
+  if (operation === 'browser') {
+    if (has('url')) return 'open'
+    if (has('query')) return 'find'
+    if (has('key')) return 'press'
+    if (has('text')) return 'fill'
+    if (has('role') || has('name') || has('index')) return 'click'
+    return undefined
+  }
+  if (operation === 'desktop') {
+    if (has('app')) return 'launch'
+    if (has('text')) return 'fill'
+    if (has('role') || has('name') || has('window')) return 'click'
+    return undefined
+  }
+  return undefined
+}
+
 /** Resolve autonomous recovery policy from the preset. */
 export const Config: z<Config> = z.object({
   autonomous: z.boolean().default(false), repeatWindow: z.number().step(1).min(2).default(12),
@@ -209,7 +241,9 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     name: 'vm_computer', environment: 'independent',
     description: 'See and operate the selected VM. operation picks the surface: screenshot captures the foreground desktop, input sends real mouse and keyboard events, browser drives guest Chromium through structured page elements, and desktop drives graphical applications through accessibility controls. Read the returned structure before interacting, and reuse the observed frame from a screenshot so a stale click is rejected. Every operation affects the VM.',
     parameters: {
-      operation: { type: 'string', required: true, enum: ['screenshot', 'input', 'browser', 'desktop'], description: 'Surface to operate.' },
+      // Not an enum: a caller that swaps this with `op` still carries a valid
+      // intent, and execute() restores the pair before reporting a bad value.
+      operation: { type: 'string', required: true, description: 'Surface to operate: screenshot, input, browser or desktop.' },
       op: { type: 'string', description: 'browser: open, inspect, click, fill, press, find, scroll or capture. desktop: apps, inspect, launch, click or fill.' },
       action: { type: 'string', description: 'For operation=input: click, type, keys, scroll or drag.' },
       url: { type: 'string', description: 'For browser open.' },
@@ -234,9 +268,19 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       app: { type: 'string', description: 'For desktop launch: application identifier from desktop apps.' },
     }, output,
     execute(args, exec) {
-      const { operation, ...rest } = args as Record<string, unknown> & { operation: string }
+      const { operation: declared, ...rest } = args as Record<string, unknown> & { operation?: string }
       const input: Record<string, unknown> = {}
       for (const [key, value] of Object.entries(rest)) if (value !== undefined) input[key] = value
+      // Two levels (operation + op/action) confuse a caller that swaps them; the
+      // swapped shape carries the same intent, so restore it before validating.
+      const operations = ['screenshot', 'input', 'browser', 'desktop']
+      let operation = declared as string
+      if (!operations.includes(String(operation)) && operations.includes(String(input.op))) {
+        const swapped = String(input.op)
+        input.op = operation === undefined ? undefined : operation
+        operation = swapped
+        if (input.op === undefined) delete input.op
+      }
       // `op` names the action inside browser and desktop, `action` inside input;
       // without it the guest never navigates and reports a misleading element
       // timeout instead.
@@ -253,12 +297,19 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
         desktop: { launch: ['app'], click: ['role', 'name'], fill: ['role', 'name', 'text'] },
         input: { click: ['x', 'y'], type: ['text'], keys: ['keys'], scroll: ['direction'], drag: ['fromX', 'fromY', 'toX', 'toY'] },
       }
+      if (!operations.includes(operation)) {
+        throw new ToolArgsError([`operation must be one of: ${operations.join(', ')}`])
+      }
       const allowed = actions[operation]
       if (allowed !== undefined) {
         const field = operation === 'input' ? 'action' : 'op'
         if (input[field] === undefined) {
-          if (operation === 'browser' && input.url !== undefined) input.op = 'open'
-          else throw new ToolArgsError([`${field} is required for operation=${operation}; pass exactly one of: ${allowed.join(', ')}`])
+          // Infer the intended action from the operands the caller supplied.
+          const inferred = inferAction(operation, input)
+          if (inferred === undefined) {
+            throw new ToolArgsError([`${field} is required for operation=${operation}; pass exactly one of: ${allowed.join(', ')}`])
+          }
+          input[field] = inferred
         }
         const action = String(input[field])
         if (!allowed.includes(action)) {
