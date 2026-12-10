@@ -100,10 +100,54 @@ function failure(code: SupervisorFailureCode, message: string, cause?: unknown):
   return LlmError.fromFailure({ code, message }, cause === undefined ? undefined : { cause })
 }
 
+/**
+ * Read the verdict object a model replied with, tolerating the shapes smaller
+ * models emit: a fenced block, prose around the object, and trailing commas.
+ * @param text - the raw reply.
+ * @returns the parsed value, or undefined when no object could be read.
+ */
+function parseVerdictJson(text: string): unknown {
+  const trimmed = text.trim().replace(/^```(?:json)?\s*\n?/u, '').replace(/\n?```$/u, '').trim()
+  for (const candidate of [trimmed, extractFirstObject(trimmed)]) {
+    if (candidate === undefined) continue
+    for (const attempt of [candidate, candidate.replace(/,(\s*[}\]])/gu, '$1')]) {
+      try { return JSON.parse(attempt) } catch { /* try the next normalization */ }
+    }
+  }
+  return undefined
+}
+
+/** Balanced-brace scan for the first complete JSON object in a reply.
+ * @param text - the raw reply.
+ * @returns the object text, or undefined when the reply has none.
+ */
+function extractFirstObject(text: string): string | undefined {
+  const start = text.indexOf('{')
+  if (start < 0) return undefined
+  let depth = 0
+  let inString = false
+  let escaped = false
+  for (let index = start; index < text.length; index += 1) {
+    const char = text[index]
+    if (inString) {
+      if (escaped) escaped = false
+      else if (char === '\\') escaped = true
+      else if (char === '"') inString = false
+    } else if (char === '"') inString = true
+    else if (char === '{') depth += 1
+    else if (char === '}') {
+      depth -= 1
+      if (depth === 0) return text.slice(start, index + 1)
+    }
+  }
+  return undefined
+}
+
 function parseVerdict(text: string): SupervisionDecision {
-  let value: unknown
-  try { value = JSON.parse(text.trim().replace(/^```(?:json)?\s*\n?/u, '').replace(/\n?```$/u, '')) }
-  catch (error) { throw failure('VM_SUPERVISOR_RESPONSE', 'The verdict must be one JSON object without surrounding prose.', error) }
+  const value = parseVerdictJson(text)
+  if (value === undefined) {
+    throw failure('VM_SUPERVISOR_RESPONSE', 'The verdict must be one JSON object without surrounding prose.')
+  }
   const result = decisionSchema.safeParse(value)
   if (!result.success) throw failure('VM_SUPERVISOR_RESPONSE',
     `Invalid verdict fields: ${result.error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('; ')}`, result.error)
